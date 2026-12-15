@@ -1,11 +1,11 @@
 {
-  "version": "v27.0",
+  "version": "v27.1",
   "date": "2026-12-15",
-  "title": "BilIbA — Nouveau Nom + Synchronisation Temps Réel",
+  "title": "Nouveau Menu d'Accueil BilIbA",
   "notes": [
-    "La plateforme s'appelle désormais officiellement BilIbA (nouvelle URL : https://loubafritz.github.io/BilIbA/)",
-    "Synchronisation temps réel des comptes et de la modération (sans recharger la page)",
-    "Notification instantanée en plein écran lors d'une suspension ou suppression de compte"
+    "Nouveau design du menu d'accueil BilIbA : grille 2x2 des jeux + barre latérale Salon entre potes",
+    "Barre supérieure compacte avec pilule compte, pseudo et boutons d'action rapides",
+    "Onglets Créer / Rejoindre dédiés dans le panneau Salon et bannières compactes sur une ligne"
   ],
   "downloadUrl": "https://loubafritz.github.io/BilIbA/",
   "playUrl": "https://loubafritz.github.io/BilIbA/"
