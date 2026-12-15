@@ -1,11 +1,11 @@
 {
-  "version": "v26.1",
+  "version": "v26.2",
   "date": "2026-12-15",
-  "title": "Accès Exclusif En Ligne + Sécurité & Comptes",
+  "title": "Correctif Chargement En Ligne & Fluidité",
   "notes": [
-    "Accès exclusivement en ligne sur https://loubafritz.github.io/arcade-hub-3d/",
-    "Améliorations de sécurité et de confidentialité du système de comptes",
-    "Optimisations générales et correctifs d'interface"
+    "Correction du blocage au chargement de la page en ligne",
+    "Démarrage nettement plus rapide sur loubafritz.github.io",
+    "Correctifs de stabilité et d'interface"
   ],
   "downloadUrl": "https://loubafritz.github.io/arcade-hub-3d/",
   "playUrl": "https://loubafritz.github.io/arcade-hub-3d/"
