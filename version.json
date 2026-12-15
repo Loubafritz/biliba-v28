@@ -1,11 +1,11 @@
 {
-  "version": "v27.1",
+  "version": "v27.2",
   "date": "2026-12-15",
-  "title": "Nouveau Menu d'Accueil BilIbA",
+  "title": "Salons Publics & Privés en Temps Réel",
   "notes": [
-    "Nouveau design du menu d'accueil BilIbA : grille 2x2 des jeux + barre latérale Salon entre potes",
-    "Barre supérieure compacte avec pilule compte, pseudo et boutons d'action rapides",
-    "Onglets Créer / Rejoindre dédiés dans le panneau Salon et bannières compactes sur une ligne"
+    "Suppression complète des mots de passe de salon : un simple code à 4 chiffres suffit pour les salons privés",
+    "Nouvelle option Public / Privé à la création d'un salon (et bascule en direct pour l'hôte)",
+    "Liste en temps réel des salons publics ouverts directement dans le menu BilIbA avec bouton Rejoindre en 1 clic"
   ],
   "downloadUrl": "https://loubafritz.github.io/BilIbA/",
   "playUrl": "https://loubafritz.github.io/BilIbA/"

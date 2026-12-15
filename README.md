@@ -1,8 +1,8 @@
-# BilIbA — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v27.1`)
+# BilIbA — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v27.2`)
 
-> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/BilIbA/`** (accès sécurisé, comptes joueurs sans email synchronisés en temps réel, Salon Multi P2P partagé pour les 4 jeux 3D Online !).
+> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/BilIbA/`** (accès sécurisé, comptes joueurs sans email synchronisés en temps réel, Salons Multi P2P Publics & Privés partagés pour les 4 jeux 3D Online !).
 
-- **Version actuelle** : `v27.1` (*Nouveau menu d'accueil **BilIbA** : grille 2×2 des jeux + panneau Salon latéral sticky avec onglets Créer / Rejoindre + barre supérieure compacte.*)
+- **Version actuelle** : `v27.2` (*Salons **Publics / Privés** sans mot de passe + liste temps réel des salons publics ouverts dans le menu avec bouton **Rejoindre en 1 clic**.*)
 - **Site officiel** : `https://loubafritz.github.io/BilIbA/`
 - **Dépôt GitHub** : `Loubafritz/BilIbA`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de BilIbA)** :
@@ -13,7 +13,7 @@
   - **Fall Guys 3D — 8 Grandes Maps XL + Physique Réelle + Ultra HD (`FGWebGL`)** : 8 Épreuves XL jusqu'à 250 m + Grand Show 5 Manches + 4 Difficultés dont `💀 Extrême` + toggle `🤖 Bots IA ON/OFF` + physique Client-Autoritaire 60 Hz sans rollback + WebRTC P2P (2–8 humains).
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET`)** : Three.js + Cannon-es Physique 3D en sandbox isolée + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET`)** : Three.js 3D optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
-- **Dernière mise à jour** : `v27.1` (**Nouveau Menu d'Accueil BilIbA**).
+- **Dernière mise à jour** : `v27.2` (**Salons Publics & Privés en Temps Réel**).
 
 ---
 
@@ -119,7 +119,11 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v27.1` (Actuelle — Nouveau Menu d'Accueil BilIbA)** :
+- **`v27.2` (Actuelle — Salons Publics & Privés en Temps Réel, Sans Mot de Passe)** :
+  - **Suppression totale des mots de passe de salon** : un simple code à 4 chiffres suffit pour les salons privés.
+  - **Choix `🌐 Public` / `🔒 Privé`** à la création du salon + bascule instantanée Public ↔ Privé pour l'Hôte directement depuis le salon actif (`#hubToggleVisBtn`).
+  - **Liste temps réel des salons publics ouverts** (`#hubPublicRoomsList`, synchronisée via flux SSE + heartbeat 10 s + suppression auto à la fermeture) avec affichage de l'hôte, du jeu en cours, du nombre de joueurs et bouton **Rejoindre en 1 clic**.
+- **`v27.1` (Nouveau Menu d'Accueil BilIbA)** :
   - **Refonte visuelle du menu principal (`#gameHub`)** : barre supérieure compacte (pilule compte, pseudo, boutons icônes responsives), bannières d'état sur une seule ligne (`.hub-strip`), **grille 2×2** des 4 jeux avec couleurs d'accent dédiées et **barre latérale sticky « Salon entre potes »** dotée d'onglets *Créer / Rejoindre* + roster + chat intégrés.
   - Conservation 100 % intacte de toutes les fonctionnalités (Comptes unifiés temps réel, Salon Multi P2P 4 jeux, Portail Sécurisé, Vérificateur de MÀJ, Mode Discret `F9`).
 - **`v27.0` (BilIbA + Synchronisation Temps Réel des Comptes & Modération)** :
