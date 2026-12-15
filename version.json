@@ -1,11 +1,10 @@
 {
-  "version": "v26.4",
+  "version": "v26.5",
   "date": "2026-12-15",
-  "title": "Synchronisation Comptes En Ligne Multi-PC",
+  "title": "Réinitialisation Propre des Comptes & Synchro Cloud",
   "notes": [
-    "Connexion et création de compte synchronisées en ligne entre appareils",
-    "Mise à jour automatique en temps réel des profils et réglages du Hub",
-    "Améliorations de stabilité et performances"
+    "Synchronisation propre de la base de comptes en ligne",
+    "Correctifs de cohérence multi-appareils"
   ],
   "downloadUrl": "https://loubafritz.github.io/arcade-hub-3d/",
   "playUrl": "https://loubafritz.github.io/arcade-hub-3d/"
