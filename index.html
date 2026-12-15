@@ -1561,6 +1561,15 @@
     background: linear-gradient(135deg, rgba(255,60,158,0.42), rgba(45,198,255,0.34));
     border-color: #ffe24a; box-shadow: 0 0 16px rgba(255, 226, 74, 0.3);
   }
+  .fg-choice-btn.team-card {
+    border-color: rgba(78, 226, 255, 0.55);
+    background: linear-gradient(135deg, rgba(32, 148, 255, 0.16), rgba(255, 68, 158, 0.16));
+  }
+  .fg-choice-btn.team-card:hover {
+    background: linear-gradient(135deg, rgba(32, 148, 255, 0.28), rgba(255, 68, 158, 0.28));
+  }
+  .fg-nametag.team-blue { border-color: #38c8ff; background: rgba(10, 44, 88, 0.88); color: #dff7ff; }
+  .fg-nametag.team-pink { border-color: #ff4fa8; background: rgba(88, 14, 54, 0.88); color: #ffe3f2; }
   .fg-skin-row { display: flex; flex-wrap: wrap; gap: 7px; }
   .fg-skin-pill {
     padding: 6px 11px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.2);
@@ -2173,7 +2182,7 @@
       <button id="csBackToHubBtn" class="seg-btn" style="width:100%;margin-bottom:8px;padding:7px 10px;border-color:#ff66b8;color:#ffd4ec;background:rgba(255,64,160,0.16);font-weight:900;">🕹️ Menu des Jeux (Hub)</button>
       <div class="css-logo-block">
         <div class="css-logo-title">Counter-Strike:<br><span>Source</span></div>
-        <div class="css-logo-sub">9 Maps • Forge 3D • v27.4 Ultimate HD</div>
+        <div class="css-logo-sub">9 Maps • Forge 3D • v27.5 Ultimate HD</div>
       </div>
       <div id="sidebarAcctPill" class="acct-pill" title="Ouvrir mon Profil & le Classement">
         <div>
@@ -2198,7 +2207,7 @@
         <button id="menuFsBtn" class="seg-btn" style="padding:6px 7px;" title="Plein écran">⛶</button>
         <button id="menuBossBtn" class="seg-btn" style="flex:1;padding:6px 4px;border-color:#72a8ff;color:#b8d8ff;">📘 Discret [F9]</button>
       </div>
-      <div><strong>v27.4 BilIbA :</strong> CS:Source + Fall Guys XL + 🏎️ Turbo Tacot + 🛟 Bouée Prout 3D Online !</div>
+      <div><strong>v27.5 BilIbA :</strong> CS:Source + Fall Guys XL + 🏎️ Turbo Tacot + 🛟 Bouée Prout 3D Online !</div>
       <div style="margin-top:4px;">En jeu : <span class="kbd">F9</span> Faux cours • <span class="kbd">M</span> Muet • <span class="kbd">F5</span> TPS • <span class="kbd">²</span> Console.</div>
     </div>
   </div>
@@ -3065,7 +3074,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v27.4';
+const GAME_VERSION = 'v27.5';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -8266,11 +8275,15 @@ class WebGLRenderer {
   }
 
   drawMesh(buf, count, tx, ty, tz, rx, ry, rz, sx, sy, sz, r, g, b, a = 1.0, unlit = 0, specBoost = 0.2) {
+    mat4TRS(this.model, tx, ty, tz, rx, ry, rz, sx, sy, sz);
+    this.drawMeshMat(buf, count, this.model, r, g, b, a, unlit, specBoost);
+  }
+
+  drawMeshMat(buf, count, modelMat, r, g, b, a = 1.0, unlit = 0, specBoost = 0.2) {
     const gl = this.gl;
     this.bindVertexAttribs(buf);
-    mat4TRS(this.model, tx, ty, tz, rx, ry, rz, sx, sy, sz);
-    mat4Mul(this.mvp, this.vp, this.model);
-    gl.uniformMatrix4fv(this.loc.uModel, false, this.model);
+    mat4Mul(this.mvp, this.vp, modelMat);
+    gl.uniformMatrix4fv(this.loc.uModel, false, modelMat);
     gl.uniformMatrix4fv(this.loc.uMVP, false, this.mvp);
     gl.uniform4f(this.loc.uTint, r, g, b, a);
     gl.uniform1f(this.loc.uUnlit, unlit);
@@ -8529,27 +8542,31 @@ class WebGLRenderer {
     const wCol = isGoldKnife ? [0.96, 0.78, 0.20] : (wId === 'awp' || wId === 'aug' ? [0.22, 0.35, 0.21] : (wId === 'scout' ? [0.44, 0.46, 0.50] : (wId === 'ak47' || wId === 'galil' ? [0.46, 0.27, 0.13] : [0.16, 0.17, 0.20])));
     const wx = c.x + rightX * 0.22 + fwdX * (0.36 + wLen * 0.20 - wKick);
     const wz = c.z + rightZ * 0.22 + fwdZ * (0.36 + wLen * 0.20 - wKick);
-    this.drawCube(wx, armY + 0.02, wz, pitchAnim, ry, 0, 0.085, 0.11, wLen * 0.62, wCol[0], wCol[1], wCol[2], 1, 0, isGoldKnife ? 2.2 : 0.85);
-    const bx = c.x + rightX * 0.22 + fwdX * (0.42 + wLen * 0.42 - wKick);
-    const bz = c.z + rightZ * 0.22 + fwdZ * (0.42 + wLen * 0.42 - wKick);
-    this.drawCyl(bx, armY + 0.04, bz, pitchAnim, ry, 0, 0.042, 0.042, wLen * 0.55, 0.15, 0.16, 0.18, 1, 0, 1.3);
+    const mWepRoot = this._mWepRoot || (this._mWepRoot = mat4Create());
+    const mWepLoc = this._mWepLoc || (this._mWepLoc = mat4Create());
+    const mWepOut = this._mWepOut || (this._mWepOut = mat4Create());
+    mat4TRS(mWepRoot, wx, armY + 0.02, wz, pitchAnim, ry, 0, 1, 1, 1);
+    const w3p = (buf, cnt, ox, oy, oz, rx, ry2, rz, sx, sy, sz, r, g, b, a = 1, unlit = 0, sp = 0.85) => {
+      mat4TRS(mWepLoc, ox, oy, oz, rx, ry2, rz, sx, sy, sz);
+      mat4Mul(mWepOut, mWepRoot, mWepLoc);
+      this.drawMeshMat(buf, cnt, mWepOut, r, g, b, a, unlit, sp);
+    };
+    w3p(this.cubeBuf, this.cubeCount, 0, 0, 0, 0, 0, 0, 0.085, 0.11, wLen * 0.62, wCol[0], wCol[1], wCol[2], 1, 0, isGoldKnife ? 2.2 : 0.85);
+    w3p(this.cylBuf, this.cylCount, 0, 0.02, -(0.06 + wLen * 0.22), 0, 0, 0, 0.042, 0.042, wLen * 0.55, 0.15, 0.16, 0.18, 1, 0, 1.3);
     if (wId === 'awp' || wId === 'scout' || wId === 'aug' || wId === 'sg552') {
-      this.drawCyl(wx, armY + 0.11, wz, pitchAnim, ry, 0, 0.055, 0.055, 0.36, 0.10, 0.11, 0.13, 1, 0, 1.4);
+      w3p(this.cylBuf, this.cylCount, 0, 0.09, 0, 0, 0, 0, 0.055, 0.055, 0.36, 0.10, 0.11, 0.13, 1, 0, 1.4);
       // Sniper Scope Glint when enemy is scoped in with AWP / Scout!
       if ((wId === 'awp' || wId === 'scout') && c.scopeLevel > 0) {
-        const gx = c.x + rightX * 0.22 + fwdX * (0.58 + wLen * 0.22);
-        const gz = c.z + rightZ * 0.22 + fwdZ * (0.58 + wLen * 0.22);
         const pulse = 0.14 + Math.sin(time * 22) * 0.04;
-        this.drawSphere(gx, armY + 0.11, gz, 0, 0, 0, pulse, pulse, pulse, 0.85, 0.96, 1.0, 0.92, 1);
+        w3p(this.sphereBuf, this.sphereCount, 0, 0.09, -(0.22 + wLen * 0.02), 0, 0, 0, pulse, pulse, pulse, 0.85, 0.96, 1.0, 0.92, 1, 0.25);
       }
     }
 
     // Starburst Muzzle Flash on firing character
     if (c.muzzleTimer > 0) {
-      const mx = c.x + rightX * 0.22 + fwdX * (0.56 + wLen * 0.56);
-      const mz = c.z + rightZ * 0.22 + fwdZ * (0.56 + wLen * 0.56);
-      this.drawSphere(mx, armY + 0.04, mz, 0, 0, 0, 0.24, 0.24, 0.24, 1.0, 0.88, 0.42, 0.92, 1);
-      this.drawCube(mx, armY + 0.04, mz, 0, ry, time * 24, 0.34, 0.09, 0.09, 1.0, 0.72, 0.22, 0.85, 1);
+      const mzOff = -(0.20 + wLen * 0.36);
+      w3p(this.sphereBuf, this.sphereCount, 0, 0.02, mzOff, 0, 0, 0, 0.24, 0.24, 0.24, 1.0, 0.88, 0.42, 0.92, 1, 0.25);
+      w3p(this.cubeBuf, this.cubeCount, 0, 0.02, mzOff, 0, 0, time * 24, 0.34, 0.09, 0.09, 1.0, 0.72, 0.22, 0.85, 1, 0.15);
     }
 
     // Crisp Allied Diamond Marker above teammates (hidden in Free-For-All!)
@@ -8693,7 +8710,8 @@ class WebGLRenderer {
     const baseZ = lerp(-0.42, -0.34, augAim) + kick * 0.10 - (isKnifeHeavy ? swing * 0.20 : 0) + pinOffZ;
     const rotX = kick * 0.34 + relRotX - equipDip * 1.4 + inspT * 0.18 + boltCycle * 0.18 + (isKnifeHeavy ? -swing * 0.26 : 0) + pinRotX;
     const rotY = -0.06 + (isKnifeHeavy ? 0.08 * swing : 0.56 * swing) + inspT * 0.68 - boltCycle * 0.22;
-    const rotZ = (p.strafeRoll || 0) + relRotZ + equipDip * 0.52 + (wId === 'knife' ? (kStyle === 'karambit' ? karaSpin : (kStyle === 'butterfly' ? Math.sin(inspRaw * Math.PI * 4) * 0.45 : inspT * Math.PI * 2 * inspRaw)) : inspT * 0.36) - boltCycle * 0.32;
+    const knifeInspectRoll = (kStyle === 'karambit') ? 0 : (kStyle === 'butterfly' ? Math.sin(inspRaw * Math.PI * 4) * 0.38 : Math.sin(inspRaw * Math.PI * 2) * 0.45);
+    const rotZ = (p.strafeRoll || 0) + relRotZ + equipDip * 0.52 + (wId === 'knife' ? knifeInspectRoll : inspT * 0.36) - boltCycle * 0.32;
 
     // First-person dynamic warm orange muzzle glow on gun & hands!
     if (p.muzzleTimer > 0 && !isSil) {
@@ -8724,15 +8742,70 @@ class WebGLRenderer {
     const gloveC  = p.isZombie ? [0.28, 0.58, 0.20] : ag.gloveC;
     const skinC   = p.isZombie ? [0.36, 0.68, 0.24] : ag.skinC;
 
-    const part = (ox, oy, oz, sx, sy, sz, r, g, b, unlit = 0, spec = 0.85) => {
-      this.drawCube(baseX + ox, baseY + oy, baseZ + oz, rotX, rotY, rotZ, sx, sy, sz, r, g, b, 1, unlit, spec);
+    // Hierarchical 4x4 Viewmodel Rigging — every weapon part, sight, mag, bolt, blade, LED & hand
+    // inherits the parent weapon transform matrix so parts NEVER dislocate during animations!
+    const mRoot  = this._vmRoot  || (this._vmRoot  = mat4Create());
+    const mHand  = this._vmHand  || (this._vmHand  = mat4Create());
+    const mSub   = this._vmSub   || (this._vmSub   = mat4Create());
+    const mSub2  = this._vmSub2  || (this._vmSub2  = mat4Create());
+    const mLoc   = this._vmLoc   || (this._vmLoc   = mat4Create());
+    const mWorld = this._vmWorld || (this._vmWorld = mat4Create());
+    const mTmpA  = this._vmTmpA  || (this._vmTmpA  = mat4Create());
+    const mTmpB  = this._vmTmpB  || (this._vmTmpB  = mat4Create());
+
+    mat4TRS(mRoot, baseX, baseY, baseZ, rotX, rotY, rotZ, 1, 1, 1);
+    const handRotZ = (wId === 'knife' && kStyle === 'karambit') ? (p.strafeRoll || 0) : rotZ;
+    mat4TRS(mHand, baseX, baseY, baseZ, rotX, rotY, handRotZ, 1, 1, 1);
+
+    // Helper: build a hinged/pivoted child matrix around local point (px, py, pz)
+    const makePivotMat = (out, parent, px, py, pz, rx, ry, rz) => {
+      mat4TRS(mTmpA, px, py, pz, rx, ry, rz, 1, 1, 1);
+      mat4TRS(mTmpB, -px, -py, -pz, 0, 0, 0, 1, 1, 1);
+      mat4Mul(mTmpA, mTmpA, mTmpB);
+      return mat4Mul(out, parent, mTmpA);
     };
-    const partRot = (ox, oy, oz, drx, dry, drz, sx, sy, sz, r, g, b, unlit = 0, spec = 1.2) => {
-      this.drawCube(baseX + ox, baseY + oy, baseZ + oz, rotX + drx, rotY + dry, rotZ + drz, sx, sy, sz, r, g, b, 1, unlit, spec);
+
+    // Active parent matrix (Karambit spins cleanly around its finger ring while the right hand stays steady!)
+    let curMat = mRoot;
+    if (wId === 'knife' && kStyle === 'karambit' && Math.abs(karaSpin) > 0.0001) {
+      curMat = makePivotMat(mSub, mHand, -0.020, -0.026, 0.017, karaSpin, 0, 0);
+    }
+
+    const drawLocal = (buf, cnt, ox, oy, oz, drx, dry, drz, sx, sy, sz, r, g, b, a = 1, unlit = 0, spec = 0.85, parent = curMat) => {
+      mat4TRS(mLoc, ox, oy, oz, drx, dry, drz, sx, sy, sz);
+      mat4Mul(mWorld, parent, mLoc);
+      this.drawMeshMat(buf, cnt, mWorld, r, g, b, a, unlit, spec);
     };
-    const cyl = (ox, oy, oz, sx, sy, sz, r, g, b, unlit = 0, spec = 1.45) => {
-      this.drawCyl(baseX + ox, baseY + oy, baseZ + oz, rotX, rotY, rotZ, sx, sy, sz, r, g, b, 1, unlit, spec);
+    const part = (ox, oy, oz, sx, sy, sz, r, g, b, unlit = 0, spec = 0.85, parent = curMat) => {
+      drawLocal(this.cubeBuf, this.cubeCount, ox, oy, oz, 0, 0, 0, sx, sy, sz, r, g, b, 1, unlit, spec, parent);
     };
+    const partRot = (ox, oy, oz, drx, dry, drz, sx, sy, sz, r, g, b, unlit = 0, spec = 1.2, parent = curMat) => {
+      drawLocal(this.cubeBuf, this.cubeCount, ox, oy, oz, drx, dry, drz, sx, sy, sz, r, g, b, 1, unlit, spec, parent);
+    };
+    const cyl = (ox, oy, oz, sx, sy, sz, r, g, b, unlit = 0, spec = 1.45, parent = curMat) => {
+      drawLocal(this.cylBuf, this.cylCount, ox, oy, oz, 0, 0, 0, sx, sy, sz, r, g, b, 1, unlit, spec, parent);
+    };
+    const sph = (ox, oy, oz, drx, dry, drz, sx, sy, sz, r, g, b, a = 1, unlit = 0, spec = 0.85, parent = curMat) => {
+      drawLocal(this.sphereBuf, this.sphereCount, ox, oy, oz, drx, dry, drz, sx, sy, sz, r, g, b, a, unlit, spec, parent);
+    };
+
+    // Dual Elites independent left/right recoil matrices (used for hands, pistols & muzzle flash!)
+    let mElL = mRoot, mElR = mHand;
+    if (wId === 'elites') {
+      const alt = (p.ammo.elites || 0) % 2;
+      const rk = alt === 0 ? kick : kick * 0.2;
+      const lk = alt === 1 ? kick : kick * 0.2;
+      mElL = this._vmElL || (this._vmElL = mat4Create());
+      mElR = this._vmElR || (this._vmElR = mat4Create());
+      mat4TRS(mTmpA, -0.42, lk * 0.03, lk * 0.07, lk * 0.28, 0, 0, 1, 1, 1);
+      mat4TRS(mTmpB,  0.42, 0, 0, 0, 0, 0, 1, 1, 1);
+      mat4Mul(mTmpA, mTmpA, mTmpB);
+      mat4Mul(mElL, mRoot, mTmpA);
+      mat4TRS(mTmpA,  0.02, rk * 0.03, rk * 0.07, rk * 0.28, 0, 0, 1, 1, 1);
+      mat4TRS(mTmpB, -0.02, 0, 0, 0, 0, 0, 1, 1, 1);
+      mat4Mul(mTmpA, mTmpA, mTmpB);
+      mat4Mul(mElR, mHand, mTmpA);
+    }
 
     // Rich 1st-Person Forearms, Sleeves, Tactical Watch, Knuckle Gloves & Gripping Fingers!
     const lhY = magDropY * 0.78;
@@ -8740,22 +8813,22 @@ class WebGLRenderer {
     const rhBoltX = boltCycle * 0.04;
     const rhBoltY = boltCycle * 0.05;
     const rhBoltZ = boltCycle * 0.06;
-    const handRotZ = (wId === 'knife' && kStyle === 'karambit') ? (p.strafeRoll || 0) : rotZ;
-    // Right forearm + tactical cuff + glove + knuckles + fingers (doesn't spin with Karambit blade!)
-    this.drawCyl(baseX + 0.064 + rhBoltX, baseY - 0.095 + rhBoltY, baseZ + 0.24 + rhBoltZ, rotX, rotY, handRotZ, 0.096, 0.088, 0.25, sleeveC[0], sleeveC[1], sleeveC[2], 1, 0, 0.22);
-    this.drawCube(baseX + 0.048 + rhBoltX, baseY - 0.080 + rhBoltY, baseZ + 0.125 + rhBoltZ, rotX, rotY, handRotZ, 0.086, 0.076, 0.032, 0.07, 0.08, 0.10, 1, 0, 0.6);
-    this.drawCube(baseX + 0.034 + rhBoltX, baseY - 0.074 + rhBoltY, baseZ + 0.055 + rhBoltZ, rotX, rotY, handRotZ, 0.080, 0.072, 0.11, gloveC[0], gloveC[1], gloveC[2], 1, 0, 0.42);
-    this.drawCube(baseX + 0.032 + rhBoltX, baseY - 0.042 + rhBoltY, baseZ + 0.025 + rhBoltZ, rotX, rotY, handRotZ, 0.076, 0.018, 0.038, 0.20, 0.22, 0.26, 1, 0, 0.95);
+    const rhParent = (wId === 'elites') ? mElR : mHand;
+    // Right forearm + tactical cuff + glove + knuckles + fingers (locked to weapon grip!)
+    cyl(0.064 + rhBoltX, -0.095 + rhBoltY, 0.24 + rhBoltZ, 0.096, 0.088, 0.25, sleeveC[0], sleeveC[1], sleeveC[2], 0, 0.22, rhParent);
+    part(0.048 + rhBoltX, -0.080 + rhBoltY, 0.125 + rhBoltZ, 0.086, 0.076, 0.032, 0.07, 0.08, 0.10, 0, 0.6, rhParent);
+    part(0.034 + rhBoltX, -0.074 + rhBoltY, 0.055 + rhBoltZ, 0.080, 0.072, 0.11, gloveC[0], gloveC[1], gloveC[2], 0, 0.42, rhParent);
+    part(0.032 + rhBoltX, -0.042 + rhBoltY, 0.025 + rhBoltZ, 0.076, 0.018, 0.038, 0.20, 0.22, 0.26, 0, 0.95, rhParent);
     const fCol = isCT ? gloveC : skinC;
-    this.drawCube(baseX + 0.008 + rhBoltX, baseY - 0.062 + rhBoltY, baseZ - 0.005 + rhBoltZ, rotX, rotY, handRotZ, 0.058, 0.050, 0.044, fCol[0], fCol[1], fCol[2], 1, 0, 0.35);
-    this.drawCube(baseX - 0.014 + rhBoltX, baseY - 0.038 + rhBoltY, baseZ + 0.012 + rhBoltZ, rotX, rotY, handRotZ, 0.024, 0.024, 0.055, fCol[0], fCol[1], fCol[2], 1, 0, 0.35);
+    part(0.008 + rhBoltX, -0.062 + rhBoltY, -0.005 + rhBoltZ, 0.058, 0.050, 0.044, fCol[0], fCol[1], fCol[2], 0, 0.35, rhParent);
+    part(-0.014 + rhBoltX, -0.038 + rhBoltY, 0.012 + rhBoltZ, 0.024, 0.024, 0.055, fCol[0], fCol[1], fCol[2], 0, 0.35, rhParent);
 
     if (wId !== 'elites' && wId !== 'knife') {
-      cyl(-0.155, -0.105 + lhY, 0.10 + lhZ, 0.088, 0.082, 0.24, sleeveC[0], sleeveC[1], sleeveC[2], 0, 0.22);
-      part(-0.122, -0.088 + lhY, -0.01 + lhZ, 0.080, 0.074, 0.028, 0.07, 0.08, 0.10, 0, 0.8);
-      part(-0.122, -0.052 + lhY, -0.01 + lhZ, 0.030, 0.012, 0.026, 0.14, 0.56, 0.38, 1);
-      part(-0.085, -0.074 + lhY, -0.095 + lhZ, 0.076, 0.066, 0.105, gloveC[0], gloveC[1], gloveC[2], 0, 0.42);
-      part(-0.042, -0.052 + lhY, -0.145 + lhZ, 0.062, 0.044, 0.056, fCol[0], fCol[1], fCol[2], 0, 0.35);
+      cyl(-0.155, -0.105 + lhY, 0.10 + lhZ, 0.088, 0.082, 0.24, sleeveC[0], sleeveC[1], sleeveC[2], 0, 0.22, mRoot);
+      part(-0.122, -0.088 + lhY, -0.01 + lhZ, 0.080, 0.074, 0.028, 0.07, 0.08, 0.10, 0, 0.8, mRoot);
+      part(-0.122, -0.052 + lhY, -0.01 + lhZ, 0.030, 0.012, 0.026, 0.14, 0.56, 0.38, 1, 0.85, mRoot);
+      part(-0.085, -0.074 + lhY, -0.095 + lhZ, 0.076, 0.066, 0.105, gloveC[0], gloveC[1], gloveC[2], 0, 0.42, mRoot);
+      part(-0.042, -0.052 + lhY, -0.145 + lhZ, 0.062, 0.044, 0.056, fCol[0], fCol[1], fCol[2], 0, 0.35, mRoot);
     }
 
     if (wId === 'ak47' || wId === 'galil') {
@@ -8779,9 +8852,11 @@ class WebGLRenderer {
       cyl(0, 0.030, -0.64, 0.028, 0.028, 0.042, 0.18, 0.19, 0.22, 0, 1.9); // Slanted muzzle brake
       part(0, 0.062, -0.59, 0.016, 0.046, 0.018, 0.15, 0.16, 0.18, 0, 1.4);
       part(0, 0.074, -0.15, 0.008, 0.008, 0.008, 0.2, 1.0, 0.35, 1);
-      // Iconic 3-segment curved banana magazine!
-      partRot(0, -0.055 + magDropY, -0.14 + magDropZ,  0.10, 0, 0, 0.038, 0.085, 0.068, cA[0]*0.88, cA[1]*0.84, cA[2]*0.84, 0, 0.9);
-      partRot(0, -0.125 + magDropY, -0.165 + magDropZ, 0.38, 0, 0, 0.036, 0.085, 0.064, cA[0]*0.80, cA[1]*0.76, cA[2]*0.76, 0, 0.85);
+      // Iconic curved banana magazine (both segments parented to one rigid mag matrix!)
+      mat4TRS(mTmpA, 0, magDropY, magDropZ, magDropY * 0.9, 0, 0, 1, 1, 1);
+      mat4Mul(mSub, curMat, mTmpA);
+      partRot(0, -0.055, -0.14,  0.10, 0, 0, 0.038, 0.085, 0.068, cA[0]*0.88, cA[1]*0.84, cA[2]*0.84, 0, 0.9, mSub);
+      partRot(0, -0.125, -0.165, 0.38, 0, 0, 0.036, 0.085, 0.064, cA[0]*0.80, cA[1]*0.76, cA[2]*0.76, 0, 0.85, mSub);
       // Trigger guard + pistol grip + angled stock
       part(0, -0.026, -0.02, 0.022, 0.026, 0.065, 0.12, 0.13, 0.15, 0, 1.2);
       partRot(0, -0.055, 0.03, -0.25, 0, 0, 0.036, 0.095, 0.048, cA[0]*0.78, cA[1]*0.75, cA[2]*0.72, 0, 0.65);
@@ -8841,9 +8916,11 @@ class WebGLRenderer {
       part(0, 0.010, -0.05, 0.064, 0.084, 0.44, cB[0], cB[1], cB[2], 0, scSpec(1.0));
       part(0, 0.048,  0.14, 0.052, 0.032, 0.14, cD[0], cD[1], cD[2], 0, 0.8); // Cheek riser
       part(0, 0.034, -0.20, 0.068, 0.028, 0.16, cA[0], cA[1], cA[2], 0, scSpec(1.55));
-      // Animated 3D bolt handle + knob
-      partRot(0.046, 0.042 + boltCycle * 0.032, 0.03 + boltCycle * 0.078, 0, 0, -boltCycle * 0.9, 0.036, 0.015, 0.020, 0.70, 0.73, 0.78, 0, 2.2);
-      this.drawSphere(baseX + 0.062, baseY + 0.042 + boltCycle * 0.042, baseZ + 0.03 + boltCycle * 0.078, 0, 0, 0, 0.022, 0.022, 0.022, 0.22, 0.24, 0.28, 1, 0, 2.0);
+      // Animated 3D bolt handle + knob rigidly welded to one rotating bolt pivot!
+      mat4TRS(mTmpA, 0.032, 0.042, 0.03 + boltCycle * 0.078, 0, 0, -boltCycle * 0.9, 1, 1, 1);
+      mat4Mul(mSub, curMat, mTmpA);
+      part(0.014, 0, 0, 0.036, 0.015, 0.020, 0.70, 0.73, 0.78, 0, 2.2, mSub);
+      sph(0.030, 0, 0, 0, 0, 0, 0.022, 0.022, 0.022, 0.22, 0.24, 0.28, 1, 0, 2.0, mSub);
       part(0, -0.062 + magDropY, -0.10 + magDropZ, 0.038, 0.105, 0.082, cD[0], cD[1], cD[2], 0, 1.2);
       // Heavy free-floating barrel + chunky rectangular AWP muzzle brake + folded bipod!
       cyl(0, 0.036, -0.52, 0.028, 0.028, 0.56, cD[0], cD[1], cD[2], 0, 1.8);
@@ -8892,8 +8969,7 @@ class WebGLRenderer {
       const edgeC  = isGold ? [1.0, 0.94, 0.48] : (sk ? sk.accent : [0.96, 0.98, 1.0]);
       const tipC   = isGold ? [1.0, 0.88, 0.30] : (sk ? sk.dark : [0.70, 0.76, 0.84]);
       if (kStyle === 'karambit') {
-        // Authentic 3-segment curved Karambit Talon + Finger Ring + Ergonomic Handle!
-        // Finger ring (built with 4 metallic arc bars around hollow center)
+        // Authentic 3-segment curved Karambit Talon + Finger Ring + Ergonomic Handle (all orbiting finger ring!)
         part(-0.020, -0.026, 0.036, 0.012, 0.044, 0.010, 0.22, 0.24, 0.28, 0, 2.0);
         part(-0.020, -0.026, -0.002, 0.012, 0.044, 0.010, 0.22, 0.24, 0.28, 0, 2.0);
         part(-0.020, -0.004, 0.017, 0.012, 0.010, 0.044, 0.22, 0.24, 0.28, 0, 2.0);
@@ -8906,19 +8982,19 @@ class WebGLRenderer {
         partRot(-0.026, 0.008, -0.242, -0.78, 0, 0, 0.009, 0.036, 0.105, edgeC[0], edgeC[1], edgeC[2], 0, 2.6);
         partRot(-0.026, -0.036, -0.295, -1.25, 0, 0, 0.008, 0.022, 0.082, tipC[0], tipC[1], tipC[2], 0, 2.8);
       } else if (kStyle === 'butterfly') {
-        // Authentic Balisong (Butterfly Knife) Twin Skeletonized Handles + Pivot Flip Choreography!
+        // Authentic Balisong (Butterfly Knife) with true hinged handles pivoting on the tang screw!
         const flipPhase = Math.sin((inspRaw * 2.0 + equipRaw * 1.5) * Math.PI);
         const hAng = Math.abs(flipPhase) * 1.65;
         // Pivot screws & tang block
         cyl(-0.040, 0.008, -0.125, 0.026, 0.026, 0.024, 0.65, 0.68, 0.74, 0, 2.2);
-        // Safe handle (left swinging arm + skeletonized cutouts)
-        const lx = -0.056 - Math.sin(hAng) * 0.055, lz = -0.045 - (1 - Math.cos(hAng)) * 0.06;
-        partRot(lx, 0.016, lz, 0,  hAng, 0, 0.017, 0.022, 0.165, 0.14, 0.15, 0.18, 0, 1.55);
-        partRot(lx, 0.016, lz, 0,  hAng, 0, 0.020, 0.008, 0.11,  edgeC[0]*0.7, edgeC[1]*0.7, edgeC[2]*0.7, 0, 1.8);
-        // Bite handle (right swinging arm + T-latch)
-        const rx = -0.024 + Math.sin(hAng) * 0.055, rz = -0.045 - (1 - Math.cos(hAng)) * 0.06;
-        partRot(rx, -0.004, rz, 0, -hAng, 0, 0.017, 0.022, 0.165, 0.18, 0.19, 0.22, 0, 1.55);
-        partRot(rx, -0.004, rz, 0, -hAng, 0, 0.020, 0.008, 0.11,  bladeC[0]*0.7, bladeC[1]*0.7, bladeC[2]*0.7, 0, 1.8);
+        // Safe handle hinged cleanly at (-0.040, 0.008, -0.125)
+        makePivotMat(mSub, curMat, -0.040, 0.008, -0.125, 0, hAng, 0);
+        part(-0.056, 0.016, -0.045, 0.017, 0.022, 0.165, 0.14, 0.15, 0.18, 0, 1.55, mSub);
+        part(-0.056, 0.016, -0.045, 0.020, 0.008, 0.11,  edgeC[0]*0.7, edgeC[1]*0.7, edgeC[2]*0.7, 0, 1.8, mSub);
+        // Bite handle hinged symmetrically at (-0.040, 0.008, -0.125)
+        makePivotMat(mSub2, curMat, -0.040, 0.008, -0.125, 0, -hAng, 0);
+        part(-0.024, -0.004, -0.045, 0.017, 0.022, 0.165, 0.18, 0.19, 0.22, 0, 1.55, mSub2);
+        part(-0.024, -0.004, -0.045, 0.020, 0.008, 0.11,  bladeC[0]*0.7, bladeC[1]*0.7, bladeC[2]*0.7, 0, 1.8, mSub2);
         // Tapered Spear-Point Balisong Blade + fuller + bright edge
         part(-0.040, 0.012, -0.225, 0.010, 0.036, 0.20, bladeC[0], bladeC[1], bladeC[2], 0, 2.5);
         part(-0.040, 0.012, -0.340, 0.008, 0.020, 0.065, tipC[0], tipC[1], tipC[2], 0, 2.6);
@@ -8943,19 +9019,19 @@ class WebGLRenderer {
       const rk = alt === 0 ? kick : kick * 0.2;
       const lk = alt === 1 ? kick : kick * 0.2;
       const cS = scBody([0.21, 0.22, 0.26]), cA = scAcc([0.68, 0.70, 0.74]);
-      cyl(-0.44, -0.095, 0.24 + lk * 0.08, 0.092, 0.084, 0.24, sleeveC[0], sleeveC[1], sleeveC[2], 0, 0.22);
-      part(-0.42, -0.075, 0.065 + lk * 0.08, 0.078, 0.070, 0.105, gloveC[0], gloveC[1], gloveC[2], 0, 0.42);
-      part(-0.42, 0.032 + lk * 0.04, -0.13 + lk * 0.09, 0.036, 0.048, 0.22, cS[0], cS[1], cS[2], 0, scSpec(1.8));
-      cyl(-0.42, 0.044 + lk * 0.04, -0.22 + lk * 0.07, 0.022, 0.022, 0.08, cA[0], cA[1], cA[2], 0, 2.0);
-      part(-0.42,-0.040 + lk * 0.03, -0.05 + lk * 0.07, 0.034, 0.095, 0.052, 0.13, 0.14, 0.16, 0, 0.6);
-      part( 0.02, 0.032 + rk * 0.04, -0.13 + rk * 0.09, 0.036, 0.048, 0.22, cS[0], cS[1], cS[2], 0, scSpec(1.8));
-      cyl( 0.02, 0.044 + rk * 0.04, -0.22 + rk * 0.07, 0.022, 0.022, 0.08, cA[0], cA[1], cA[2], 0, 2.0);
-      part( 0.02,-0.040 + rk * 0.03, -0.05 + rk * 0.07, 0.034, 0.095, 0.052, 0.13, 0.14, 0.16, 0, 0.6);
+      cyl(-0.44, -0.095, 0.24, 0.092, 0.084, 0.24, sleeveC[0], sleeveC[1], sleeveC[2], 0, 0.22, mElL);
+      part(-0.42, -0.075, 0.065, 0.078, 0.070, 0.105, gloveC[0], gloveC[1], gloveC[2], 0, 0.42, mElL);
+      part(-0.42, 0.032, -0.13 + lk * 0.045, 0.036, 0.048, 0.22, cS[0], cS[1], cS[2], 0, scSpec(1.8), mElL);
+      cyl(-0.42, 0.044, -0.22, 0.022, 0.022, 0.08, cA[0], cA[1], cA[2], 0, 2.0, mElL);
+      part(-0.42,-0.040, -0.05, 0.034, 0.095, 0.052, 0.13, 0.14, 0.16, 0, 0.6, mElL);
+      part( 0.02, 0.032, -0.13 + rk * 0.045, 0.036, 0.048, 0.22, cS[0], cS[1], cS[2], 0, scSpec(1.8), mElR);
+      cyl( 0.02, 0.044, -0.22, 0.022, 0.022, 0.08, cA[0], cA[1], cA[2], 0, 2.0, mElR);
+      part( 0.02,-0.040, -0.05, 0.034, 0.095, 0.052, 0.13, 0.14, 0.16, 0, 0.6, mElR);
     } else if (wId === 'c4') {
       part(-0.08, 0.00, -0.10, 0.16, 0.09, 0.12, 0.68, 0.56, 0.24, 0, 0.35);
       part(-0.08, 0.05, -0.10, 0.08, 0.02, 0.07, 0.15, 0.18, 0.16, 0, 0.8);
       const blink = Math.floor(time * 3) % 2 === 0;
-      this.drawSphere(baseX - 0.05, baseY + 0.058, baseZ - 0.12, 0, 0, 0, 0.024, 0.024, 0.024, blink ? 1 : 0.25, 0.08, 0.08, 1, 1);
+      sph(-0.05, 0.058, -0.12, 0, 0, 0, 0.024, 0.024, 0.024, blink ? 1 : 0.25, 0.08, 0.08, 1, 1, 0.25);
     } else if (wId === 'he' || wId === 'flash' || wId === 'smoke' || wId === 'molotov') {
       if (wId === 'molotov') {
         // Glass amber Molotov bottle + burning cloth wick + flickering 3D flame!
@@ -8963,12 +9039,12 @@ class WebGLRenderer {
         cyl(-0.03,  0.07, -0.10, 0.026, 0.026, 0.055, 0.72, 0.36, 0.10, 0, 2.0);
         part(-0.03, 0.105, -0.10, 0.022, 0.042, 0.022, 0.88, 0.84, 0.76, 0, 0.2);
         const fPop = 0.038 + Math.sin(time * 24) * 0.008;
-        this.drawSphere(baseX - 0.03, baseY + 0.135, baseZ - 0.10, 0, time * 5, 0, fPop, fPop * 1.45, fPop, 1.0, 0.48, 0.08, 0.94, 1);
-        this.drawSphere(baseX - 0.03, baseY + 0.145, baseZ - 0.10, 0, -time * 6, 0, fPop * 0.55, fPop * 0.9, fPop * 0.55, 1.0, 0.92, 0.32, 0.96, 1);
+        sph(-0.03, 0.135, -0.10, 0, time * 5, 0, fPop, fPop * 1.45, fPop, 1.0, 0.48, 0.08, 0.94, 1, 0.25);
+        sph(-0.03, 0.145, -0.10, 0, -time * 6, 0, fPop * 0.55, fPop * 0.9, fPop * 0.55, 1.0, 0.92, 0.32, 0.96, 1, 0.25);
       } else {
         const gc = wId === 'he' ? [0.22, 0.36, 0.20] : (wId === 'flash' ? [0.78, 0.80, 0.84] : [0.42, 0.49, 0.44]);
         if (wId === 'he') {
-          this.drawSphere(baseX - 0.03, baseY, baseZ - 0.10, rotX, rotY, rotZ, 0.088, 0.115, 0.088, gc[0], gc[1], gc[2], 1, 0, 0.75);
+          sph(-0.03, 0.00, -0.10, 0, 0, 0, 0.088, 0.115, 0.088, gc[0], gc[1], gc[2], 1, 0, 0.75);
         } else {
           cyl(-0.03, 0.00, -0.10, 0.068, 0.068, 0.12, gc[0], gc[1], gc[2], 0, 1.1);
         }
@@ -8994,24 +9070,27 @@ class WebGLRenderer {
 
     // 🔢 Engraved 3D StatTrak™ Orange LED Module mounted on the side of firearms!
     if (wDef && !wDef.melee && !wDef.grenade && wId !== 'c4') {
+      const stParent = (wId === 'elites') ? mElR : curMat;
       const stCount = (typeof META_PROG !== 'undefined') ? META_PROG.getWeaponKills(wId) : 0;
-      part(-0.032, 0.044, -0.15, 0.012, 0.024, 0.056, 0.08, 0.09, 0.11, 0, 1.6);
+      part(-0.032, 0.044, -0.15, 0.012, 0.024, 0.056, 0.08, 0.09, 0.11, 0, 1.6, stParent);
       const stGlow = 0.85 + Math.sin(time * 4.5) * 0.12;
       const litDigits = Math.min(4, Math.max(1, String(stCount).length));
       for (let di = 0; di < 4; di++) {
         const active = di >= (4 - litDigits);
-        part(-0.039, 0.044, -0.134 - di * 0.011, 0.003, 0.012, 0.007, active ? 1.0 * stGlow : 0.25, active ? 0.46 * stGlow : 0.10, 0.04, 1);
+        part(-0.039, 0.044, -0.134 - di * 0.011, 0.003, 0.012, 0.007, active ? 1.0 * stGlow : 0.25, active ? 0.46 * stGlow : 0.10, 0.04, 1, 0.85, stParent);
       }
     }
 
-    // Multi-layered Starburst First-Person Muzzle Flash (alternates on Dual Elites!)
+    // Multi-layered Starburst First-Person Muzzle Flash (parented cleanly to muzzle!)
     if (p.muzzleTimer > 0 && !isSil) {
+      const isLeftEl = (wId === 'elites' && ((p.ammo.elites || 0) % 2 === 1));
+      const mfParent = (wId === 'elites') ? (isLeftEl ? mElL : mElR) : curMat;
       const fz = (wId === 'ak47' || wId === 'm4a1' || wId === 'awp' || wId === 'scout' || wId === 'galil' || wId === 'famas' || wId === 'aug' || wId === 'sg552' || wId === 'm3' || wId === 'xm1014' || wId === 'm249') ? -0.63 : -0.33;
-      const fx = (wId === 'elites' && ((p.ammo.elites || 0) % 2 === 1)) ? baseX - 0.42 : baseX;
-      this.drawSphere(fx, baseY + 0.03, baseZ + fz, 0, 0, 0, 0.13, 0.13, 0.13, 1.0, 0.96, 0.78, 0.95, 1);
-      this.drawCube(fx, baseY + 0.03, baseZ + fz, 0, 0, time * 35, 0.22, 0.05, 0.04, 1.0, 0.86, 0.34, 0.9, 1);
-      this.drawCube(fx, baseY + 0.03, baseZ + fz, 0, 0, time * 35 + 1.57, 0.22, 0.05, 0.04, 1.0, 0.72, 0.22, 0.88, 1);
-      this.drawCube(fx, baseY + 0.03, baseZ + fz, 0, 0, time * 35 + 0.78, 0.18, 0.05, 0.04, 1.0, 0.58, 0.16, 0.75, 1);
+      const fx = (wId === 'elites') ? (isLeftEl ? -0.42 : 0.02) : 0;
+      sph(fx, 0.03, fz, 0, 0, 0, 0.13, 0.13, 0.13, 1.0, 0.96, 0.78, 0.95, 1, 0.25, mfParent);
+      drawLocal(this.cubeBuf, this.cubeCount, fx, 0.03, fz, 0, 0, time * 35,        0.22, 0.05, 0.04, 1.0, 0.86, 0.34, 0.9,  1, 0.15, mfParent);
+      drawLocal(this.cubeBuf, this.cubeCount, fx, 0.03, fz, 0, 0, time * 35 + 1.57, 0.22, 0.05, 0.04, 1.0, 0.72, 0.22, 0.88, 1, 0.15, mfParent);
+      drawLocal(this.cubeBuf, this.cubeCount, fx, 0.03, fz, 0, 0, time * 35 + 0.78, 0.18, 0.05, 0.04, 1.0, 0.58, 0.16, 0.75, 1, 0.15, mfParent);
     }
     gl.depthRange(0.0, 1.0);
   }
@@ -19269,7 +19348,7 @@ requestAnimationFrame(frame);
       <div class="hub-brand">
         <div class="hub-logo-ico">🕹️</div>
         <div>
-          <div class="hub-title">Bil<span>IbA</span><span class="hub-ver">v27.4</span></div>
+          <div class="hub-title">Bil<span>IbA</span><span class="hub-ver">v27.5</span></div>
           <div class="hub-sub">4 jeux 3D • Multi P2P 2–8 joueurs</div>
         </div>
       </div>
@@ -19347,7 +19426,7 @@ requestAnimationFrame(frame);
               <div class="hub-card-emoji">👑</div>
             </div>
             <div class="hub-card-body">
-              <div class="hub-card-desc"><strong>8 épreuves XL</strong> : Slime, Tourbillon Géant, Pont de Verre… avec la vraie physique Fall Guys.</div>
+              <div class="hub-card-desc"><strong>11 épreuves XL + Équipes 2v2</strong> : Fall Ball, Chasse à la Queue, Guerre des Dalles, Slime &amp; Pont de Verre !</div>
               <div class="hub-tags"><span class="hub-tag">🌊 Slime</span><span class="hub-tag">🧠 Pont de Verre</span><span class="hub-tag">💀 Extrême</span></div>
               <div class="hub-card-foot">
                 <div id="hubFgStats" class="hub-stat-line">👑 0 couronne • 0 qualif.</div>
@@ -19869,10 +19948,10 @@ requestAnimationFrame(frame);
 
   <!-- Fall Guys Lobby Menu -->
   <div id="fgMenuModal" class="fg-modal open">
-    <div class="fg-panel" style="max-width:880px;">
+    <div class="fg-panel" style="max-width:960px;">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
         <div>
-          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL • v27.4 (8 GRANDES MAPS + DIFFICULTÉ EXTRÊME)</span></div>
+          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL + ÉQUIPES 2v2 / AMIS • v27.5 (11 MAPS)</span></div>
           <div id="fgMenuStats" style="font-size:12.5px;color:#ffe47a;font-weight:800;margin-top:4px;">👑 0 Couronne • 🏅 0 Qualifications • Pseudo : Vous</div>
           <div id="fgMenuPartyInfo" style="display:none;font-size:12px;color:#8ef5c2;font-weight:800;margin-top:3px;"></div>
         </div>
@@ -19883,11 +19962,27 @@ requestAnimationFrame(frame);
       </div>
 
       <div>
-        <div style="font-size:11px;font-weight:900;color:#ffe24a;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">1. Choisir l'Épreuve (8 Grandes Maps XL + Grand Show 5 Manches)</div>
+        <div style="font-size:11px;font-weight:900;color:#ffe24a;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">1. Choisir l'Épreuve (Solo, Grand Show 5 Manches &amp; Modes Équipes 2v2 / Amis)</div>
         <div id="fgModeGrid" class="fg-mode-grid">
           <button class="fg-choice-btn active" data-mode="show">
             <div style="font-weight:900;font-size:13px;">🏆 Grand Show (5 Manches)</div>
             <div style="font-size:10.5px;color:#c9d6f2;">Course/Tourbillon → Portes/Verre → Slime → Survie → Couronne !</div>
+          </button>
+          <button class="fg-choice-btn team-card" data-mode="teamshow">
+            <div style="font-weight:900;font-size:13px;color:#7ee8ff;">🤝 Tournoi Équipes (3 Manches 2v2)</div>
+            <div style="font-size:10.5px;color:#d6e8ff;">NOUVEAU ! Fall Ball → Chasse à la Queue → Guerre des Dalles (Bleus vs Roses) !</div>
+          </button>
+          <button class="fg-choice-btn team-card" data-mode="fallball">
+            <div style="font-weight:900;font-size:13px;color:#7ee8ff;">⚽ Fall Ball (Foot 2v2 / Équipes)</div>
+            <div style="font-size:10.5px;color:#d6e8ff;">NOUVEAU ! Stade géant, tirs plongeants, Ballon d'Or (+2) &amp; Prolongations !</div>
+          </button>
+          <button class="fg-choice-btn team-card" data-mode="tailtag">
+            <div style="font-weight:900;font-size:13px;color:#7ee8ff;">🦊 Chasse à la Queue (Équipes)</div>
+            <div style="font-size:10.5px;color:#d6e8ff;">NOUVEAU ! Arène 2 étages : attrape tes rivaux pour voler leurs queues 3D !</div>
+          </button>
+          <button class="fg-choice-btn team-card" data-mode="powerpaint">
+            <div style="font-weight:900;font-size:13px;color:#7ee8ff;">🎨 Guerre des Dalles (Power Trip)</div>
+            <div style="font-size:10.5px;color:#d6e8ff;">NOUVEAU ! Peins les 81 dalles pour ton équipe — Plongeon = burst 3×3 !</div>
           </button>
           <button class="fg-choice-btn" data-mode="course">
             <div style="font-weight:900;font-size:13px;">🏁 Course Folle XL (250m)</div>
@@ -19895,7 +19990,7 @@ requestAnimationFrame(frame);
           </button>
           <button class="fg-choice-btn" data-mode="whirligig">
             <div style="font-weight:900;font-size:13px;">🌀 Tourbillon Géant XL (245m)</div>
-            <div style="font-size:10.5px;color:#c9d6f2;">NOUVEAU ! Hélices 4 pales, plateformes mobiles, mur de pales rapides &amp; ponts !</div>
+            <div style="font-size:10.5px;color:#c9d6f2;">Hélices 4 pales, plateformes mobiles, mur de pales rapides &amp; ponts !</div>
           </button>
           <button class="fg-choice-btn" data-mode="doordash">
             <div style="font-weight:900;font-size:13px;">🚪 Portes Folles XL (9 Rangées)</div>
@@ -19903,11 +19998,11 @@ requestAnimationFrame(frame);
           </button>
           <button class="fg-choice-btn" data-mode="tiptoe">
             <div style="font-weight:900;font-size:13px;">🧠 Pont de Verre / Tip Toe XL</div>
-            <div style="font-size:10.5px;color:#c9d6f2;">NOUVEAU ! 60 dalles piégées au-dessus du vide : repère celles qui tremblent !</div>
+            <div style="font-size:10.5px;color:#c9d6f2;">60 dalles piégées au-dessus du vide : repère celles qui tremblent !</div>
           </button>
           <button class="fg-choice-btn" data-mode="slimeclimb">
             <div style="font-weight:900;font-size:13px;">🌊 Montée de Slime XL (4 Étages)</div>
-            <div style="font-size:10.5px;color:#c9d6f2;">NOUVEAU ! La slime monte non-stop ! 0 respawn, pistons, poutres &amp; boulets !</div>
+            <div style="font-size:10.5px;color:#c9d6f2;">La slime monte non-stop ! 0 respawn, pistons, poutres &amp; boulets !</div>
           </button>
           <button class="fg-choice-btn" data-mode="jumpclub">
             <div style="font-weight:900;font-size:13px;">⚡ Saut de la Mort XL (16 → 6)</div>
@@ -19939,6 +20034,22 @@ requestAnimationFrame(frame);
           <button class="fg-skin-pill" data-skin="ninja">🥷 Ninja</button>
           <button class="fg-skin-pill" data-skin="knight">🛡️ Chevalier</button>
           <button class="fg-skin-pill" data-skin="rainbow">🌈 Arc-en-Ciel</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12.5px;">
+        <span style="font-weight:800;color:#7ee8ff;">👥 Format &amp; Mon Équipe (Modes Équipes / 2v2) :</span>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <div id="fgTeamSizeRow" class="fg-skin-row">
+            <button class="fg-skin-pill active" data-tsize="2v2">⚔️ 2v2</button>
+            <button class="fg-skin-pill" data-tsize="3v3">⚔️ 3v3</button>
+            <button class="fg-skin-pill" data-tsize="4v4">⚔️ 4v4</button>
+          </div>
+          <div id="fgTeamPickRow" class="fg-skin-row">
+            <button class="fg-skin-pill active" data-tpick="auto">🎲 Auto</button>
+            <button class="fg-skin-pill" data-tpick="blue">🔵 Bleu</button>
+            <button class="fg-skin-pill" data-tpick="pink">🩷 Rose</button>
+          </div>
         </div>
       </div>
 
@@ -20672,7 +20783,7 @@ const HUB_LOCK = (() => {
 
 /* -------------------- FALL GUYS PERSISTENT STATS -------------------- */
 const FG_STATS_KEY = 'fg_v17_stats';
-const fgStats = { crowns: 0, quals: 0, plays: 0, skin: 'random', diff: 'normal', gfx: 'ultra', music: true, bots: true };
+const fgStats = { crowns: 0, quals: 0, plays: 0, skin: 'random', diff: 'normal', gfx: 'ultra', music: true, bots: true, teamSize: '2v2', teamPick: 'auto' };
 try {
   const saved = JSON.parse(localStorage.getItem(FG_STATS_KEY) || '{}');
   if (saved && typeof saved === 'object') Object.assign(fgStats, saved);
@@ -21899,6 +22010,13 @@ const FG = {
   hexTiles: [],
   tipTiles: [],
   boulders: [],
+  balls: [],
+  paintTiles: [],
+  teamScores: { blue: 0, pink: 0 },
+  teamScoreRaw: { blue: 0, pink: 0 },
+  overtime: false,
+  goalResetT: 0,
+  goldBallSpawned: false,
   jumpClub: null,
   particles: [],
   confetti: [],
@@ -21931,6 +22049,10 @@ const FG = {
 
   isRaceRound(type) {
     return type === 'course' || type === 'whirligig' || type === 'doordash' || type === 'tiptoe' || type === 'slimeclimb';
+  },
+
+  isTeamRound(type) {
+    return type === 'fallball' || type === 'tailtag' || type === 'powerpaint';
   },
 
   init() {
@@ -22035,6 +22157,8 @@ const FG = {
     if (st) st.textContent = `👑 ${totCrowns} Couronne${totCrowns > 1 ? 's' : ''} • 🏅 ${totQuals} Qualifications • Pseudo : ${nick}`;
     document.querySelectorAll('#fgModeGrid .fg-choice-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === this.showMode));
     document.querySelectorAll('#fgSkinRow .fg-skin-pill').forEach(b => b.classList.toggle('active', b.dataset.skin === fgStats.skin));
+    document.querySelectorAll('#fgTeamSizeRow .fg-skin-pill').forEach(b => b.classList.toggle('active', b.dataset.tsize === (fgStats.teamSize || '2v2')));
+    document.querySelectorAll('#fgTeamPickRow .fg-skin-pill').forEach(b => b.classList.toggle('active', b.dataset.tpick === (fgStats.teamPick || 'auto')));
     document.querySelectorAll('#fgDiffRow .fg-skin-pill').forEach(b => b.classList.toggle('active', b.dataset.diff === fgStats.diff));
     document.querySelectorAll('#fgGfxRow .fg-skin-pill').forEach(b => b.classList.toggle('active', b.dataset.gfx === (fgStats.gfx || 'ultra')));
     document.querySelectorAll('#fgBotsRow .fg-skin-pill').forEach(b => b.classList.toggle('active', (b.dataset.bots === '1') === (fgStats.bots !== false)));
@@ -22046,16 +22170,17 @@ const FG = {
     const pInfo = document.getElementById('fgMenuPartyInfo');
     const startBtn = document.getElementById('fgStartBtn');
     const party = window.CS_BRIDGE ? window.CS_BRIDGE.getPartyState() : null;
+    const isTeamSel = (this.showMode === 'teamshow' || this.isTeamRound(this.showMode));
     if (party && party.role === 'HOST') {
-      const botLbl = fgStats.bots !== false ? '+ bots' : '🚫 sans bots — humains uniquement';
+      const botLbl = fgStats.bots !== false ? (isTeamSel ? `format ${fgStats.teamSize || '2v2'} + bots` : '+ bots') : '🚫 sans bots — humains uniquement';
       if (pInfo) { pInfo.style.display = 'block'; pInfo.textContent = `🌐 SALON HÔTE #${party.roomCode} • ${party.players.length} humain${party.players.length > 1 ? 's' : ''} prêts (${botLbl}) !`; }
       if (startBtn) { startBtn.disabled = false; startBtn.textContent = `🚀 LANCER AVEC LE GROUPE (${party.players.length} humain${party.players.length > 1 ? 's' : ''}) !`; }
     } else if (party && party.role === 'CLIENT') {
-      if (pInfo) { pInfo.style.display = 'block'; pInfo.textContent = `🔗 CONNECTÉ AU SALON #${party.roomCode} — Choisis ton skin, l'Hôte va lancer la manche !`; }
+      if (pInfo) { pInfo.style.display = 'block'; pInfo.textContent = `🔗 CONNECTÉ AU SALON #${party.roomCode} — Choisis ton skin & ton équipe, l'Hôte va lancer !`; }
       if (startBtn) { startBtn.disabled = true; startBtn.textContent = `⏳ En attente que l'Hôte lance...`; }
     } else {
       if (pInfo) pInfo.style.display = 'none';
-      if (startBtn) { startBtn.disabled = false; startBtn.textContent = `🚀 C'EST PARTI ! (LANCER LE SHOW)`; }
+      if (startBtn) { startBtn.disabled = false; startBtn.textContent = isTeamSel ? `⚽ LANCER LE MODE ÉQUIPE (${fgStats.teamSize || '2v2'}) !` : `🚀 C'EST PARTI ! (LANCER LE SHOW)`; }
     }
   },
 
@@ -22072,10 +22197,16 @@ const FG = {
     this.netRole = this.getPartyRole();
     if (this.netRole === 'CLIENT') return;
     FGSFX.init();
-    const r1 = Math.random() < 0.5 ? 'course' : 'whirligig';
-    const r2 = Math.random() < 0.5 ? 'doordash' : 'tiptoe';
-    const r4 = Math.random() < 0.5 ? 'jumpclub' : 'hexagone';
-    this.roundSeq = this.showMode === 'show' ? [r1, r2, 'slimeclimb', r4, 'mountain'] : [this.showMode];
+    if (this.showMode === 'teamshow') {
+      this.roundSeq = ['fallball', 'tailtag', 'powerpaint'];
+    } else if (this.showMode === 'show') {
+      const r1 = Math.random() < 0.5 ? 'course' : 'whirligig';
+      const r2 = Math.random() < 0.5 ? 'doordash' : 'tiptoe';
+      const r4 = Math.random() < 0.5 ? 'jumpclub' : 'hexagone';
+      this.roundSeq = [r1, r2, 'slimeclimb', r4, 'mountain'];
+    } else {
+      this.roundSeq = [this.showMode];
+    }
     this.roundIdx = 0;
     fgStats.plays++;
     saveFgStats();
@@ -22114,8 +22245,8 @@ const FG = {
     const lf = document.getElementById('fgLiveFeed'); if (lf) lf.innerHTML = '';
     const sb = document.getElementById('fgSpecBar'); if (sb) sb.classList.remove('open');
     this.buildRound(type, false, remoteMeta);
-    this.camYaw = 0;
-    this.camPitch = 0.34;
+    this.camYaw = (this.me && this.me.team === 'pink' && this.isTeamRound(type)) ? Math.PI : 0;
+    this.camPitch = this.isTeamRound(type) ? 0.38 : 0.34;
     FGSFX.startMusic();
     const titles = {
       course:     '🏁 COURSE FOLLE XL (250m)',
@@ -22125,10 +22256,14 @@ const FG = {
       slimeclimb: '🌊 MONTÉE DE SLIME XL (4 ÉTAGES)',
       jumpclub:   '⚡ SAUT DE LA MORT XL',
       hexagone:   '🔷 HEX-A-GONE XL (5 ÉTAGES)',
-      mountain:   '👑 FINALE • MONTAGNE COURONNE XL'
+      mountain:   '👑 FINALE • MONTAGNE COURONNE XL',
+      fallball:   '⚽ FALL BALL — FOOT ÉQUIPES',
+      tailtag:    '🦊 CHASSE À LA QUEUE — ÉQUIPES',
+      powerpaint: '🎨 GUERRE DES DALLES — ÉQUIPES'
     };
     const diffBadge = fgStats.diff === 'extreme' ? ' • 💀 EXTRÊME' : (fgStats.diff === 'pro' ? ' • 🔥 TRYHARD' : '');
-    document.getElementById('fgRoundTag').textContent = (titles[type] || type) + diffBadge;
+    const teamTag = (this.isTeamRound(type) && this.me && this.me.team) ? (this.me.team === 'blue' ? ' • 🔵 BLEU' : ' • 🩷 ROSE') : '';
+    document.getElementById('fgRoundTag').textContent = (titles[type] || type) + teamTag + diffBadge;
     const progW = document.getElementById('fgProgWrap');
     if (progW) progW.style.display = (this.isRaceRound(type) || type === 'mountain') ? 'block' : 'none';
     const netPill = document.getElementById('fgNetPill');
@@ -22145,14 +22280,18 @@ const FG = {
       const peerBeans = {};
       const beansMeta = this.beans.map(b => {
         if (b.peerCid && b.peerCid !== 'HOST') peerBeans[b.peerCid] = b.id;
-        return { id: b.id, name: b.name, skin: b.skin, isHuman: b.isHuman, hasCrown: b.hasCrown, peerCid: b.peerCid || null, x: b.x, y: b.y, z: b.z };
+        return {
+          id: b.id, name: b.name, skin: b.skin, isHuman: b.isHuman, hasCrown: b.hasCrown,
+          peerCid: b.peerCid || null, x: b.x, y: b.y, z: b.z, team: b.team || null, hasTail: !!b.hasTail
+        };
       });
       const doorReals = this.doors.map(d => d.isReal ? 1 : 0);
       const ttReals = this.tipTiles.map(t => t.isReal ? 1 : 0);
       window.CS_BRIDGE.broadcastHubEvent({
         type: 'FG_EVENT', sub: 'LAUNCH_ROUND',
         roundType: type, roundIdx: this.roundIdx, roundSeq: this.roundSeq,
-        diff: fgStats.diff, peerBeans, beansMeta, doorReals, ttReals
+        diff: fgStats.diff, teamSize: fgStats.teamSize || '2v2',
+        peerBeans, beansMeta, doorReals, ttReals
       });
     }
   },
@@ -22165,6 +22304,13 @@ const FG = {
     this.hexTiles = [];
     this.tipTiles = [];
     this.boulders = [];
+    this.balls = [];
+    this.paintTiles = [];
+    this.teamScores = { blue: 0, pink: 0 };
+    this.teamScoreRaw = { blue: 0, pink: 0 };
+    this.overtime = false;
+    this.goalResetT = 0;
+    this.goldBallSpawned = false;
     this.jumpClub = null;
     this.checkpoints = [];
     this.decorArches = [];
@@ -22533,6 +22679,112 @@ const FG = {
           spawnY: 33.2, spawnZ: -196, despawnZ: 10, minX: -8.25, maxX: 8.25
         });
       }
+    } else if (type === 'fallball') {
+      // ⚽ FALL BALL — Foot Géant 2v2 / 3v3 / 4v4 ! Bleu (+Z) attaque vers Rose (-Z)
+      const ts = (remoteMeta && remoteMeta.teamSize) || fgStats.teamSize || '2v2';
+      count = ts === '4v4' ? 8 : (ts === '3v3' ? 6 : 4);
+      this.qualTarget = count / 2;
+      this.timer = 90;
+      this.finishZ = -28;
+      // Terrain vert gazon + ligne médiane + surfaces de but
+      addPlat(0, -1.3, 0, 38, 2.6, 58, [0.22, 0.78, 0.42], { tex: 'track' });
+      addPlat(0, 0.03, 0, 36, 0.06, 0.55, [1.0, 1.0, 1.0], { decorOnly: true });
+      addPlat(0, 0.03, 0, 10, 0.05, 10, [0.92, 0.98, 0.94], { isCircle: true, radius: 5.2, decorOnly: true });
+      // Zones colorées devant chaque cage
+      addPlat(0, 0.03,  21.5, 18, 0.06, 12, [0.22, 0.68, 1.00], { decorOnly: true });
+      addPlat(0, 0.03, -21.5, 18, 0.06, 12, [1.00, 0.34, 0.68], { decorOnly: true });
+      // Murs latéraux
+      addPlat(-19.2, 2.0, 0, 1.4, 5.2, 58, [0.95, 0.86, 0.24], { tex: 'hazard', isWall: true });
+      addPlat( 19.2, 2.0, 0, 1.4, 5.2, 58, [0.95, 0.86, 0.24], { tex: 'hazard', isWall: true });
+      // Murs de fond ouverts au centre (cages de 11m de large : |x| < 5.5)
+      addPlat(-12.25, 2.0, -28.6, 13.5, 5.2, 1.4, [1.00, 0.32, 0.64], { tex: 'hazard', isWall: true });
+      addPlat( 12.25, 2.0, -28.6, 13.5, 5.2, 1.4, [1.00, 0.32, 0.64], { tex: 'hazard', isWall: true });
+      addPlat(-12.25, 2.0,  28.6, 13.5, 5.2, 1.4, [0.22, 0.72, 1.00], { tex: 'hazard', isWall: true });
+      addPlat( 12.25, 2.0,  28.6, 13.5, 5.2, 1.4, [0.22, 0.72, 1.00], { tex: 'hazard', isWall: true });
+      // Cage Rose (-Z — défendue par les Roses, les Bleus marquent ici !)
+      addPlat(0, -1.3, -31.2, 12.4, 2.6, 6.2, [1.00, 0.28, 0.60], { tex: 'checker' });
+      addPlat(-5.9, 3.1, -28.6, 0.9, 6.2, 1.1, [1.0, 0.88, 0.24], { isWall: true });
+      addPlat( 5.9, 3.1, -28.6, 0.9, 6.2, 1.1, [1.0, 0.88, 0.24], { isWall: true });
+      addPlat(0, 6.1, -28.6, 12.8, 0.9, 1.2, [1.0, 0.88, 0.24], { decorOnly: true });
+      addPlat(0, 2.6, -34.0, 12.6, 6.2, 1.0, [1.00, 0.30, 0.62], { tex: 'hazard', isWall: true });
+      addPlat(-6.1, 2.6, -31.2, 0.9, 6.2, 6.0, [1.00, 0.30, 0.62], { isWall: true });
+      addPlat( 6.1, 2.6, -31.2, 0.9, 6.2, 6.0, [1.00, 0.30, 0.62], { isWall: true });
+      // Cage Bleue (+Z — défendue par les Bleus, les Roses marquent ici !)
+      addPlat(0, -1.3,  31.2, 12.4, 2.6, 6.2, [0.18, 0.66, 1.00], { tex: 'checker' });
+      addPlat(-5.9, 3.1,  28.6, 0.9, 6.2, 1.1, [1.0, 0.88, 0.24], { isWall: true });
+      addPlat( 5.9, 3.1,  28.6, 0.9, 6.2, 1.1, [1.0, 0.88, 0.24], { isWall: true });
+      addPlat(0, 6.1,  28.6, 12.8, 0.9, 1.2, [1.0, 0.88, 0.24], { decorOnly: true });
+      addPlat(0, 2.6,  34.0, 12.6, 6.2, 1.0, [0.20, 0.70, 1.00], { tex: 'hazard', isWall: true });
+      addPlat(-6.1, 2.6,  31.2, 0.9, 6.2, 6.0, [0.20, 0.70, 1.00], { isWall: true });
+      addPlat( 6.1, 2.6,  31.2, 0.9, 6.2, 6.0, [0.20, 0.70, 1.00], { isWall: true });
+      // 2 Boost pads sur les ailes pour des contre-attaques explosives !
+      this.pads.push({ kind: 'boost', x: -13.5, y: 0.06, z:  0, sx: 3.4, sz: 6.5, dirZ: -1 });
+      this.pads.push({ kind: 'boost', x:  13.5, y: 0.06, z:  0, sx: 3.4, sz: 6.5, dirZ:  1 });
+      // Ballon(s) géant(s)
+      const ballCount = (count >= 8) ? 2 : 1;
+      for (let bi = 0; bi < ballCount; bi++) {
+        this.balls.push({
+          x: ballCount === 2 ? (bi === 0 ? -5.0 : 5.0) : 0,
+          y: 9.5, z: 0, vx: 0, vy: 0, vz: 0, r: 2.05,
+          rotX: 0, rotZ: 0, gold: false, scored: false
+        });
+      }
+
+    } else if (type === 'tailtag') {
+      // 🦊 CHASSE À LA QUEUE — Arène Parkour 2 Étages en Équipe !
+      const ts = (remoteMeta && remoteMeta.teamSize) || fgStats.teamSize || '2v2';
+      count = ts === '4v4' ? 8 : (ts === '3v3' ? 6 : 4);
+      this.qualTarget = count / 2;
+      this.timer = 75;
+      this.finishZ = 0;
+      addPlat(0, -1.3, 0, 38, 2.6, 38, [0.36, 0.80, 1.00], { tex: 'track' });
+      addPlat(-19.4, 2.0, 0, 1.2, 5.2, 38.8, [1.0, 0.36, 0.68], { tex: 'hazard', isWall: true });
+      addPlat( 19.4, 2.0, 0, 1.2, 5.2, 38.8, [1.0, 0.36, 0.68], { tex: 'hazard', isWall: true });
+      addPlat(0, 2.0, -19.4, 38.8, 5.2, 1.2, [0.22, 0.72, 1.00], { tex: 'hazard', isWall: true });
+      addPlat(0, 2.0,  19.4, 38.8, 5.2, 1.2, [0.22, 0.72, 1.00], { tex: 'hazard', isWall: true });
+      // Plateforme centrale surélevée + 2 rampes d'accès (Nord/Sud) + tourniquet central
+      addPlat(0, 1.3, 0, 11.5, 2.6, 11.5, [1.0, 0.80, 0.24], { tex: 'track' });
+      addPlat(0, 0.0,  9.5, 5.6, 2.6, 7.8, [0.36, 0.94, 0.66], { tex: 'track', isRamp: true, zFront: 13.4, zBack: 5.6, yFront: 0, yBack: 2.6 });
+      addPlat(0, 0.0, -9.5, 5.6, 2.6, 7.8, [0.36, 0.94, 0.66], { tex: 'track', isRamp: true, zFront: -5.6, zBack: -13.4, yFront: 2.6, yBack: 0 });
+      this.obstacles.push({ kind: 'sweeper', x: 0, y: 3.35, z: 0, len: 9.8, speed: 2.0, phase: 0, col: [1.0, 0.34, 0.68] });
+      // 4 plateformes de coin + 4 trampolines pour feinter les poursuivants !
+      for (const [cx, cz, col] of [[-12.5,-12.5,[1.0,0.46,0.78]],[12.5,-12.5,[0.44,0.88,1.0]],[-12.5,12.5,[0.44,0.88,1.0]],[12.5,12.5,[1.0,0.46,0.78]]]) {
+        addPlat(cx, 1.6, cz, 7.8, 3.2, 7.8, col, { tex: 'track' });
+        this.pads.push({ kind: 'bounce', x: cx * 0.68, y: 0.14, z: cz * 0.68, r: 1.9, boostY: 14.5, boostZ: 0 });
+      }
+      // 4 bumpers au milieu des côtés
+      for (const [bx, bz] of [[-11.5, 0], [11.5, 0], [0, -15.2], [0, 15.2]]) {
+        this.obstacles.push({ kind: 'bumper', x: bx, y: 1.25, z: bz, r: 1.45, col: [1.0, 0.88, 0.24] });
+      }
+
+    } else if (type === 'powerpaint') {
+      // 🎨 GUERRE DES DALLES (Power Trip) — 81 dalles lumineuses 9×9 à capturer !
+      const ts = (remoteMeta && remoteMeta.teamSize) || fgStats.teamSize || '2v2';
+      count = ts === '4v4' ? 8 : (ts === '3v3' ? 6 : 4);
+      this.qualTarget = count / 2;
+      this.timer = 60;
+      this.finishZ = 0;
+      addPlat(0, -1.3, 0, 36, 2.6, 36, [0.16, 0.14, 0.28], { tex: 'track' });
+      addPlat(-18.4, 1.8, 0, 1.2, 4.6, 36.8, [0.22, 0.72, 1.00], { tex: 'hazard', isWall: true });
+      addPlat( 18.4, 1.8, 0, 1.2, 4.6, 36.8, [1.00, 0.34, 0.68], { tex: 'hazard', isWall: true });
+      addPlat(0, 1.8, -18.4, 36.8, 4.6, 1.2, [1.00, 0.34, 0.68], { tex: 'hazard', isWall: true });
+      addPlat(0, 1.8,  18.4, 36.8, 4.6, 1.2, [0.22, 0.72, 1.00], { tex: 'hazard', isWall: true });
+      // Grille 9×9 = 81 dalles interactives
+      const N = 9, sp = 3.35, half = (N - 1) * 0.5;
+      let pid = 0;
+      for (let gx = 0; gx < N; gx++) {
+        for (let gz = 0; gz < N; gz++) {
+          this.paintTiles.push({
+            id: pid++, x: (gx - half) * sp, y: 0.08, z: (gz - half) * sp,
+            sx: 3.08, sy: 0.16, sz: 3.08, owner: 0, popT: 0
+          });
+        }
+      }
+      // Tourniquet central + 4 bumpers dans les coins pour le chaos !
+      this.obstacles.push({ kind: 'sweeper', x: 0, y: 0.85, z: 0, len: 12.0, speed: 1.9, phase: 0, col: [1.0, 0.88, 0.22] });
+      for (const [bx, bz] of [[-10.5, -10.5], [10.5, -10.5], [-10.5, 10.5], [10.5, 10.5]]) {
+        this.obstacles.push({ kind: 'bumper', x: bx, y: 1.25, z: bz, r: 1.35, col: [1.0, 0.88, 0.24] });
+      }
     }
 
     // Spawn Beans
@@ -22548,6 +22800,7 @@ const FG = {
       climbT: 0, climbDur: 0.25, climbSX: 0, climbSY: 0, climbSZ: 0, climbEX: 0, climbEY: 0, climbEZ: 0,
       wantMoveX: 0, wantMoveZ: 0,
       stunT: 0, boostT: 0,
+      team: null, hasTail: false, tailCd: 0, _divePainted: false,
       qualified: false, eliminated: false, cpIdx: 0, aiSeed: 0, aiLane: 0
     }, base);
 
@@ -22559,6 +22812,8 @@ const FG = {
         const bean = mkBean({
           id: m.id, isMe, isHuman: !!m.isHuman, peerCid: m.peerCid || null,
           name: m.name, skin: isMe ? this.getMySkinKey() : m.skin, hasCrown: !!m.hasCrown,
+          team: m.team || null, hasTail: !!m.hasTail,
+          yaw: (m.team === 'pink' && this.isTeamRound(type)) ? Math.PI : 0,
           x: m.x, y: m.y, z: m.z, tx: m.x, ty: m.y, tz: m.z,
         });
         this.beans.push(bean);
@@ -22569,20 +22824,60 @@ const FG = {
       const myNick = this.getNick();
       const mySkinKey = this.getMySkinKey();
       const connectedPeers = (this.netRole === 'HOST' && window.CS_BRIDGE && !isPreview) ? window.CS_BRIDGE.getConnectedPeers() : [];
+      const isTeam = this.isTeamRound(type);
       if (fgStats.bots === false && !isPreview) {
-        count = Math.max(1, 1 + connectedPeers.length);
+        count = isTeam ? Math.max(2, 1 + connectedPeers.length) : Math.max(1, 1 + connectedPeers.length);
         if (type === 'mountain') this.qualTarget = 1;
+        else if (isTeam) this.qualTarget = Math.ceil(count / 2);
         else if (type === 'hexagone' || type === 'jumpclub') this.qualTarget = count <= 1 ? 0 : Math.min(this.qualTarget, Math.max(1, Math.floor(count / 2)));
         else this.qualTarget = Math.min(this.qualTarget, Math.max(1, Math.ceil(count / 2)));
       }
+      // Assign balanced teams for Team modes (honoring Host's teamPick: auto / blue / pink!)
+      const teamsArr = [];
+      if (isTeam) {
+        const myTeam = (fgStats.teamPick === 'pink') ? 'pink' : 'blue';
+        const oppTeam = myTeam === 'blue' ? 'pink' : 'blue';
+        let bCnt = 0, pCnt = 0;
+        const maxPerTeam = Math.ceil(count / 2);
+        for (let i = 0; i < count; i++) {
+          let tm;
+          if (i === 0) tm = myTeam;
+          else if (bCnt < pCnt) tm = 'blue';
+          else if (pCnt < bCnt) tm = 'pink';
+          else tm = (i % 2 === 1) ? oppTeam : myTeam;
+          if (tm === 'blue' && bCnt >= maxPerTeam) tm = 'pink';
+          if (tm === 'pink' && pCnt >= maxPerTeam) tm = 'blue';
+          if (tm === 'blue') bCnt++; else pCnt++;
+          teamsArr.push(tm);
+        }
+      }
       const cols = Math.min(6, count);
+      let blueIdx = 0, pinkIdx = 0;
       for (let i = 0; i < count; i++) {
         const isMe = (i === 0);
         const peer = (!isMe && i - 1 < connectedPeers.length) ? connectedPeers[i - 1] : null;
         const isHuman = isMe || !!peer;
         const row = Math.floor(i / cols), col = i % cols;
-        let sx = (col - (cols - 1) * 0.5) * 2.6, sy = 0.8, sz = 2.0 - row * 2.2;
-        if (type === 'hexagone') {
+        const team = isTeam ? teamsArr[i] : null;
+        let sx = (col - (cols - 1) * 0.5) * 2.6, sy = 0.8, sz = 2.0 - row * 2.2, syaw = 0;
+        let hasTail = false;
+        if (isTeam) {
+          const ti = team === 'blue' ? blueIdx++ : pinkIdx++;
+          const tTotal = teamsArr.filter(t => t === team).length;
+          sx = (ti - (tTotal - 1) * 0.5) * 4.4;
+          sy = 0.8;
+          if (type === 'fallball') {
+            sz = team === 'blue' ? (13.0 + (ti % 2) * 3.5) : (-13.0 - (ti % 2) * 3.5);
+            syaw = team === 'pink' ? Math.PI : 0;
+          } else if (type === 'tailtag') {
+            sz = team === 'blue' ? 14.2 : -14.2;
+            syaw = team === 'pink' ? Math.PI : 0;
+            hasTail = (ti % 2 === 0); // Half of each team starts with a glowing 3D fox tail!
+          } else if (type === 'powerpaint') {
+            sz = team === 'blue' ? 13.5 : -13.5;
+            syaw = team === 'pink' ? Math.PI : 0;
+          }
+        } else if (type === 'hexagone') {
           const ang = (i / count) * Math.PI * 2;
           sx = Math.cos(ang) * 7.8; sy = 25.0; sz = Math.sin(ang) * 7.8;
         } else if (type === 'jumpclub') {
@@ -22595,9 +22890,9 @@ const FG = {
         const sKey = isMe ? mySkinKey : FG_SKIN_KEYS[(i * 3 + 1) % FG_SKIN_KEYS.length];
         const bean = mkBean({
           id: i, isMe, isHuman, peerCid: isMe ? 'HOST' : (peer ? peer.cid : null),
-          name: bName, skin: sKey,
+          name: bName, skin: sKey, team, hasTail,
           hasCrown: /louis/i.test(bName) || (window.CS_BRIDGE && window.CS_BRIDGE.isAdminName && window.CS_BRIDGE.isAdminName(bName)) || (isMe && fgStats.crowns > 0),
-          x: sx, y: sy, z: sz, tx: sx, ty: sy, tz: sz,
+          x: sx, y: sy, z: sz, tx: sx, ty: sy, tz: sz, yaw: syaw, tyaw: syaw,
           aiSeed: Math.random() * 100, aiLane: (Math.random() - 0.5) * 8,
         });
         this.beans.push(bean);
@@ -22903,6 +23198,7 @@ const FG = {
       let best = null, bestD = 1.92;
       for (const o of this.beans) {
         if (o.id === b.id || o.qualified || o.eliminated || o.climbT > 0) continue;
+        if (this.isTeamRound(this.roundType) && b.team && o.team === b.team) continue;
         const dx = o.x - b.x, dy = o.y - b.y, dz = o.z - b.z;
         const d = Math.hypot(dx, dy, dz);
         if (d < bestD && d > 0.01) {
@@ -22966,19 +23262,22 @@ const FG = {
     this.specIdx = next.id;
   },
 
-  finishRound(playerWon, isCrown = false, winnerName = '') {
+  finishRound(playerWon, isCrown = false, winnerName = '', teamMeta = null) {
     if (this.phase === 'RESULT') return;
     this.phase = 'RESULT';
     const sb = document.getElementById('fgSpecBar'); if (sb) sb.classList.remove('open');
     if (document.pointerLockElement === document.getElementById('fgCanvas')) {
       try { document.exitPointerLock(); } catch (_) {}
     }
+    const isTeam = this.isTeamRound(this.roundType);
     if (this.netRole === 'HOST' && window.CS_BRIDGE) {
       for (const b of this.beans) {
         if (!b.isHuman || b.isMe || !b.peerCid) continue;
+        const peerWon = isTeam && teamMeta ? (b.team === teamMeta.winTeam) : !!b.qualified;
         window.CS_BRIDGE.sendToPeerEvent(b.peerCid, {
           type: 'FG_EVENT', sub: 'RESULT',
-          playerWon: !!b.qualified, isCrown, winnerName: winnerName || (this.me ? this.me.name : '')
+          playerWon: peerWon, isCrown, winnerName: winnerName || (this.me ? this.me.name : ''),
+          teamMeta
         });
       }
     }
@@ -22990,7 +23289,37 @@ const FG = {
     const nx = document.getElementById('fgResNextBtn');
     const hasNext = playerWon && !isCrown && (this.roundIdx + 1 < this.roundSeq.length);
 
-    if (isCrown && playerWon) {
+    if (isTeam && teamMeta) {
+      const winLbl = teamMeta.winTeam === 'blue' ? '🔵 ÉQUIPE BLEUE' : '🩷 ÉQUIPE ROSE';
+      const scLbl = `Score final : 🔵 ${teamMeta.blue} — ${teamMeta.pink} 🩷`;
+      if (playerWon) {
+        if (isCrown) {
+          fgStats.crowns++; fgStats.quals++; saveFgStats();
+          if (window.CS_BRIDGE) window.CS_BRIDGE.recordFgProgress(true);
+          FGSFX.playCrownWin();
+          this.camShake = 0.35;
+          if (this.me) this.spawnConfetti(this.me.x, this.me.y + 1.5, this.me.z, 90);
+          em.textContent = '👑';
+          ti.textContent = `${winLbl} CHAMPIONNE !`;
+          de.textContent = `${scLbl} • Incroyable victoire d'équipe ! Couronne remportée !`;
+        } else {
+          fgStats.quals++; saveFgStats();
+          if (window.CS_BRIDGE) window.CS_BRIDGE.recordFgProgress(false);
+          FGSFX.playQualified();
+          if (this.me) this.spawnConfetti(this.me.x, this.me.y + 1.5, this.me.z, 60);
+          em.textContent = teamMeta.winTeam === 'blue' ? '🔵' : '🩷';
+          ti.textContent = `VICTOIRE ${winLbl} !`;
+          de.textContent = hasNext
+            ? `${scLbl} • Direction la manche ${this.roundIdx + 2}/${this.roundSeq.length} !`
+            : `${scLbl} • Bravo à toute ton équipe !`;
+        }
+      } else {
+        FGSFX.playEliminated();
+        em.textContent = '💥';
+        ti.textContent = `${winLbl} L'EMPORTE !`;
+        de.textContent = `${scLbl} • Prends ta revanche avec ton équipe !`;
+      }
+    } else if (isCrown && playerWon) {
       fgStats.crowns++; fgStats.quals++; saveFgStats();
       if (window.CS_BRIDGE) window.CS_BRIDGE.recordFgProgress(true);
       FGSFX.playCrownWin();
@@ -23079,7 +23408,13 @@ const FG = {
       this.roundIdx = ev.roundIdx || 0;
       this.launchRound(ev.roundType, ev);
     } else if (ev.sub === 'RESULT') {
-      this.finishRound(!!ev.playerWon, !!ev.isCrown, ev.winnerName || '');
+      this.finishRound(!!ev.playerWon, !!ev.isCrown, ev.winnerName || '', ev.teamMeta || null);
+    } else if (ev.sub === 'BANNER') {
+      this.showBanner(ev.main || '', ev.subTxt || '', ev.dur || 1.6);
+      if (ev.feed) this.addFeed(ev.feed, ev.cls || 'qual');
+      if (ev.sfx === 'qual') FGSFX.playQualified();
+      else if (ev.sfx === 'grab') FGSFX.playGrab();
+      else if (ev.sfx === 'boing') FGSFX.playBoing();
     } else if (ev.sub === 'SFX') {
       if (ev.kind === 'bonk') { FGSFX.playBonk(); this.camShake = 0.2; }
       else if (ev.kind === 'boing') { FGSFX.playBoing(); this.camFov = 70; }
@@ -23089,6 +23424,7 @@ const FG = {
       else if (ev.kind === 'cp') FGSFX.playCheckpoint();
       else if (ev.kind === 'splash') FGSFX.playSplash();
       else if (ev.kind === 'qual') FGSFX.playQualified();
+      else if (ev.kind === 'grab') FGSFX.playGrab();
     }
   },
   onClientState(s) {
@@ -23109,6 +23445,8 @@ const FG = {
     if (typeof s.sy === 'number') this.slimeY = s.sy;
     if (typeof s.qc === 'number') this.qualCount = s.qc;
     if (typeof s.qt === 'number') this.qualTarget = s.qt;
+    if (Array.isArray(s.ts)) { this.teamScores.blue = s.ts[0] || 0; this.teamScores.pink = s.ts[1] || 0; }
+    if (s.ot !== undefined) this.overtime = !!s.ot;
     if (this.crown && s.ct !== undefined) this.crown.taken = !!s.ct;
     if (this.jumpClub && s.ja) {
       this.jumpClub.tAngLow = s.ja[0];
@@ -23120,9 +23458,10 @@ const FG = {
         const b = this.beans[row[0]];
         if (!b) continue;
         const fl = row[7] || 0;
+        b.hasTail = !!(fl & 128);
         if (b === this.me) {
           // Client-Authoritative Local Bean: NEVER overwrite local (x,y,z,vx,vy,vz,yaw) -> ZERO rollback!
-          // Only sync Host-authoritative qualification / elimination status!
+          // Only sync Host-authoritative qualification / elimination / tail status!
           const nowQual = !!(fl & 8);
           const nowElim = !!(fl & 16);
           if (!b.qualified && nowQual) {
@@ -23153,13 +23492,37 @@ const FG = {
         if (row[9]) { b.emote = row[9]; b.emoteT = 0.8; }
       }
     }
+    // Sync Fall Ball giant soccer balls
+    if (Array.isArray(s.bl)) {
+      while (this.balls.length < s.bl.length) {
+        this.balls.push({ x: 0, y: 10, z: 0, vx: 0, vy: 0, vz: 0, r: 2.05, rotX: 0, rotZ: 0, gold: false, scored: false });
+      }
+      if (this.balls.length > s.bl.length) this.balls.length = s.bl.length;
+      for (let i = 0; i < s.bl.length; i++) {
+        const rb = s.bl[i], ball = this.balls[i];
+        ball.tx = rb[0]; ball.ty = rb[1]; ball.tz = rb[2];
+        ball.vx = rb[3] || 0; ball.vz = rb[4] || 0;
+        ball.gold = !!rb[5];
+        if (ball._initSync === undefined) { ball.x = ball.tx; ball.y = ball.ty; ball.z = ball.tz; ball._initSync = 1; }
+      }
+    }
+    // Sync Power Paint 81 tiles
+    if (typeof s.pt === 'string' && this.paintTiles.length === s.pt.length) {
+      for (let i = 0; i < this.paintTiles.length; i++) {
+        const ow = s.pt.charCodeAt(i) - 48;
+        if (this.paintTiles[i].owner !== ow) {
+          this.paintTiles[i].owner = ow;
+          this.paintTiles[i].popT = 0.25;
+        }
+      }
+    }
     // Monotonic tile sync (never revert locally cracked/revealed/broken tiles during in-flight RTT!)
     if (typeof s.hx === 'string' && this.hexTiles.length === s.hx.length) {
       for (let i = 0; i < this.hexTiles.length; i++) {
         const ch = s.hx.charCodeAt(i);
         const cur = this.hexTiles[i].state;
         if (ch === 50) this.hexTiles[i].state = 'GONE';
-        else if (ch === 49 && cur === 'SOLID') { this.hexTiles[i].state = 'SHAKING'; this.hexTiles[i].t = this.getDiffCfg().hex; }
+        else if (ch === 49 && cur === 'SOLID') { this.hexTiles[i].state = 'SHAKING'; this.hexTiles[i].t = this.getDiffCfg().hexCrack; }
       }
     }
     if (typeof s.tt === 'string' && this.tipTiles.length === s.tt.length) {
@@ -23269,10 +23632,22 @@ const FG = {
           else { bd.x = fgLerp(bd.x, bd.tx, kb); bd.y = fgLerp(bd.y, bd.ty, kb); bd.z = fgLerp(bd.z, bd.tz, kb); }
         }
       }
+      if (this.balls.length) {
+        const kb = 1 - Math.exp(-18 * dt);
+        for (const bl of this.balls) {
+          if (bl.tx !== undefined) {
+            if (Math.hypot(bl.tx - bl.x, bl.ty - bl.y, bl.tz - bl.z) > 12) { bl.x = bl.tx; bl.y = bl.ty; bl.z = bl.tz; }
+            else { bl.x = fgLerp(bl.x, bl.tx, kb); bl.y = fgLerp(bl.y, bl.ty, kb); bl.z = fgLerp(bl.z, bl.tz, kb); }
+          }
+          bl.rotX = (bl.rotX || 0) + (bl.vz || 0) * dt / (bl.r || 2);
+          bl.rotZ = (bl.rotZ || 0) - (bl.vx || 0) * dt / (bl.r || 2);
+        }
+      }
+      for (const pt of this.paintTiles) if (pt.popT > 0) pt.popT = Math.max(0, pt.popT - dt);
       // Advance shaking Hex tiles locally for smooth visuals
       for (const t of this.hexTiles) {
         if (t.state === 'SHAKING') {
-          t.t = (t.t || cfg.hex) - dt;
+          t.t = (t.t || cfg.hexCrack) - dt;
           if (t.t <= 0) {
             t.state = 'GONE';
             this.spawnParticles(t.x, t.y, t.z, t.col, 6, 4.5, 0.28, 0.55);
@@ -23361,7 +23736,10 @@ const FG = {
           slimeclimb: 'LA SLIME MONTE NON-STOP ! 0 RESPAWN — GRIMPE VITE !',
           jumpclub:   cfg.extraBeam ? '3 POUTRES EN ROTATION — SAUTE AU BON MOMENT !' : 'SAUTE PAR-DESSUS LA POUTRE VERTE !',
           hexagone:   '5 ÉTAGES D\'HEXAGONES — NE TOMBE PAS DANS LA SLIME !',
-          mountain:   '210m D\'ASCENSION + 10 BOULETS — ATTRAPE LA COURONNE !'
+          mountain:   '210m D\'ASCENSION + 10 BOULETS — ATTRAPE LA COURONNE !',
+          fallball:   'PLONGE (SHIFT/CLIC D) DANS LE BALLON POUR TIRER DANS LA CAGE ADVERSE !',
+          tailtag:    'ATTRAPE (E/CLIC G) OU PLONGE SUR TES RIVAUX POUR VOLER LEURS QUEUES 🦊 !',
+          powerpaint: 'COURS & PLONGE (ZONE 3×3) POUR PEINDRE UN MAX DE DALLES !'
         };
         this.showBanner(String(n), subs[this.roundType] || 'FONCE !', 0.9);
       }
@@ -23707,6 +24085,226 @@ const FG = {
       }
     }
 
+    // =========================================================================
+    // TEAM MODES SIMULATION: Fall Ball (Foot 2v2), Tail Tag & Power Paint
+    // =========================================================================
+    const emitTeamBanner = (main, subTxt, dur, feed, cls, sfx) => {
+      this.showBanner(main, subTxt, dur);
+      if (feed) this.addFeed(feed, cls || 'qual');
+      if (sfx === 'qual') FGSFX.playQualified();
+      else if (sfx === 'grab') FGSFX.playGrab();
+      else if (sfx === 'boing') FGSFX.playBoing();
+      if (this.netRole === 'HOST' && window.CS_BRIDGE) {
+        window.CS_BRIDGE.broadcastHubEvent({ type: 'FG_EVENT', sub: 'BANNER', main, subTxt, dur, feed, cls, sfx });
+      }
+    };
+    const endTeamRound = (winTeam) => {
+      const isFinalTeam = (this.showMode === 'teamshow' && this.roundIdx + 1 >= this.roundSeq.length);
+      for (const b of this.beans) b.qualified = (b.team === winTeam);
+      const myWon = this.me ? (this.me.team === winTeam) : false;
+      this.finishRound(myWon, isFinalTeam, '', {
+        winTeam, blue: this.teamScores.blue, pink: this.teamScores.pink
+      });
+    };
+
+    // Safety respawn if a bean ever glitches off a team arena
+    if (this.isTeamRound(this.roundType)) {
+      for (const b of this.beans) {
+        if (b.y < -3.5) {
+          b.x = (Math.random() - 0.5) * 8;
+          b.y = 2.5;
+          b.z = b.team === 'pink' ? -11 : 11;
+          b.vx = b.vy = b.vz = 0;
+          b.tumbleT = 0; b.diveState = 0;
+        }
+      }
+    }
+
+    if (this.roundType === 'fallball' && this.phase === 'PLAY') {
+      // Drop a Golden Bonus Ball (+2 pts!) at 30s remaining if not yet spawned
+      if (this.timer <= 30 && !this.goldBallSpawned && !this.overtime) {
+        this.goldBallSpawned = true;
+        this.balls.push({
+          x: (Math.random() - 0.5) * 4, y: 14, z: 0, vx: (Math.random() - 0.5) * 3, vy: 0, vz: (Math.random() - 0.5) * 3,
+          r: 2.15, rotX: 0, rotZ: 0, gold: true, scored: false
+        });
+        emitTeamBanner('⭐ BALLON D\'OR !', 'IL VAUT +2 BUTS !', 1.9, '⭐ Un Ballon d\'Or (+2 pts) tombe au centre !', 'qual', 'boing');
+      }
+
+      if (this.goalResetT > 0) {
+        this.goalResetT -= dt;
+        if (this.goalResetT <= 0 && this.balls.length === 0) {
+          this.balls.push({
+            x: (Math.random() - 0.5) * 2, y: 12, z: 0, vx: (Math.random() - 0.5) * 2, vy: 0, vz: (Math.random() - 0.5) * 2,
+            r: 2.05, rotX: 0, rotZ: 0, gold: false, scored: false
+          });
+        }
+      }
+
+      for (let bi = this.balls.length - 1; bi >= 0; bi--) {
+        const bl = this.balls[bi];
+        const bSteps = 3, sdt = dt / bSteps;
+        for (let s = 0; s < bSteps; s++) {
+          bl.vy -= 22.0 * sdt;
+          bl.vx *= Math.pow(0.76, sdt);
+          bl.vz *= Math.pow(0.76, sdt);
+          bl.x += bl.vx * sdt;
+          bl.y += bl.vy * sdt;
+          bl.z += bl.vz * sdt;
+          // Floor bounce
+          if (bl.y - bl.r < 0.02) {
+            bl.y = bl.r + 0.02;
+            if (bl.vy < -2.2) bl.vy = -bl.vy * 0.62;
+            else bl.vy = 0;
+          }
+          // Side walls (X = ±18.5)
+          const maxX = 18.4 - bl.r;
+          if (bl.x < -maxX) { bl.x = -maxX; bl.vx = Math.abs(bl.vx) * 0.78 + 1.0; }
+          if (bl.x >  maxX) { bl.x =  maxX; bl.vx = -Math.abs(bl.vx) * 0.78 - 1.0; }
+          // Back walls (Z = ±27.9) EXCEPT inside the 11m goal mouth (|x| < 5.3)
+          const inGoalMouth = Math.abs(bl.x) < 5.35 && bl.y < 6.0;
+          const maxZ = 27.9 - bl.r;
+          if (!inGoalMouth) {
+            if (bl.z < -maxZ) { bl.z = -maxZ; bl.vz = Math.abs(bl.vz) * 0.78 + 1.0; }
+            if (bl.z >  maxZ) { bl.z =  maxZ; bl.vz = -Math.abs(bl.vz) * 0.78 - 1.0; }
+          }
+          // Bean-vs-Ball kicks & power dive-shots!
+          for (const b of this.beans) {
+            if (b.eliminated) continue;
+            const dx = bl.x - b.x, dy = bl.y - (b.y + 0.85), dz = bl.z - b.z;
+            const d = Math.hypot(dx, dy, dz);
+            const minD = bl.r + 0.68;
+            if (d < minD && d > 0.001) {
+              const nx = dx / d, ny = dy / d, nz = dz / d;
+              bl.x += nx * (minD - d);
+              bl.y = Math.max(bl.r + 0.02, bl.y + ny * (minD - d) * 0.5);
+              bl.z += nz * (minD - d);
+              const isPower = (b.diveState === 1 || !b.onGround);
+              const kickSpd = isPower ? 21.5 : 13.5;
+              const hLen = Math.hypot(nx, nz) || 1;
+              bl.vx = (nx / hLen) * kickSpd + b.vx * 0.55;
+              bl.vz = (nz / hLen) * kickSpd + b.vz * 0.55;
+              bl.vy = Math.max(bl.vy, isPower ? 8.8 : 4.2);
+              this.spawnParticles(bl.x - nx * bl.r, bl.y, bl.z - nz * bl.r, bl.gold ? [1, 0.88, 0.2] : [1, 1, 1], isPower ? 10 : 5, 7, 0.24, 0.45);
+              if (b.isMe) {
+                FGSFX.playBoing();
+                if (isPower) this.camShake = 0.16;
+              } else if (b.peerCid && window.CS_BRIDGE) {
+                window.CS_BRIDGE.sendToPeerEvent(b.peerCid, { type: 'FG_EVENT', sub: 'SFX', kind: 'boing' });
+              }
+            }
+          }
+        }
+        bl.rotX += (bl.vz * dt) / (bl.r || 2);
+        bl.rotZ -= (bl.vx * dt) / (bl.r || 2);
+        // Goal detection! (-Z = Pink goal -> Blue scores; +Z = Blue goal -> Pink scores)
+        if (Math.abs(bl.x) < 5.5 && (bl.z < -28.6 || bl.z > 28.6)) {
+          const scorer = bl.z < -28.6 ? 'blue' : 'pink';
+          const pts = bl.gold ? 2 : 1;
+          this.teamScores[scorer] += pts;
+          this.spawnConfetti(bl.x, 3.0, bl.z, 75);
+          this.camShake = 0.32;
+          const lbl = scorer === 'blue' ? '🔵 BUT BLEU !' : '🩷 BUT ROSE !';
+          const sub = `${pts > 1 ? '⭐ BALLON D\'OR (+2) • ' : ''}Score : 🔵 ${this.teamScores.blue} — ${this.teamScores.pink} 🩷`;
+          emitTeamBanner(lbl, sub, 2.0, `${lbl} (${this.teamScores.blue} - ${this.teamScores.pink})`, 'qual', 'qual');
+          this.balls.splice(bi, 1);
+          if (this.overtime) {
+            endTeamRound(scorer);
+            break;
+          }
+          if (this.balls.length === 0) this.goalResetT = 1.6;
+        }
+      }
+      // Ball-vs-Ball collisions
+      for (let i = 0; i < this.balls.length; i++) {
+        for (let j = i + 1; j < this.balls.length; j++) {
+          const a = this.balls[i], b = this.balls[j];
+          const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+          const d = Math.hypot(dx, dy, dz), minD = a.r + b.r;
+          if (d > 0.001 && d < minD) {
+            const nx = dx / d, ny = dy / d, nz = dz / d, ov = (minD - d) * 0.5;
+            a.x -= nx * ov; a.y -= ny * ov; a.z -= nz * ov;
+            b.x += nx * ov; b.y += ny * ov; b.z += nz * ov;
+            const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny + (b.vz - a.vz) * nz;
+            if (vn < 0) {
+              const imp = -0.9 * vn;
+              a.vx -= imp * nx; a.vy -= imp * ny; a.vz -= imp * nz;
+              b.vx += imp * nx; b.vy += imp * ny; b.vz += imp * nz;
+            }
+          }
+        }
+      }
+    } else if (this.roundType === 'tailtag' && this.phase === 'PLAY') {
+      // 🦊 Tail Tag: +1 pt/sec per held tail + Steal enemy tails on Grab or Dive!
+      for (const b of this.beans) {
+        if (b.tailCd > 0) b.tailCd = Math.max(0, b.tailCd - dt);
+        if (b.hasTail && b.team) {
+          this.teamScoreRaw[b.team] += dt;
+        }
+      }
+      for (const thief of this.beans) {
+        if (thief.hasTail || thief.eliminated) continue;
+        const tryingSteal = thief.grabHold || thief.grabT > 0 || thief.diveState === 1;
+        if (!tryingSteal) continue;
+        for (const victim of this.beans) {
+          if (!victim.hasTail || victim.team === thief.team || victim.tailCd > 0) continue;
+          const d = Math.hypot(victim.x - thief.x, victim.y - thief.y, victim.z - thief.z);
+          if (d < 2.05) {
+            victim.hasTail = false;
+            thief.hasTail = true;
+            thief.tailCd = 0.85;
+            this.teamScoreRaw[thief.team] += 5;
+            this.spawnParticles(thief.x, thief.y + 1.0, thief.z, [1.0, 0.72, 0.16], 16, 8, 0.28, 0.65);
+            const tTag = thief.team === 'blue' ? '🔵' : '🩷';
+            this.addFeed(`🦊 ${tTag} ${thief.name} a volé la queue de ${victim.name} (+5 pts) !`, 'qual');
+            if (thief.isMe || victim.isMe) {
+              FGSFX.playGrab();
+              this.camShake = 0.2;
+              this.showBanner(thief.isMe ? '🦊 QUEUE VOLÉE !' : '😱 QUEUE PERDUE !', thief.isMe ? '+5 PTS POUR TON ÉQUIPE !' : 'RATTRAPE-LE VITE !', 1.2);
+            } else if (this.netRole === 'HOST' && window.CS_BRIDGE) {
+              if (thief.peerCid) window.CS_BRIDGE.sendToPeerEvent(thief.peerCid, { type: 'FG_EVENT', sub: 'BANNER', main: '🦊 QUEUE VOLÉE !', subTxt: '+5 PTS POUR TON ÉQUIPE !', dur: 1.2, sfx: 'grab' });
+              if (victim.peerCid) window.CS_BRIDGE.sendToPeerEvent(victim.peerCid, { type: 'FG_EVENT', sub: 'BANNER', main: '😱 QUEUE PERDUE !', subTxt: 'RATTRAPE-LE VITE !', dur: 1.2, sfx: 'bonk' });
+            }
+            break;
+          }
+        }
+      }
+      this.teamScores.blue = Math.floor(this.teamScoreRaw.blue);
+      this.teamScores.pink = Math.floor(this.teamScoreRaw.pink);
+    } else if (this.roundType === 'powerpaint' && this.phase === 'PLAY') {
+      // 🎨 Power Paint: Step to flip tile, Dive-Slide for 3×3 paint burst!
+      for (const pt of this.paintTiles) if (pt.popT > 0) pt.popT = Math.max(0, pt.popT - dt);
+      for (const b of this.beans) {
+        if (!b.team || b.eliminated) continue;
+        const ownCode = b.team === 'blue' ? 1 : 2;
+        const col = b.team === 'blue' ? [0.22, 0.78, 1.0] : [1.0, 0.34, 0.70];
+        if (b.diveState === 0) b._divePainted = false;
+        const doBurst = (b.diveState === 2 && !b._divePainted);
+        if (doBurst) {
+          b._divePainted = true;
+          this.spawnParticles(b.x, 0.4, b.z, col, 16, 8.5, 0.32, 0.6);
+          if (b.isMe) { FGSFX.playBoing(); this.camShake = 0.14; }
+          else if (b.peerCid && window.CS_BRIDGE) window.CS_BRIDGE.sendToPeerEvent(b.peerCid, { type: 'FG_EVENT', sub: 'SFX', kind: 'boing' });
+        }
+        if (b.y < 1.15 || doBurst) {
+          const rad = doBurst ? 4.35 : 1.72;
+          for (const pt of this.paintTiles) {
+            if (Math.abs(b.x - pt.x) <= rad && Math.abs(b.z - pt.z) <= rad) {
+              if (pt.owner !== ownCode) {
+                pt.owner = ownCode;
+                pt.popT = 0.28;
+                if (!doBurst) this.spawnParticles(pt.x, 0.35, pt.z, col, 4, 4.5, 0.22, 0.35);
+              }
+            }
+          }
+        }
+      }
+      let bc = 0, pc = 0;
+      for (const pt of this.paintTiles) { if (pt.owner === 1) bc++; else if (pt.owner === 2) pc++; }
+      this.teamScores.blue = bc;
+      this.teamScores.pink = pc;
+    }
+
     // Survival & Slime Climb completion checks
     if ((this.roundType === 'hexagone' || this.roundType === 'jumpclub') && this.phase === 'PLAY') {
       const alive = this.beans.filter(b => !b.eliminated);
@@ -23723,8 +24321,25 @@ const FG = {
       }
     }
     if (this.timer <= 0 && this.phase === 'PLAY') {
-      const surv = (this.roundType === 'hexagone' || this.roundType === 'jumpclub');
-      this.finishRound(this.me ? (surv ? !this.me.eliminated : this.me.qualified) : false, false);
+      if (this.isTeamRound(this.roundType)) {
+        if (this.roundType === 'fallball' && this.teamScores.blue === this.teamScores.pink) {
+          if (!this.overtime) {
+            this.overtime = true;
+            emitTeamBanner('⚡ PROLONGATION !', 'BUT EN OR — LE PROCHAIN BUT GAGNE !', 2.2, '⚡ Égalité ! Prolongation But en Or !', 'qual', 'boing');
+          }
+        } else {
+          let winTeam = this.teamScores.blue >= this.teamScores.pink ? 'blue' : 'pink';
+          if (this.roundType === 'tailtag' && this.teamScores.blue === this.teamScores.pink) {
+            const bt = this.beans.filter(b => b.team === 'blue' && b.hasTail).length;
+            const pt2 = this.beans.filter(b => b.team === 'pink' && b.hasTail).length;
+            winTeam = bt >= pt2 ? 'blue' : 'pink';
+          }
+          endTeamRound(winTeam);
+        }
+      } else {
+        const surv = (this.roundType === 'hexagone' || this.roundType === 'jumpclub');
+        this.finishRound(this.me ? (surv ? !this.me.eliminated : this.me.qualified) : false, false);
+      }
     }
 
     this.updateSpectatorUI();
@@ -23904,6 +24519,89 @@ const FG = {
         else if (b.z <= -159) targetX = fgClamp(Math.sin(this.simTime * 1.2 + b.aiSeed) * 4.5, -5.5, 5.5);
         moveX = targetX - b.x; moveZ = targetZ - b.z;
         if (b.onGround && Math.random() < dt * 1.2) wantJump = true;
+      } else if (this.roundType === 'fallball') {
+        // ⚽ Smart Fall Ball AI: attackers line up behind the ball toward enemy goal; 1 defender guards own half
+        const goalZ = b.team === 'blue' ? -29.5 : 29.5;
+        const ownZ  = b.team === 'blue' ?  22.0 : -22.0;
+        let bestBall = null, bestD = 1e9;
+        for (const bl of this.balls) {
+          const d = Math.hypot(bl.x - b.x, bl.z - b.z) * (bl.gold ? 0.72 : 1.0);
+          if (d < bestD) { bestD = d; bestBall = bl; }
+        }
+        if (bestBall) {
+          const isKeeper = (b.id % 2 === 1) && ((b.team === 'blue' && bestBall.z < 2) || (b.team === 'pink' && bestBall.z > -2));
+          if (isKeeper) {
+            const tx = fgClamp(bestBall.x * 0.55, -5.0, 5.0);
+            const tz = fgLerp(ownZ, bestBall.z, 0.25);
+            moveX = tx - b.x; moveZ = tz - b.z;
+          } else {
+            const gdx = 0 - bestBall.x, gdz = goalZ - bestBall.z;
+            const gl = Math.hypot(gdx, gdz) || 1;
+            // Position 2.2m behind ball relative to enemy goal so bots shoot toward enemy goal!
+            const ax = bestBall.x - (gdx / gl) * 2.1;
+            const az = bestBall.z - (gdz / gl) * 2.1;
+            const distToApproach = Math.hypot(ax - b.x, az - b.z);
+            const distToBall = Math.hypot(bestBall.x - b.x, bestBall.z - b.z);
+            const behindBall = ((b.team === 'blue' && b.z > bestBall.z + 0.5) || (b.team === 'pink' && b.z < bestBall.z - 0.5));
+            if (behindBall && distToBall < 5.5) {
+              moveX = bestBall.x - b.x; moveZ = bestBall.z - b.z;
+              if (distToBall < 3.6 && b.canDive && Math.random() < dt * 6.5 * diffMult) wantDive = true;
+            } else if (distToApproach > 1.2) {
+              moveX = ax - b.x; moveZ = az - b.z;
+            } else {
+              moveX = bestBall.x - b.x; moveZ = bestBall.z - b.z;
+            }
+          }
+        } else {
+          moveX = -b.x; moveZ = (b.team === 'blue' ? 8 : -8) - b.z;
+        }
+      } else if (this.roundType === 'tailtag') {
+        // 🦊 Smart Tail Tag AI: chasers hunt nearest enemy with tail & grab/dive; carriers flee & juke!
+        if (!b.hasTail) {
+          let prey = null, bestD = 1e9;
+          for (const o of this.beans) {
+            if (!o.hasTail || o.team === b.team || o.eliminated) continue;
+            const d = Math.hypot(o.x - b.x, o.z - b.z);
+            if (d < bestD) { bestD = d; prey = o; }
+          }
+          if (prey) {
+            moveX = prey.x - b.x; moveZ = prey.z - b.z;
+            if (bestD < 2.6) b.grabHold = true;
+            if (bestD < 3.2 && bestD > 1.3 && b.canDive && Math.random() < dt * 2.4 * diffMult) wantDive = true;
+            if (prey.y > b.y + 1.0 && b.onGround && Math.random() < dt * 2.0) wantJump = true;
+          }
+        } else {
+          let fx = 0, fz = 0;
+          for (const o of this.beans) {
+            if (o.hasTail || o.team === b.team || o.eliminated) continue;
+            const dx = b.x - o.x, dz = b.z - o.z, d = Math.hypot(dx, dz) || 1;
+            const w = 1 / (d * d + 2);
+            fx += (dx / d) * w; fz += (dz / d) * w;
+          }
+          // Soft steer back from arena walls so carriers loop cleanly around the stadium
+          if (b.x > 14) fx -= 0.14; if (b.x < -14) fx += 0.14;
+          if (b.z > 14) fz -= 0.14; if (b.z < -14) fz += 0.14;
+          fx += Math.cos(this.simTime * 0.8 + b.aiSeed) * 0.04;
+          fz += Math.sin(this.simTime * 0.8 + b.aiSeed) * 0.04;
+          moveX = fx; moveZ = fz;
+          if (b.onGround && Math.random() < dt * 1.4) wantJump = true;
+        }
+      } else if (this.roundType === 'powerpaint') {
+        // 🎨 Smart Power Paint AI: target nearest enemy or neutral tile and dive-burst into clusters!
+        const myCode = b.team === 'blue' ? 1 : 2;
+        const oppCode = myCode === 1 ? 2 : 1;
+        let bestTile = null, bestSc = -1e9;
+        for (const pt of this.paintTiles) {
+          if (pt.owner === myCode) continue;
+          const d = Math.hypot(pt.x - b.x, pt.z - b.z);
+          const sc = (pt.owner === oppCode ? 6.5 : 3.5) - d + Math.sin(pt.id + b.aiSeed) * 1.2;
+          if (sc > bestSc) { bestSc = sc; bestTile = pt; }
+        }
+        if (bestTile) {
+          moveX = bestTile.x - b.x; moveZ = bestTile.z - b.z;
+          const d = Math.hypot(moveX, moveZ);
+          if (d < 4.2 && b.canDive && b.onGround && Math.random() < dt * 1.15 * diffMult) wantDive = true;
+        }
       } else {
         const targetZ = this.finishZ - 4;
         let targetX = b.aiLane * 0.5 + Math.sin(this.simTime * 0.9 + b.aiSeed) * 2.5;
@@ -24218,7 +24916,7 @@ const FG = {
     const bArr = this.beans.map(b => [
       b.id, +b.x.toFixed(2), +b.y.toFixed(2), +b.z.toFixed(2),
       +b.vx.toFixed(1), +b.vz.toFixed(1), +b.yaw.toFixed(2),
-      (b.onGround ? 1 : 0) | (b.diveState > 0 ? 2 : 0) | (b.grabHold ? 4 : 0) | (b.qualified ? 8 : 0) | (b.eliminated ? 16 : 0) | (b.tumbleT > 0 ? 32 : 0) | (b.climbT > 0 ? 64 : 0),
+      (b.onGround ? 1 : 0) | (b.diveState > 0 ? 2 : 0) | (b.grabHold ? 4 : 0) | (b.qualified ? 8 : 0) | (b.eliminated ? 16 : 0) | (b.tumbleT > 0 ? 32 : 0) | (b.climbT > 0 ? 64 : 0) | (b.hasTail ? 128 : 0),
       b.skin, b.emoteT > 0 ? b.emote : 0
     ]);
     let hx = '';
@@ -24233,22 +24931,41 @@ const FG = {
     }
     let dr = '';
     for (let i = 0; i < this.doors.length; i++) dr += this.doors[i].broken ? '1' : '0';
+    let pt = '';
+    for (let i = 0; i < this.paintTiles.length; i++) pt += String(this.paintTiles[i].owner || 0);
+    const bl = this.balls.length ? this.balls.map(o => [+o.x.toFixed(2), +o.y.toFixed(2), +o.z.toFixed(2), +o.vx.toFixed(1), +o.vz.toFixed(1), o.gold ? 1 : 0]) : undefined;
     const bd = this.boulders.length ? this.boulders.map(o => [+o.x.toFixed(1), +o.y.toFixed(1), +o.z.toFixed(1)]) : undefined;
     const ja = this.jumpClub
       ? (this.jumpClub.hasMid ? [+this.jumpClub.angLow.toFixed(3), +this.jumpClub.angHigh.toFixed(3), +this.jumpClub.angMid.toFixed(3)] : [+this.jumpClub.angLow.toFixed(3), +this.jumpClub.angHigh.toFixed(3)])
       : undefined;
+    const ts = this.isTeamRound(this.roundType) ? [this.teamScores.blue, this.teamScores.pink] : undefined;
     window.CS_BRIDGE.broadcastFgState({
       _fg: 1, ph: this.phase, t: +this.timer.toFixed(1), st: +this.simTime.toFixed(2),
       sy: +this.slimeY.toFixed(2),
       qc: this.qualCount, qt: this.qualTarget, ct: this.crown ? this.crown.taken : false,
+      ts, ot: this.overtime ? 1 : 0, bl, pt: pt || undefined,
       b: bArr, hx: hx || undefined, tt: tt || undefined, dr: dr || undefined, bd, ja
     });
   },
 
   updateHud() {
     const mm = Math.floor(this.timer / 60), ss = Math.floor(this.timer % 60);
-    document.getElementById('fgTopCenter').textContent = `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
-    if (this.roundType === 'hexagone' || this.roundType === 'jumpclub') {
+    document.getElementById('fgTopCenter').textContent = this.overtime ? '⚡ BUT EN OR' : `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+    if (this.isTeamRound(this.roundType)) {
+      const myTeamLbl = (this.me && this.me.team === 'pink') ? '🩷 ÉQUIPE ROSE' : '🔵 ÉQUIPE BLEUE';
+      if (this.roundType === 'fallball') {
+        document.getElementById('fgQualBox').textContent = `⚽ 🔵 BLEUS ${this.teamScores.blue}  —  ${this.teamScores.pink} ROSES 🩷`;
+        document.getElementById('fgPosBox').textContent = this.overtime ? '⚡ PROLONGATION !' : myTeamLbl;
+      } else if (this.roundType === 'tailtag') {
+        const bTails = this.beans.filter(b => b.team === 'blue' && b.hasTail).length;
+        const pTails = this.beans.filter(b => b.team === 'pink' && b.hasTail).length;
+        document.getElementById('fgQualBox').textContent = `🦊 🔵 ${this.teamScores.blue} pts (${bTails}🦊)  —  (${pTails}🦊) ${this.teamScores.pink} pts 🩷`;
+        document.getElementById('fgPosBox').textContent = (this.me && this.me.hasTail) ? `🦊 TU AS UNE QUEUE !` : `${myTeamLbl} • CHASSE !`;
+      } else {
+        document.getElementById('fgQualBox').textContent = `🎨 🔵 ${this.teamScores.blue} DALLES  —  ${this.teamScores.pink} DALLES 🩷`;
+        document.getElementById('fgPosBox').textContent = `${myTeamLbl} • PLONGE = 3×3`;
+      }
+    } else if (this.roundType === 'hexagone' || this.roundType === 'jumpclub') {
       const alive = this.beans.filter(b => !b.eliminated).length;
       document.getElementById('fgQualBox').textContent = `EN VIE : ${alive} (OBJ. ${this.qualTarget})`;
       document.getElementById('fgPosBox').textContent = `RESTANTS : ${alive}`;
@@ -24376,6 +25093,23 @@ const FG = {
         R.sph(bx + Math.cos(a) * 0.20, cy + 0.14, bz + Math.sin(a) * 0.20, 0, 0, 0, 0.13, 0.18, 0.13, [1.0, 0.92, 0.24], 1, 0.98);
       }
     }
+    // Team Color Belt + Subtle Halo Ring so teammates & opponents are unmistakable while keeping costumes!
+    if (b.team && this.isTeamRound(this.roundType)) {
+      const tCol = b.team === 'blue' ? [0.18, 0.78, 1.0] : [1.0, 0.26, 0.64];
+      R.cyl(bx, by - 0.14, bz, bodyPitch, ry, bodyRoll * 0.5, 1.02 * sqXZ, 0.20, 0.94 * sqXZ, tCol, 1, 0.82, null, 0, 1, 1, 0.22);
+      if (!R.shadowPass) {
+        R.cyl(b.x, b.y + 0.05, b.z, 0, 0, 0, 1.38, 0.04, 1.38, tCol, 0.52, 0.4, null, 0, 1, 1, 0.32);
+      }
+    }
+    // Animated Fluffy 3D Glowing Fox Tail for Tail Tag!
+    if (b.hasTail) {
+      const wag = Math.sin(this.simTime * 11 + b.id) * 0.22;
+      const tCol1 = [1.0, 0.56, 0.12];
+      const tCol2 = [1.0, 0.94, 0.72];
+      R.sph(bx - fx * 0.62 + rx * (wag * 0.4), by - 0.10, bz - fz * 0.62 + rz * (wag * 0.4), 0, ry, 0, 0.34, 0.32, 0.44, tCol1, 1, 0.75, null, 0, 1, 1, 0.24);
+      R.sph(bx - fx * 0.96 + rx * (wag * 0.9), by + 0.02, bz - fz * 0.96 + rz * (wag * 0.9), 0, ry, 0, 0.40, 0.38, 0.50, tCol1, 1, 0.78, null, 0, 1, 1, 0.28);
+      R.sph(bx - fx * 1.28 + rx * (wag * 1.4), by + 0.14, bz - fz * 1.28 + rz * (wag * 1.4), 0, ry, 0, 0.32, 0.30, 0.36, tCol2, 1, 0.85, null, 0, 1, 1, 0.35);
+    }
     if (b.isMe) {
       R.cyl(bx, by + 1.18 + Math.sin(this.simTime * 6) * 0.08, bz, 0, this.simTime * 3, 0, 0.28, 0.28, 0.28, [1.0, 0.96, 0.25], 0.95, 0.85);
     }
@@ -24391,10 +25125,20 @@ const FG = {
       const scrY = p.convZ ? (this.simTime * (p.convZ < 0 ? 0.95 : -0.95)) : 0;
       if (p.isCircle) {
         R.cyl(p.x, p.y, p.z, 0, 0, 0, p.radius * 2, p.sy, p.radius * 2, p.col, 1, 0.45, tk, 0.88, 4, 4);
-        if (!isShadow) R.cyl(p.x, p.y + p.sy * 0.5 + 0.04, p.z, 0, 0, 0, p.radius * 2 + 0.6, 0.22, p.radius * 2 + 0.6, [1.0, 0.34, 0.72], 1, 0.65, null, 0, 1, 1, 0.18);
+        if (!isShadow && !p.decorOnly) R.cyl(p.x, p.y + p.sy * 0.5 + 0.04, p.z, 0, 0, 0, p.radius * 2 + 0.6, 0.22, p.radius * 2 + 0.6, [1.0, 0.34, 0.72], 1, 0.65, null, 0, 1, 1, 0.18);
       } else {
         const rx = p.isRamp ? Math.atan2(p.yBack - p.yFront, Math.max(0.01, p.zFront - p.zBack)) : 0;
         R.cube(p.x, p.y, p.z, rx, 0, 0, p.sx, p.sy, p.sz, p.col, 1, 0.40, tk, 0.88, sc, sc, 0, scrY, 1);
+      }
+    }
+
+    // Power Paint 81 Interactive Glowing Neon Floor Tiles!
+    if (!isShadow && this.paintTiles.length) {
+      for (const pt of this.paintTiles) {
+        const col = pt.owner === 1 ? [0.16, 0.78, 1.0] : (pt.owner === 2 ? [1.0, 0.28, 0.66] : [0.30, 0.32, 0.46]);
+        const em = pt.owner === 0 ? 0.04 : (0.28 + (pt.popT > 0 ? 0.26 : 0));
+        const py = pt.y + (pt.popT > 0 ? Math.sin((pt.popT / 0.28) * Math.PI) * 0.22 : 0);
+        R.cube(pt.x, py, pt.z, 0, 0, 0, pt.sx, pt.sy, pt.sz, col, 1, 0.72, 'hex', 0.65, 0.25, 0.25, 0, 0, 1, em);
       }
     }
 
@@ -24405,7 +25149,8 @@ const FG = {
           const pulse = 1 + Math.sin(this.simTime * 7) * 0.06;
           R.cyl(pad.x, pad.y, pad.z, 0, this.simTime * 1.2, 0, pad.r * 2 * pulse, 0.36, pad.r * 2 * pulse, [0.45, 1.0, 0.72], 1, 0.85, 'bounce', 0.95, 1, 1, 0.26);
         } else if (pad.kind === 'boost') {
-          R.cube(pad.x, pad.y, pad.z, 0, 0, 0, pad.sx, 0.12, pad.sz, [0.35, 0.96, 1.0], 1, 0.80, 'boost', 0.95, 0.22, 0.22, 0, this.simTime * 1.8, 1, 0.28);
+          const dirSign = (pad.dirZ || -1) < 0 ? 1.8 : -1.8;
+          R.cube(pad.x, pad.y, pad.z, 0, 0, 0, pad.sx, 0.12, pad.sz, [0.35, 0.96, 1.0], 1, 0.80, 'boost', 0.95, 0.22, 0.22, 0, this.simTime * dirSign, 1, 0.28);
         }
       }
     }
@@ -24474,6 +25219,15 @@ const FG = {
     // Rolling Boulders (cast rolling shadows down Mountain XL & Slime Climb XL!)
     for (const bd of this.boulders) {
       R.sph(bd.x, bd.y, bd.z, bd.rotX !== undefined ? bd.rotX : (this.simTime * 5), 0, bd.rotZ || 0, bd.r * 2, bd.r * 2, bd.r * 2, [1.0, 0.30, 0.40], 1, 0.68, 'bumper', 0.72, 2, 2);
+    }
+
+    // Giant Fall Ball Soccer Balls (Checkered White/Cyan or Glowing Golden Bonus Ball!)
+    for (const bl of this.balls) {
+      const col = bl.gold ? [1.0, 0.86, 0.16] : [0.98, 0.99, 1.0];
+      R.sph(bl.x, bl.y, bl.z, bl.rotX || 0, 0, bl.rotZ || 0, bl.r * 2, bl.r * 2, bl.r * 2, col, 1, 0.88, 'checker', 0.88, 3, 2, bl.gold ? 0.34 : 0.08);
+      if (!isShadow) {
+        R.cyl(bl.x, 0.04, bl.z, 0, 0, 0, bl.r * 1.9, 0.03, bl.r * 1.9, [0.06, 0.10, 0.14], 0.28, 0);
+      }
     }
 
     // Giant Floating Bobbing Summit Crown (Glowing Golden Bloom!)
@@ -24577,17 +25331,20 @@ const FG = {
     const nl = document.getElementById('fgNameLayer');
     let nameHtml = '';
     const emIcons = { 1: '👋 WOO!', 2: '💃 DANCE!', 3: '🎺 WOO-WOO!' };
+    const isTeamR = this.isTeamRound(this.roundType);
     for (const b of this.beans) {
       if (b.eliminated) continue;
       if (nl && this.phase !== 'MENU') {
-        const showTag = b.isHuman;
+        const showTag = b.isHuman || isTeamR;
         const showEmote = b.emoteT > 0 && emIcons[b.emote];
         if (showTag || showEmote) {
           const pr = R.project3D(b.x, b.y + 2.38, b.z);
           if (pr && pr.depth < 72) {
             if (showTag) {
-              const badge = b.hasCrown ? '👑 ' : (b.isMe ? '★ ' : '👥 ');
-              nameHtml += `<div class="fg-nametag${b.isMe ? ' me' : ''}" style="left:${pr.x.toFixed(0)}px;top:${pr.y.toFixed(0)}px;">${badge}${b.name.replace(/</g, '&lt;')}</div>`;
+              const tailIco = b.hasTail ? '🦊 ' : '';
+              const badge = isTeamR && b.team ? (b.team === 'blue' ? '🔵 ' : '🩷 ') : (b.hasCrown ? '👑 ' : (b.isMe ? '★ ' : '👥 '));
+              const tCls = isTeamR && b.team ? (b.team === 'blue' ? ' team-blue' : ' team-pink') : (b.isMe ? ' me' : '');
+              nameHtml += `<div class="fg-nametag${tCls}" style="left:${pr.x.toFixed(0)}px;top:${pr.y.toFixed(0)}px;">${tailIco}${badge}${b.name.replace(/</g, '&lt;')}</div>`;
             }
             if (showEmote) {
               nameHtml += `<div class="fg-emote-bubble" style="left:${pr.x.toFixed(0)}px;top:${pr.y.toFixed(0)}px;">${emIcons[b.emote]}</div>`;
@@ -24705,6 +25462,12 @@ document.querySelectorAll('#fgModeGrid .fg-choice-btn').forEach(btn => {
 });
 document.querySelectorAll('#fgSkinRow .fg-skin-pill').forEach(btn => {
   btn.onclick = () => { fgStats.skin = btn.dataset.skin; FG._randSkin = null; saveFgStats(); FG.syncMenuUI(); };
+});
+document.querySelectorAll('#fgTeamSizeRow .fg-skin-pill').forEach(btn => {
+  btn.onclick = () => { fgStats.teamSize = btn.dataset.tsize; saveFgStats(); FG.syncMenuUI(); };
+});
+document.querySelectorAll('#fgTeamPickRow .fg-skin-pill').forEach(btn => {
+  btn.onclick = () => { fgStats.teamPick = btn.dataset.tpick; saveFgStats(); FG.syncMenuUI(); };
 });
 document.querySelectorAll('#fgDiffRow .fg-skin-pill').forEach(btn => {
   btn.onclick = () => { fgStats.diff = btn.dataset.diff; saveFgStats(); FG.syncMenuUI(); };
