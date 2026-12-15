@@ -1,8 +1,8 @@
-# Arcade Hub 3D — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v26.3`)
+# Arcade Hub 3D — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v26.4`)
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/arcade-hub-3d/`** (protégé par accès sécurisé, comptes joueurs sans email, Salon Multi P2P partagé pour les 4 jeux 3D Online !).
 
-- **Version actuelle** : `v26.3` (*Accès exclusif en ligne sur `https://loubafritz.github.io/arcade-hub-3d/`, améliorations de confidentialité & sécurité du système de comptes.*)
+- **Version actuelle** : `v26.4` (*Accès exclusif en ligne sur `https://loubafritz.github.io/arcade-hub-3d/`, améliorations de confidentialité & sécurité du système de comptes.*)
 - **Site officiel** : `https://loubafritz.github.io/arcade-hub-3d/`
 - **Dépôt GitHub** : `Loubafritz/arcade-hub-3d`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P du Hub)** :
@@ -13,7 +13,7 @@
   - **Fall Guys 3D — 8 Grandes Maps XL + Physique Réelle + Ultra HD (`FGWebGL`)** : 8 Épreuves XL jusqu'à 250 m + Grand Show 5 Manches + 4 Difficultés dont `💀 Extrême` + toggle `🤖 Bots IA ON/OFF` + physique Client-Autoritaire 60 Hz sans rollback + WebRTC P2P (2–8 humains).
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET`)** : Three.js + Cannon-es Physique 3D en sandbox isolée + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET`)** : Three.js 3D optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
-- **Dernière mise à jour** : `v26.3` (**Accès exclusif en ligne `loubafritz.github.io` + confidentialité comptes/notes**).
+- **Dernière mise à jour** : `v26.4` (**Accès exclusif en ligne `loubafritz.github.io` + confidentialité comptes/notes**).
 
 ---
 
@@ -133,7 +133,7 @@ Avant toute modification du projet, **respecte strictement ces 8 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v26.3` (Actuelle — Accès Exclusif En Ligne & Confidentialité)** :
+- **`v26.4` (Actuelle — Accès Exclusif En Ligne & Confidentialité)** :
   - **Exécution exclusivement en ligne sur `https://loubafritz.github.io/arcade-hub-3d/`** : suppression des téléchargements locaux `index.html` et blocage strict de l'ouverture en local (`#hubDomainGate`).
   - **Confidentialité renforcée** : nettoyage des notes publiques et de l'interface de création de compte.
 - **`v26.0` (Système de Comptes Unifié sans Email)** :

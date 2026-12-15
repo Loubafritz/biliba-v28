@@ -1,11 +1,11 @@
 {
-  "version": "v26.3",
+  "version": "v26.4",
   "date": "2026-12-15",
-  "title": "Paramètres d'Accès & Améliorations du Hub",
+  "title": "Synchronisation Comptes En Ligne Multi-PC",
   "notes": [
-    "Nouvelles options de gestion d'accès et de connexion sur le Hub",
-    "Améliorations du système de comptes et d'interface",
-    "Correctifs de stabilité sur les 4 jeux 3D"
+    "Connexion et création de compte synchronisées en ligne entre appareils",
+    "Mise à jour automatique en temps réel des profils et réglages du Hub",
+    "Améliorations de stabilité et performances"
   ],
   "downloadUrl": "https://loubafritz.github.io/arcade-hub-3d/",
   "playUrl": "https://loubafritz.github.io/arcade-hub-3d/"
