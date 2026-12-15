@@ -1,11 +1,11 @@
 {
-  "version": "v27.3",
+  "version": "v27.4",
   "date": "2026-12-15",
-  "title": "Classement & Records Temps Réel dans le Hub",
+  "title": "Joueurs En Ligne, Sécurité de Version & Physique Boulets Fall Guys",
   "notes": [
-    "Nouveau panneau Classement & Records BilIbA intégré directement dans le Hub",
-    "Mur des 4 Records Absolus (Top ELO CS:Source, Roi Fall Guys, Record Turbo Tacot, Record Bouée Prout)",
-    "5 onglets de classement en temps réel (Global, CS:Source, Fall Guys, Turbo Tacot par circuit, Bouée Prout Solo/Duo/Squad)"
+    "Liste en temps réel des joueurs connectés directement dans le panneau de droite du Hub",
+    "Blocage automatique des parties multi entre versions différentes avec message d'erreur explicite",
+    "Collision physique complète des boulets dans Fall Guys 3D (Montagne Couronne XL & Montée de Slime XL)"
   ],
   "downloadUrl": "https://loubafritz.github.io/BilIbA/",
   "playUrl": "https://loubafritz.github.io/BilIbA/"

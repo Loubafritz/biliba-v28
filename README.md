@@ -1,19 +1,19 @@
-# BilIbA — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v27.3`)
+# BilIbA — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v27.4`)
 
-> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/BilIbA/`** (accès sécurisé, comptes joueurs sans email synchronisés en temps réel, Classement & Records globaux dans le Hub, Salons Multi P2P Publics & Privés partagés pour les 4 jeux 3D Online !).
+> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/BilIbA/`** (accès sécurisé, présence en ligne en direct, vérification de version P2P, comptes joueurs sans email synchronisés en temps réel, Classement & Records globaux, Salons Multi P2P Publics & Privés pour les 4 jeux 3D Online !).
 
-- **Version actuelle** : `v27.3` (**Classement & Records BilIbA en temps réel** directement dans le Hub sur les 4 jeux : Mur des 4 Records Absolus + 5 onglets Top Joueurs.)
+- **Version actuelle** : `v27.4` (*Joueurs **En ligne maintenant** dans le menu de droite + **blocage multi entre versions différentes** + **collisions complètes des boulets** sur *Montagne Couronne XL* & *Montée de Slime XL*.*)
 - **Site officiel** : `https://loubafritz.github.io/BilIbA/`
 - **Dépôt GitHub** : `Loubafritz/BilIbA`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de BilIbA)** :
   - **Accès Sécurisé & Domaine Officiel (`#hubDomainGate`, `#hubSecurityGate`)** : exécution restreinte exclusivement à `https://loubafritz.github.io`, accès protégé par authentification chiffrée, mode discret `F9`.
-  - **Comptes Joueurs Unifiés & Classement Temps Réel (`#hubAcctModal`, `#hubLeaderboardPanel`, `#hubBannedOverlay`)** : création et connexion par **Pseudo + Mot de passe uniquement (sans email)**, profil unifié (rang ELO, stats, skins, couronnes, chronos) sur les 4 jeux, synchronisation en direct (`EventSource` SSE + fallback polling) du classement, des records et de la modération sans recharger la page.
+  - **Comptes Joueurs Unifiés, Présence & Classement Temps Réel (`#hubAcctModal`, `#hubOnlineUsersList`, `#hubLeaderboardPanel`, `#hubBannedOverlay`)** : création et connexion par **Pseudo + Mot de passe uniquement (sans email)**, liste en direct des personnes connectées, profil unifié sur les 4 jeux, blocage strict des salons en cas d'écart de version, et synchronisation temps réel (`EventSource` SSE + fallback polling) sans recharger la page.
   - **Vérificateur de MÀJ (`window.HUB_UPDATER`, `#hubUpdateBanner`)** : vérifie automatiquement `version.json` et propose le rechargement instantané vers la dernière version en ligne.
   - **Counter-Strike: Source** : WebGL 2 (fallback WebGL 1) + Shadow Map 2048×2048 PCF 3×3 + Ciel volumétrique + post-processing HDR/Bloom/FXAA/MSAA/Godrays + Web Audio API + WebRTC P2P (2–8 humains, bots réglables, Free-Cam Spectateur / Caster).
-  - **Fall Guys 3D — 8 Grandes Maps XL + Physique Réelle + Ultra HD (`FGWebGL`)** : 8 Épreuves XL jusqu'à 250 m + Grand Show 5 Manches + 4 Difficultés dont `💀 Extrême` + toggle `🤖 Bots IA ON/OFF` + physique Client-Autoritaire 60 Hz sans rollback + WebRTC P2P (2–8 humains).
+  - **Fall Guys 3D — 8 Grandes Maps XL + Physique Réelle + Ultra HD (`FGWebGL`)** : 8 Épreuves XL jusqu'à 250 m + Grand Show 5 Manches + 4 Difficultés dont `💀 Extrême` + toggle `🤖 Bots IA ON/OFF` + physique Client-Autoritaire 60 Hz sans rollback + boulets avec collisions solides sur obstacles + WebRTC P2P (2–8 humains).
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET`)** : Three.js + Cannon-es Physique 3D en sandbox isolée + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET`)** : Three.js 3D optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
-- **Dernière mise à jour** : `v27.3` (**Classement & Records Temps Réel dans le Hub**).
+- **Dernière mise à jour** : `v27.4` (**Présence En Ligne, Sécurité de Version & Collisions Boulets Fall Guys**).
 
 ---
 
@@ -119,7 +119,11 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v27.3` (Actuelle — Classement & Records Temps Réel dans le Hub)** :
+- **`v27.4` (Actuelle — Joueurs En Ligne, Sécurité de Version & Collisions Boulets Fall Guys)** :
+  - **Joueurs « En ligne maintenant » dans le menu de droite** (`#hubOnlineUsersList`, `ACCOUNTS.publishPresence`, `CS_BRIDGE.getOnlineUsers`, flux temps réel SSE) : affiche en direct toutes les personnes connectées sur BilIbA avec leur jeu en cours (`Hub`, `🔫 CS`, `👑 FG`, `🏎️ TT`, `🛟 BP`), badge admin/toi et alerte de version si différente.
+  - **Blocage multi entre versions différentes** (`NET.showVersionMismatchError`, `VERSION_MISMATCH`) : impossible de rejoindre ou d'héberger un joueur sur une version différente (salons publics, code privé, signalisation WebRTC et DataChannel `HELLO`/`LOBBY_UPDATE`), avec message d'erreur explicite indiquant les deux versions et déclenchement automatique du vérificateur de MÀJ.
+  - **Collisions physiques des boulets dans Fall Guys 3D** (*Montagne Couronne XL* & *Montée de Slime XL*) : simulation sous-steppée contre bumpers, pistons mobiles, piliers/bras de sweepers/hammers/fan4, trampolines, murs latéraux et collisions entre boulets + rotation visuelle réelle et anti-blocage.
+- **`v27.3` (Classement & Records Temps Réel dans le Hub)** :
   - **Panneau `🏆 Classement & Records BilIbA` intégré directement dans le Hub** (`#hubLeaderboardPanel`, `ARCADE_HUB.refreshLeaderboardUI`) :
     - **Mur des 4 Records Absolus** (Top ELO CS:Source, Roi Fall Guys, Record Turbo Tacot, Record Bouée Prout) toujours visible en un coup d'œil.
     - **5 onglets de classement** : `🏆 Global` (score unifié sur les 4 jeux), `🔫 CS:Source` (ELO, Kills, K/D, Victoires, HS %), `👑 Fall Guys` (Couronnes & Qualifications), `🏎️ Turbo Tacot` (records des 3 circuits *Prairie Pépère*, *Dunes Dorées*, *Col Givré* + classement joueurs) et `🛟 Bouée Prout` (records Solo 1J / Duo 2J / Squad 3–8J + classement).
