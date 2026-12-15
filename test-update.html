@@ -25125,7 +25125,7 @@ const FG = {
       const scrY = p.convZ ? (this.simTime * (p.convZ < 0 ? 0.95 : -0.95)) : 0;
       if (p.isCircle) {
         R.cyl(p.x, p.y, p.z, 0, 0, 0, p.radius * 2, p.sy, p.radius * 2, p.col, 1, 0.45, tk, 0.88, 4, 4);
-        if (!isShadow) R.cyl(p.x, p.y + p.sy * 0.5 + 0.04, p.z, 0, 0, 0, p.radius * 2 + 0.6, 0.22, p.radius * 2 + 0.6, [1.0, 0.34, 0.72], 1, 0.65, null, 0, 1, 1, 0.18);
+        if (!isShadow && !p.decorOnly) R.cyl(p.x, p.y + p.sy * 0.5 + 0.04, p.z, 0, 0, 0, p.radius * 2 + 0.6, 0.22, p.radius * 2 + 0.6, [1.0, 0.34, 0.72], 1, 0.65, null, 0, 1, 1, 0.18);
       } else {
         const rx = p.isRamp ? Math.atan2(p.yBack - p.yFront, Math.max(0.01, p.zFront - p.zBack)) : 0;
         R.cube(p.x, p.y, p.z, rx, 0, 0, p.sx, p.sy, p.sz, p.col, 1, 0.40, tk, 0.88, sc, sc, 0, scrY, 1);
