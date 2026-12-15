@@ -1,11 +1,11 @@
 {
-  "version": "v26.2",
+  "version": "v26.3",
   "date": "2026-12-15",
-  "title": "Correctif Chargement En Ligne & Fluidité",
+  "title": "Paramètres d'Accès & Améliorations du Hub",
   "notes": [
-    "Correction du blocage au chargement de la page en ligne",
-    "Démarrage nettement plus rapide sur loubafritz.github.io",
-    "Correctifs de stabilité et d'interface"
+    "Nouvelles options de gestion d'accès et de connexion sur le Hub",
+    "Améliorations du système de comptes et d'interface",
+    "Correctifs de stabilité sur les 4 jeux 3D"
   ],
   "downloadUrl": "https://loubafritz.github.io/arcade-hub-3d/",
   "playUrl": "https://loubafritz.github.io/arcade-hub-3d/"
