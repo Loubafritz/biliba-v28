@@ -1,11 +1,11 @@
 {
-  "version": "v27.2",
+  "version": "v27.3",
   "date": "2026-12-15",
-  "title": "Salons Publics & Privés en Temps Réel",
+  "title": "Classement & Records Temps Réel dans le Hub",
   "notes": [
-    "Suppression complète des mots de passe de salon : un simple code à 4 chiffres suffit pour les salons privés",
-    "Nouvelle option Public / Privé à la création d'un salon (et bascule en direct pour l'hôte)",
-    "Liste en temps réel des salons publics ouverts directement dans le menu BilIbA avec bouton Rejoindre en 1 clic"
+    "Nouveau panneau Classement & Records BilIbA intégré directement dans le Hub",
+    "Mur des 4 Records Absolus (Top ELO CS:Source, Roi Fall Guys, Record Turbo Tacot, Record Bouée Prout)",
+    "5 onglets de classement en temps réel (Global, CS:Source, Fall Guys, Turbo Tacot par circuit, Bouée Prout Solo/Duo/Squad)"
   ],
   "downloadUrl": "https://loubafritz.github.io/BilIbA/",
   "playUrl": "https://loubafritz.github.io/BilIbA/"

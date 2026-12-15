@@ -1,19 +1,19 @@
-# BilIbA — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v27.2`)
+# BilIbA — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v27.3`)
 
-> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/BilIbA/`** (accès sécurisé, comptes joueurs sans email synchronisés en temps réel, Salons Multi P2P Publics & Privés partagés pour les 4 jeux 3D Online !).
+> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/BilIbA/`** (accès sécurisé, comptes joueurs sans email synchronisés en temps réel, Classement & Records globaux dans le Hub, Salons Multi P2P Publics & Privés partagés pour les 4 jeux 3D Online !).
 
-- **Version actuelle** : `v27.2` (*Salons **Publics / Privés** sans mot de passe + liste temps réel des salons publics ouverts dans le menu avec bouton **Rejoindre en 1 clic**.*)
+- **Version actuelle** : `v27.3` (**Classement & Records BilIbA en temps réel** directement dans le Hub sur les 4 jeux : Mur des 4 Records Absolus + 5 onglets Top Joueurs.)
 - **Site officiel** : `https://loubafritz.github.io/BilIbA/`
 - **Dépôt GitHub** : `Loubafritz/BilIbA`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de BilIbA)** :
   - **Accès Sécurisé & Domaine Officiel (`#hubDomainGate`, `#hubSecurityGate`)** : exécution restreinte exclusivement à `https://loubafritz.github.io`, accès protégé par authentification chiffrée, mode discret `F9`.
-  - **Comptes Joueurs Unifiés Temps Réel (`#hubAcctModal`, `#hubBannedOverlay`)** : création et connexion par **Pseudo + Mot de passe uniquement (sans email)**, profil unifié (rang ELO, stats, skins, couronnes) sur les 4 jeux, synchronisation en direct (`EventSource` SSE + fallback polling) avec application immédiate des décisions de modération sans recharger la page.
+  - **Comptes Joueurs Unifiés & Classement Temps Réel (`#hubAcctModal`, `#hubLeaderboardPanel`, `#hubBannedOverlay`)** : création et connexion par **Pseudo + Mot de passe uniquement (sans email)**, profil unifié (rang ELO, stats, skins, couronnes, chronos) sur les 4 jeux, synchronisation en direct (`EventSource` SSE + fallback polling) du classement, des records et de la modération sans recharger la page.
   - **Vérificateur de MÀJ (`window.HUB_UPDATER`, `#hubUpdateBanner`)** : vérifie automatiquement `version.json` et propose le rechargement instantané vers la dernière version en ligne.
   - **Counter-Strike: Source** : WebGL 2 (fallback WebGL 1) + Shadow Map 2048×2048 PCF 3×3 + Ciel volumétrique + post-processing HDR/Bloom/FXAA/MSAA/Godrays + Web Audio API + WebRTC P2P (2–8 humains, bots réglables, Free-Cam Spectateur / Caster).
   - **Fall Guys 3D — 8 Grandes Maps XL + Physique Réelle + Ultra HD (`FGWebGL`)** : 8 Épreuves XL jusqu'à 250 m + Grand Show 5 Manches + 4 Difficultés dont `💀 Extrême` + toggle `🤖 Bots IA ON/OFF` + physique Client-Autoritaire 60 Hz sans rollback + WebRTC P2P (2–8 humains).
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET`)** : Three.js + Cannon-es Physique 3D en sandbox isolée + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET`)** : Three.js 3D optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
-- **Dernière mise à jour** : `v27.2` (**Salons Publics & Privés en Temps Réel**).
+- **Dernière mise à jour** : `v27.3` (**Classement & Records Temps Réel dans le Hub**).
 
 ---
 
@@ -119,7 +119,12 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v27.2` (Actuelle — Salons Publics & Privés en Temps Réel, Sans Mot de Passe)** :
+- **`v27.3` (Actuelle — Classement & Records Temps Réel dans le Hub)** :
+  - **Panneau `🏆 Classement & Records BilIbA` intégré directement dans le Hub** (`#hubLeaderboardPanel`, `ARCADE_HUB.refreshLeaderboardUI`) :
+    - **Mur des 4 Records Absolus** (Top ELO CS:Source, Roi Fall Guys, Record Turbo Tacot, Record Bouée Prout) toujours visible en un coup d'œil.
+    - **5 onglets de classement** : `🏆 Global` (score unifié sur les 4 jeux), `🔫 CS:Source` (ELO, Kills, K/D, Victoires, HS %), `👑 Fall Guys` (Couronnes & Qualifications), `🏎️ Turbo Tacot` (records des 3 circuits *Prairie Pépère*, *Dunes Dorées*, *Col Givré* + classement joueurs) et `🛟 Bouée Prout` (records Solo 1J / Duo 2J / Squad 3–8J + classement).
+  - **Synchronisation automatique en temps réel** des nouveaux scores & chronos (CS, Fall Guys, Turbo Tacot, Bouée Prout) via flux temps réel sans recharger la page, avec exclusion automatique des comptes bannis.
+- **`v27.2` (Salons Publics & Privés en Temps Réel, Sans Mot de Passe)** :
   - **Suppression totale des mots de passe de salon** : un simple code à 4 chiffres suffit pour les salons privés.
   - **Choix `🌐 Public` / `🔒 Privé`** à la création du salon + bascule instantanée Public ↔ Privé pour l'Hôte directement depuis le salon actif (`#hubToggleVisBtn`).
   - **Liste temps réel des salons publics ouverts** (`#hubPublicRoomsList`, synchronisée via flux SSE + heartbeat 10 s + suppression auto à la fermeture) avec affichage de l'hôte, du jeu en cours, du nombre de joueurs et bouton **Rejoindre en 1 clic**.
