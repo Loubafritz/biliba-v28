@@ -1,0 +1,13 @@
+{
+  "version": "v25.2",
+  "date": "2026-12-15",
+  "title": "Bouée Prout Ultra-Fluide (60-144 FPS) + MÀJ Auto GitHub",
+  "notes": [
+    "Bouée Prout 3D : correction du gros bug de lag (BP_NET.init était appelé 60 fois/s !) + optimisations GPU/CPU (ombres 1024, DPR 1.5, nameplates GPU, 0 allocation/frame)",
+    "Système automatique de détection de mises à jour connecté à GitHub (bannière + bouton Vérifier MÀJ + téléchargement 1-clic de index.html)",
+    "Portail sécurisé PBKDF2-HMAC-SHA256 + 4 jeux 3D 100 % Multi P2P (CS:Source, Fall Guys XL, Turbo Tacot, Bouée Prout)"
+  ],
+  "downloadUrl": "https://github.com/Loubafritz/arcade-hub-3d/releases/latest",
+  "directHtmlUrl": "https://raw.githubusercontent.com/Loubafritz/arcade-hub-3d/main/index.html",
+  "playUrl": "https://loubafritz.github.io/arcade-hub-3d/"
+}
