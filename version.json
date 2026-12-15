@@ -1,11 +1,11 @@
 {
-  "version": "v27.4",
+  "version": "v27.5",
   "date": "2026-12-15",
-  "title": "Joueurs En Ligne, Sécurité de Version & Physique Boulets Fall Guys",
+  "title": "Animations d'Armes CS:Source Corrigées & Modes Équipes 2v2 Fall Guys",
   "notes": [
-    "Liste en temps réel des joueurs connectés directement dans le panneau de droite du Hub",
-    "Blocage automatique des parties multi entre versions différentes avec message d'erreur explicite",
-    "Collision physique complète des boulets dans Fall Guys 3D (Montagne Couronne XL & Montée de Slime XL)"
+    "CS:Source : refonte du rigging hiérarchique 3D des armes (1re & 3e personne) — zéro dislocation en tir, rechargement, inspection, Karambit et Papillon",
+    "Fall Guys 3D : 3 nouveaux modes en équipe 2v2/3v3/4v4 (Fall Ball Foot Géant, Chasse à la Queue, Guerre des Dalles) + Tournoi Équipes 3 manches",
+    "Fall Guys 3D : choix du format d'équipe, sélection de camp (Auto / Bleu / Rose), ceintures & badges d'équipe et mode entre amis sans bots"
   ],
   "downloadUrl": "https://loubafritz.github.io/BilIbA/",
   "playUrl": "https://loubafritz.github.io/BilIbA/"
