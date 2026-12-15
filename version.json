@@ -1,11 +1,12 @@
 {
-  "version": "v26.5",
+  "version": "v27.0",
   "date": "2026-12-15",
-  "title": "Réinitialisation Propre des Comptes & Synchro Cloud",
+  "title": "BilIbA — Nouveau Nom + Synchronisation Temps Réel",
   "notes": [
-    "Synchronisation propre de la base de comptes en ligne",
-    "Correctifs de cohérence multi-appareils"
+    "La plateforme s'appelle désormais officiellement BilIbA (nouvelle URL : https://loubafritz.github.io/BilIbA/)",
+    "Synchronisation temps réel des comptes et de la modération (sans recharger la page)",
+    "Notification instantanée en plein écran lors d'une suspension ou suppression de compte"
   ],
-  "downloadUrl": "https://loubafritz.github.io/arcade-hub-3d/",
-  "playUrl": "https://loubafritz.github.io/arcade-hub-3d/"
+  "downloadUrl": "https://loubafritz.github.io/BilIbA/",
+  "playUrl": "https://loubafritz.github.io/BilIbA/"
 }
