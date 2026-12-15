@@ -1,11 +1,12 @@
 {
-  "version": "v25.2",
+  "version": "v26.0",
   "date": "2026-12-15",
-  "title": "Bouée Prout Ultra-Fluide (60-144 FPS) + MÀJ Auto GitHub",
+  "title": "Comptes Avancés (Sans Email) + ID #1 Admin Fondateur 👑 + Panel Admin Complet",
   "notes": [
-    "Bouée Prout 3D : correction du gros bug de lag (BP_NET.init était appelé 60 fois/s !) + optimisations GPU/CPU (ombres 1024, DPR 1.5, nameplates GPU, 0 allocation/frame)",
-    "Système automatique de détection de mises à jour connecté à GitHub (bannière + bouton Vérifier MÀJ + téléchargement 1-clic de index.html)",
-    "Portail sécurisé PBKDF2-HMAC-SHA256 + 4 jeux 3D 100 % Multi P2P (CS:Source, Fall Guys XL, Turbo Tacot, Bouée Prout)"
+    "Nouveau système de comptes Pseudo + Mot de passe (sans email, hachage PBKDF2-SHA256 par compte) avec ID numérique séquentiel (#1, #2, #3...)",
+    "Le profil ID #1 est automatiquement Administrateur Fondateur avec la Couronne 👑 sur les 4 jeux (CS:Source 3D, Fall Guys 3D, Turbo Tacot, Bouée Prout) et protégé contre ban/suppression",
+    "Seuls les Administrateurs peuvent changer le mot de passe du Hub (🔐 MDP Hub)",
+    "Panel Administrateur complet (👑 Admin) : accéder aux comptes de tout le monde (inspection/édition/prise de contrôle), promouvoir/rétrograder Admin 👑, bannir/débannir avec motif, supprimer, synchro live P2P + Base Cloud Firebase optionnelle"
   ],
   "downloadUrl": "https://github.com/Loubafritz/arcade-hub-3d/releases/latest",
   "directHtmlUrl": "https://raw.githubusercontent.com/Loubafritz/arcade-hub-3d/main/index.html",
