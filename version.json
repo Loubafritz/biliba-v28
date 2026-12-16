@@ -1,11 +1,13 @@
 {
-  "version": "v27.5",
-  "date": "2026-12-15",
-  "title": "Animations d'Armes CS:Source Corrigées & Modes Équipes 2v2 Fall Guys",
+  "version": "v28.0",
+  "date": "2026-12-16",
+  "title": "Refonte Plein Écran, Invitations 1-Clic, Défis & Badges, Nouveaux Modes CS:S / Fall Guys / Turbo Tacot & Perf Auto",
   "notes": [
-    "CS:Source : refonte du rigging hiérarchique 3D des armes (1re & 3e personne) — zéro dislocation en tir, rechargement, inspection, Karambit et Papillon",
-    "Fall Guys 3D : 3 nouveaux modes en équipe 2v2/3v3/4v4 (Fall Ball Foot Géant, Chasse à la Queue, Guerre des Dalles) + Tournoi Équipes 3 manches",
-    "Fall Guys 3D : choix du format d'équipe, sélection de camp (Auto / Bleu / Rose), ceintures & badges d'équipe et mode entre amis sans bots"
+    "Hub plein écran sans marges vides, invitations d'amis en 1 clic (toast temps réel) et Défis du jour + Badges déblocables sur les 4 jeux",
+    "CS:Source : fumée de canon, douilles/impacts augmentés, No-Scope & Wallbang, MVP enrichis, modes Scoutzknivez & Cache-Cache (Prop Hunt) — maps ouvertes d'origine conservées",
+    "Fall Guys 3D : 2 nouvelles épreuves (Hoop Daisy 2v2 & See Saw XL), choix libre d'équipe en salon P2P, podium 3D animé & Boutique Couronnes 3D",
+    "Turbo Tacot 3D : 4e circuit Glace-Néon Nocturne + fantôme du Record du Hub ; Bouée Prout 3D : comparaison live au Record du Hub",
+    "Architecture modulaire (src/ + npm run build -> index.html) & détection intelligente des FPS réels sur 2 secondes (Mode Lycée / Perf auto)"
   ],
   "downloadUrl": "https://loubafritz.github.io/BilIbA/",
   "playUrl": "https://loubafritz.github.io/BilIbA/"
