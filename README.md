@@ -149,8 +149,9 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 - **Jeu de bagarre physique 3D en solo** (Three.js 0.149, chargé depuis jsDelivr) : des personnages mous se frappent, s'agrippent, se soulèvent et se jettent hors de l'arène. Le dernier debout gagne la manche, 3 manches pour la partie, coup de vent après 45 s.
 - **Solo contre 3 IA**, pas de multijoueur local. 3 niveaux bien distincts : **Mollassons** (lents, hésitants, coups faibles, visent surtout les autres IA), **Costauds** (intermédiaire), **Teigneux** (difficile).
 - **Skin Kofi** (par défaut) : tenue toute verte, sac à dos rouge, peau noire, locks noires. Skin Corail au choix.
-- **4 arènes** : Le toit, Le chantier (poutres mobiles), Le ferry (tangue), La banquise (glace glissante), plus le mode Tournante.
-- **Commandes** : `ZQSD`/`WASD` ou Flèches (bouger), `Espace` (sauter), `F` ou Clic G (coup, coup de pied sauté en l'air), `G` ou Clic D maintenu (agripper ; + `Espace` pour soulever, relâcher pour lancer), `Échap` (menu). Manette et joystick tactile pris en charge.
+- **5 arènes** : Le toit, Le chantier (poutres mobiles), Le ferry (tangue), La banquise (glace glissante), La fête foraine (grande roue dont on peut prendre les nacelles, tambours qui montent et descendent), plus le mode Tournante.
+- **Ambiance** : musique procédurale (tempo qui accélère au coup de vent), micro-arrêt sur les gros coups, ralenti sur l'éjection finale, fil des éjections et K.-O., statistiques de fin de partie (manches, éjections, K.-O., coups), parties gagnées enregistrées par niveau, pause avec `Échap`.
+- **Commandes** : `ZQSD`/`WASD` ou Flèches (bouger), `Espace` (sauter), `F` ou Clic G (coup, coup de pied sauté en l'air), `G` ou Clic D maintenu (agripper ; + `Espace` pour soulever, relâcher pour lancer), `E` (narguer), `M` (musique), `Échap` (pause). Manette et joystick tactile pris en charge.
 - Fichier autonome : il ne modifie pas le Hub BilIbA (`index.html` racine) ni `version.json`. Accès direct : `https://loubafritz.github.io/biliba/guimauves/`.
 
 ---
