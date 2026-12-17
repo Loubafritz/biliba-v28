@@ -35,12 +35,8 @@
           <button class="theme-opt" id="themeDark" data-theme-set="dark" aria-pressed="false">☾ Sombre</button>
         </div>
 
-        <label class="nick-pill">
-          <span>Pseudo</span>
-          <input id="nickInput" maxlength="16" value="Vous" aria-label="Votre pseudo">
-        </label>
+        <button class="acct-btn" id="btnAccount" aria-haspopup="dialog">Créer un compte / Connexion</button>
 
-        <button class="btn-mini" id="btnBoss" title="Mode discret (F9)">F9</button>
         <a class="btn-mini" href="../">Hub officiel ↗</a>
       </div>
     </header>
@@ -141,16 +137,14 @@
     </section>
   </div>
 
-  <!-- ==================== BOSS SCREEN (F9 MODE DISCRET) ==================== -->
-  <div class="boss-screen" id="bossScreen" role="dialog" aria-modal="true" aria-label="Mode discret">
-    <div class="boss-bar">
-      <span>Notes_Synthese_Semestre.docx — Enregistré</span>
-      <button class="f-act" id="btnBossClose" style="background:#fff;color:#111;border-color:#d1d5db;">Fermer (F9 / Échap)</button>
-    </div>
-    <div class="boss-doc">
-      <h2>Synthèse — Architecture Web &amp; Performances Réseau</h2>
-      <p>L’optimisation des applications temps réel dans le navigateur repose sur la séparation claire entre la boucle de rendu et la couche de synchronisation pair-à-pair.</p>
-      <p>Les résultats obtenus confirment qu’un protocole léger par salle temporaire réduit la latence perçue tout en simplifiant la reprise de session sur poste client.</p>
+  <!-- ==================== ACCOUNT MODAL ==================== -->
+  <div class="modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="acctModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 class="modal-title" id="acctModalTitle">Compte BilIbA</h2>
+        <button class="modal-close" id="btnCloseAccount" aria-label="Fermer">✕</button>
+      </div>
+      <div id="accountModalBody"></div>
     </div>
   </div>
 
