@@ -1,8 +1,8 @@
-# BilIbA — CS:Source, Roulé-Boulé 3D (Fall Guys Online), Turbo Tacot 3D & Bouée Prout 3D (`v28.1`)
+# BilIbA — CS:Source, Roulé-Boulé 3D (Fall Guys Online), Turbo Tacot 3D & Bouée Prout 3D (`v28.2`)
 
-> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Hub plein écran, invitations d'amis en 1 clic, Défis du jour & Badges déblocables, accès sécurisé, présence en ligne en direct, vérification de version P2P, comptes joueurs sans email synchronisés en temps réel, Classement & Records globaux, Salons Multi P2P Publics & Privés pour tous les jeux 3D Online !).
+> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Hub plein écran, invitations d'amis en 1 clic, Défis du jour & Badges déblocables, accès sécurisé, présence en ligne en direct, vérification de version P2P, comptes joueurs sans email synchronisés en temps réel, Classement & Records globaux, Salons Multi P2P Publics & Privés ultra-fiables pour tous les jeux 3D Online !).
 
-- **Version actuelle** : `v28.1` (*Intégration complète du nouveau Fall Guys **Roulé-Boulé 3D** avec **Multi P2P Online 2–8 joueurs + Bots IA ON/OFF** (15 cartes, agrippe/plonge/rebords, garde-robe, succès, zéro rollback), ancien Fall Guys 3D Classique conservé au menu mais **réservé aux Administrateurs**, liens mis à jour vers `https://loubafritz.github.io/biliba/`, et 100 % des nouveautés `v28.0` conservées.*)
+- **Version actuelle** : `v28.2` (*Correctif définitif du relais des salons Multi P2P : signalisation basculée sur l'infrastructure temps réel BilIbA en double canal SSE + polling 750 ms anti-pare-feu, serveurs STUN renforcés, plus Roulé-Boulé 3D Online 15 cartes et ancien Fall Guys réservé Admin.*)
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de BilIbA)** :
@@ -14,7 +14,7 @@
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET`)** : Three.js + Cannon-es Physique 3D en sandbox isolée + **4 Circuits** dont **❄️ Glace-Néon Nocturne** (arches néon cyan/magenta + charge de drift glace) + **Fantôme du Record du Hub** & HUD Δ temps réel + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET`)** : Three.js 3D optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + **comparaison live au Record du Hub (`#bpWrPill`)** + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `#hubCardFgLegacy`, `👑 ADMIN ONLY`)** : conservé visible dans le menu BilIbA avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.1` (**Roulé-Boulé 3D Online — Nouveau Fall Guys P2P & Ancien Fall Guys Admin-Only**).
+- **Dernière mise à jour** : `v28.2` (**Correctif Relais Salons P2P Double-Canal SSE + Polling & STUN Renforcés**).
 
 ---
 
@@ -144,7 +144,10 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v28.1` (Actuelle — Roulé-Boulé 3D Online Nouveau Fall Guys Multi P2P & Ancien Fall Guys Admin-Only)** :
+- **`v28.2` (Actuelle — Correctif Relais Salons Multi P2P Ultra-Fiable)** :
+  - **Correction définitive de l'erreur « Impossible de joindre le relais »** : remplacement du relais tiers `ntfy.sh` (souvent limité ou bloqué par les pare-feux) par la signalisation temps réel BilIbA en **double canal (SSE instantané + polling de secours 750 ms dédupliqué)** avec nettoyage automatique (`sigClear`) à l'ouverture/fermeture des salons.
+  - **Connexion P2P renforcée** : ajout de serveurs STUN supplémentaires (`stun2.l.google.com` & `stun.cloudflare.com`) et synchronisation en direct des messages d'état dans la barre Salon du Hub (`#hubPartyStatus`).
+- **`v28.1` (Roulé-Boulé 3D Online Nouveau Fall Guys Multi P2P & Ancien Fall Guys Admin-Only)** :
   - **Nouveau Fall Guys 3D : Roulé-Boulé 3D Online (`#rbRoot`, `ROULE_BOULE`, `RB_NET`, `RB_BRIDGE`)** : intégration complète de `roule-boule` en sandbox isolée Base64 avec pont de stockage `window.__RB_LS__`, 15 cartes (Courses, Survie, Points, Équipes, Finales, Contre-la-montre), garde-robe, 12 succès et **mode Multi P2P Online 2–8 joueurs** compatible avec le Salon BilIbA (physique Client-Autoritaire 60 FPS sans rollback, toggle `🤖 Bots IA ON/OFF`, pseudos 3D flottants, pause Client indépendante, synchronisation victoires/qualifications vers le compte & Classement BilIbA).
   - **Ancien Fall Guys 3D réservé aux Administrateurs (`#hubCardFgLegacy`)** : l'ancien Fall Guys 3D Classic reste visible dans le menu BilIbA avec badge `👑 ADMIN ONLY`, verrouillé dans l'interface et bloqué en JS pour les comptes non-administrateurs.
   - **Liens officiels mis à jour** : passage intégral vers `https://loubafritz.github.io/biliba/` et `Loubafritz/biliba` + conservation 100 % des fonctionnalités `v28.0`.

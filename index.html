@@ -2963,7 +2963,7 @@
   <div class="vgui-panel" style="max-width:500px;">
     <div class="vgui-header">
       <div class="vgui-title">Pause — Counter-Strike: Source</div>
-      <div id="pauseMapLabel" class="vgui-subtitle">de_dust2 • v28.1</div>
+      <div id="pauseMapLabel" class="vgui-subtitle">de_dust2 • v28.2</div>
     </div>
     <div class="vgui-body" style="display:flex;flex-direction:column;gap:10px;">
       <div id="pauseQuickChange" class="settings-row" style="margin-bottom:0;gap:8px;">
@@ -3208,7 +3208,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.1';
+const GAME_VERSION = 'v28.2';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -14220,7 +14220,39 @@ function waitIceGather(pc, timeoutMs = 2200) {
   });
 }
 
+function getSignalCloudUrl(topic) {
+  const base = (typeof ACCOUNTS !== 'undefined' && ACCOUNTS.getCloudUrl) ? ACCOUNTS.getCloudUrl() : '';
+  if (!base || !topic) return '';
+  return base + '/arcade_hub_v26/sig/' + encodeURIComponent(String(topic)) + '.json';
+}
+
+function sigClear(topic) {
+  const url = getSignalCloudUrl(topic);
+  if (!url) return;
+  try { fetch(url, { method: 'DELETE', keepalive: true }).catch(() => {}); } catch (_) {}
+}
+
 async function sigPost(topic, obj) {
+  const cloudUrl = getSignalCloudUrl(topic);
+  if (cloudUrl) {
+    const body = JSON.stringify({ _t: Date.now(), p: obj });
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(cloudUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body
+        });
+        if (res.ok) return;
+        lastErr = new Error('Relais BilIbA indisponible (' + res.status + ')');
+      } catch (err) {
+        lastErr = err;
+      }
+      if (attempt === 0) await new Promise(r => setTimeout(r, 250));
+    }
+    throw lastErr || new Error('Relais BilIbA indisponible');
+  }
   const res = await fetch(`${SIGNAL_BASE}/${topic}`, {
     method: 'POST',
     body: JSON.stringify(obj)
@@ -14229,6 +14261,102 @@ async function sigPost(topic, obj) {
 }
 
 function sigSubscribe(topic, onMsg, onOpen, onErr) {
+  const cloudUrl = getSignalCloudUrl(topic);
+  if (cloudUrl) {
+    let closed = false;
+    let opened = false;
+    let sseAlive = false;
+    let failCount = 0;
+    let pollBusy = false;
+    const seen = new Set();
+    const minTs = Date.now() - 8000;
+    let es = null;
+
+    const markOpen = () => {
+      if (!opened && !closed) {
+        opened = true;
+        if (onOpen) { try { onOpen(); } catch (_) {} }
+      }
+    };
+
+    const deliverEntry = (key, val) => {
+      if (closed || !key || seen.has(key) || !val || typeof val !== 'object' || !val.p) return;
+      if (typeof val._t === 'number' && val._t < minTs) { seen.add(key); return; }
+      seen.add(key);
+      try { onMsg(val.p); } catch (_) {}
+    };
+
+    const deliverMap = (obj) => {
+      if (!obj || typeof obj !== 'object') return;
+      const entries = Object.entries(obj).sort((a, b) => ((a[1] && a[1]._t) || 0) - ((b[1] && b[1]._t) || 0));
+      for (const [k, v] of entries) deliverEntry(k, v);
+    };
+
+    // Channel 1: Firebase Realtime SSE (instant push)
+    if (typeof EventSource !== 'undefined') {
+      try {
+        es = new EventSource(cloudUrl);
+        es.onopen = () => { sseAlive = true; failCount = 0; markOpen(); };
+        es.addEventListener('put', (e) => {
+          if (closed) return;
+          sseAlive = true; failCount = 0; markOpen();
+          try {
+            const d = JSON.parse(e.data);
+            if (!d || d.data == null) return;
+            if (d.path === '/') deliverMap(d.data);
+            else if (typeof d.path === 'string' && d.path.startsWith('/')) {
+              const k = d.path.slice(1).split('/')[0];
+              deliverEntry(k, d.data);
+            }
+          } catch (_) {}
+        });
+        es.addEventListener('patch', (e) => {
+          if (closed) return;
+          sseAlive = true; failCount = 0; markOpen();
+          try {
+            const d = JSON.parse(e.data);
+            if (d && d.path === '/' && d.data) deliverMap(d.data);
+          } catch (_) {}
+        });
+        es.onerror = () => { sseAlive = false; };
+      } catch (_) { es = null; }
+    }
+
+    // Channel 2: Lightweight polling backup (750 ms) — guarantees delivery even if firewall kills SSE
+    const pollOnce = async () => {
+      if (closed || pollBusy) return;
+      pollBusy = true;
+      try {
+        const res = await fetch(cloudUrl + '?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          failCount = 0;
+          markOpen();
+          const data = await res.json();
+          if (data && typeof data === 'object') deliverMap(data);
+        } else {
+          failCount++;
+          if (failCount >= 6 && !sseAlive && onErr) onErr();
+        }
+      } catch (_) {
+        failCount++;
+        if (failCount >= 6 && !sseAlive && onErr) onErr();
+      } finally {
+        pollBusy = false;
+      }
+    };
+    pollOnce();
+    const pollTimer = setInterval(pollOnce, 750);
+
+    return {
+      close() {
+        closed = true;
+        clearInterval(pollTimer);
+        if (es) { try { es.close(); } catch (_) {} es = null; }
+      }
+    };
+  }
+
+  // Fallback if no cloud URL is configured
   const es = new EventSource(`${SIGNAL_BASE}/${topic}/sse`);
   es.addEventListener('open', () => { if (onOpen) onOpen(); });
   es.onmessage = (e) => {
@@ -14396,6 +14524,10 @@ const NET = {
 
   reset() {
     this.unpublishPublicRoom('', false);
+    if (this.roomCode) {
+      if (this.role === 'HOST') sigClear(`cs2d2_rm_${this.roomCode}`);
+      else if (this.role === 'CLIENT' && this.clientCid) sigClear(`cs2d2_rm_${this.roomCode}_${this.clientCid}`);
+    }
     if (this.roomES) { try { this.roomES.close(); } catch (_) {} this.roomES = null; }
     for (const peer of this.peers.values()) {
       peer.leftNotified = true;
@@ -14420,7 +14552,14 @@ const NET = {
 
   makePC(withStun = true) {
     const cfg = withStun
-      ? { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+      ? {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' },
+            { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun.cloudflare.com:3478' }
+          ]
+        }
       : { iceServers: [] };
     return new RTCPeerConnection(cfg);
   },
@@ -14477,6 +14616,7 @@ const NET = {
     const code = String(randInt(1000, 9999));
     this.roomCode = code;
     const topic = `cs2d2_rm_${code}`;
+    sigClear(topic);
     document.getElementById('hostRoomCode').textContent = code;
     document.getElementById('hostCopyCodeBtn').disabled = false;
     document.getElementById('hostLaunchBtn').disabled = false;
@@ -14507,7 +14647,10 @@ const NET = {
         }
       },
       () => {
-        setStatus('hostStatus', `Relais Internet lent ou bloqué — utilisez le mode hors-ligne ci-dessous si vous êtes sans Internet.`, 'err');
+        const errTxt = `Relais Internet lent ou bloqué — utilisez le mode hors-ligne ci-dessous si vous êtes sans Internet.`;
+        setStatus('hostStatus', errTxt, 'err');
+        const hs = document.getElementById('hubPartyStatus');
+        if (hs) { hs.textContent = errTxt; hs.className = 'hub-status-msg err'; }
       }
     );
   },
@@ -14789,21 +14932,26 @@ const NET = {
     this.clientCid = 'c' + Math.random().toString(36).slice(2, 8);
     const hostTopic = `cs2d2_rm_${code}`;
     const myTopic = `${hostTopic}_${this.clientCid}`;
-    setStatus('joinStatus', `Recherche du salon #${code}...`);
+    const setJoinMsg = (txt, kind = '') => {
+      setStatus('joinStatus', txt, kind);
+      const hs = document.getElementById('hubPartyStatus');
+      if (hs) { hs.textContent = txt; hs.className = kind ? ('hub-status-msg ' + kind) : 'hub-status-msg'; }
+    };
+    setJoinMsg(`Recherche du salon #${code}...`);
 
     let answered = false;
     const timeout = setTimeout(() => {
       if (!this.connected && !answered) {
-        setStatus('joinStatus', `Aucune réponse du salon #${code}. Vérifiez le code ou l'accès Internet (ou utilisez le mode hors-ligne ci-dessous).`, 'err');
+        setJoinMsg(`Aucune réponse du salon #${code}. Vérifiez le code ou que votre ami a bien ouvert le salon.`, 'err');
       }
-    }, 9000);
+    }, 10000);
 
     this.roomES = sigSubscribe(
       myTopic,
       async (msg) => {
         if (msg.type === 'WRONG_PASS') {
           clearTimeout(timeout);
-          setStatus('joinStatus', '🔒 Mot de passe incorrect pour ce salon privé !', 'err');
+          setJoinMsg('🔒 Mot de passe incorrect pour ce salon privé !', 'err');
           this.reset();
           return;
         }
@@ -14815,7 +14963,7 @@ const NET = {
         }
         if (msg.type === 'FULL') {
           clearTimeout(timeout);
-          setStatus('joinStatus', `Le salon est plein (${MAX_HUMAN_PLAYERS}/${MAX_HUMAN_PLAYERS} joueurs max) !`, 'err');
+          setJoinMsg(`Le salon est plein (${MAX_HUMAN_PLAYERS}/${MAX_HUMAN_PLAYERS} joueurs max) !`, 'err');
           this.reset();
           return;
         }
@@ -14830,12 +14978,12 @@ const NET = {
           }
           answered = true;
           clearTimeout(timeout);
-          setStatus('joinStatus', `Salon #${code} trouvé ! Établissement du tunnel P2P direct...`);
+          setJoinMsg(`Salon #${code} trouvé ! Établissement du tunnel P2P direct...`);
           try {
             const ansCode = await this.clientSetupFromOffer(msg.sdp, true);
             await sigPost(hostTopic, { type: 'ANSWER', cid: this.clientCid, sdp: ansCode });
           } catch (err) {
-            setStatus('joinStatus', 'Erreur P2P : ' + err.message, 'err');
+            setJoinMsg('Erreur P2P : ' + err.message, 'err');
           }
         }
       },
@@ -14850,12 +14998,12 @@ const NET = {
           ver: GAME_VERSION
         }).catch(() => {
           clearTimeout(timeout);
-          setStatus('joinStatus', 'Impossible de joindre le relais (pas d\'Internet ? Utilisez le mode hors-ligne ci-dessous).', 'err');
+          setJoinMsg('Impossible de joindre le relais BilIbA (vérifiez votre connexion Internet).', 'err');
         });
       },
       () => {
         if (!this.connected) {
-          setStatus('joinStatus', 'Connexion au relais interrompue — vérifiez Internet ou utilisez le mode hors-ligne.', 'err');
+          setJoinMsg('Connexion au relais BilIbA interrompue — vérifiez votre connexion Internet.', 'err');
         }
       }
     );
@@ -14873,11 +15021,14 @@ const NET = {
         ch.onopen = () => {
           this.connected = true;
           this._hostLeftNotified = false;
+          if (this.roomCode && this.clientCid) sigClear(`cs2d2_rm_${this.roomCode}_${this.clientCid}`);
           if (this.roomES) { try { this.roomES.close(); } catch (_) {} this.roomES = null; }
           DOM.netBadge.style.display = 'block';
           DOM.netBadge.style.color = '#8ff0a4';
           DOM.netBadge.textContent = 'P2P CLIENT • Connecté';
           setStatus('joinStatus', 'Connecté au salon ! En attente que l\'hôte lance le match...', 'ok');
+          const hs = document.getElementById('hubPartyStatus');
+          if (hs) { hs.textContent = `✅ Connecté au salon #${this.roomCode} !`; hs.className = 'hub-status-msg ok'; }
           this.sendEvent({ type: 'HELLO', ver: GAME_VERSION, name: game.playerName || 'Joueur', team: game.joinTeamPref || 'AUTO', profile: ACCOUNTS.getPublicProfile() });
         };
         ch.onclose = () => {
@@ -19698,7 +19849,7 @@ requestAnimationFrame(frame);
       <div class="hub-brand">
         <div class="hub-logo-ico">🎮</div>
         <div>
-          <div class="hub-title">Bil<span>IbA</span><span class="hub-ver">v28.1</span></div>
+          <div class="hub-title">Bil<span>IbA</span><span class="hub-ver">v28.2</span></div>
           <div class="hub-sub">4 jeux 3D améliorés • Multi P2P 2–8 joueurs</div>
         </div>
       </div>
@@ -20347,7 +20498,7 @@ requestAnimationFrame(frame);
     <div class="fg-panel">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
         <div>
-          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL (ANCIEN — ADMIN) • v28.1 (13 MAPS)</span></div>
+          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL (ANCIEN — ADMIN) • v28.2 (13 MAPS)</span></div>
           <div id="fgMenuStats" style="font-size:12.5px;color:#ffe47a;font-weight:800;margin-top:4px;">👑 0 Couronne • 🏅 0 Qualifications • Pseudo : Vous</div>
           <div id="fgMenuPartyInfo" style="display:none;font-size:12px;color:#8ef5c2;font-weight:800;margin-top:3px;"></div>
         </div>
@@ -20567,7 +20718,7 @@ window.ACTIVE_GAME = 'hub';
 const HUB_LOCK = (() => {
   const BOOT_SNAPSHOT_HTML = '';
   const LOCK_TITLE = 'Portail Sécurisé — Authentification';
-  const UNLOCKED_TITLE = 'BilIbA — CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D & Bouée Prout 3D (v28.1)';
+  const UNLOCKED_TITLE = 'BilIbA — CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D & Bouée Prout 3D (v28.2)';
   const LS_CFG_KEY  = 'arcade_hub_lock_v1';
   const LS_SESS_KEY = 'arcade_hub_sess_v1';
   const LS_BF_KEY   = 'arcade_hub_bf_v1';
@@ -28249,10 +28400,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.1) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.2) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.1';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.2';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';
