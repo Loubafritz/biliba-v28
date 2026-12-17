@@ -1625,43 +1625,47 @@
   .hub-lb-score { font: 800 13px var(--ap-font-mono); color: var(--ap-ink); white-space: nowrap; text-align: right; }
   .hub-lb-empty { font-size: 12px; color: var(--ap-muted); text-align: center; padding: 16px 10px; background: var(--ap-card-alt); border-radius: 10px; font-weight: 600; }
 
-  /* Modals shared containers (#hubAcctModal, #hubAdminModal) — Arcade Pop Light & Dark */
+  /* Modals shared containers (#hubAcctModal, #hubAdminModal) — Arcade Pop Light & Dark (zero-lag, no backdrop blur) */
+  body:has(#hubAcctModal.open, #hubAdminModal.open, #hubPwdModal.open) #gameHub * {
+    animation-play-state: paused !important;
+  }
   #hubAcctModal {
     position: fixed; inset: 0; z-index: 8400; display: none; align-items: center; justify-content: center;
-    padding: 18px; background: rgba(10, 12, 16, 0.58); backdrop-filter: blur(4px);
+    padding: 18px; background: rgba(10, 12, 16, 0.62);
     font-family: var(--ap-font-sans); color: var(--ap-ink);
   }
   #hubAcctModal.open { display: flex; }
   .hub-modal-box {
-    width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 20px 22px;
+    width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; border-radius: 18px; padding: 20px 22px;
     background: var(--ap-card); color: var(--ap-ink);
-    border: 2.5px solid var(--ap-line); box-shadow: 6px 6px 0 #06070A;
-    display: flex; flex-direction: column; gap: 13px;
+    border: 2.5px solid var(--ap-line); box-shadow: var(--ap-shadow);
+    display: flex; flex-direction: column; gap: 13px; contain: layout style;
   }
-  #hubPwdModal .hub-modal-box, #hubAdminModal .hub-modal-box {
+  #hubPwdModal .hub-modal-box {
     background: #141926; color: #f3f6ff; border-color: #343B4D;
   }
-  #hubPwdModal .hub-party-box, #hubAdminModal .hub-party-box {
+  #hubPwdModal .hub-party-box {
     background: #1c2233; border-color: #2e374d; color: #eef3ff;
   }
-  #hubPwdModal .hub-input, #hubAdminModal .hub-input {
+  #hubPwdModal .hub-input {
     background: #0e121b; color: #eef3ff; border-color: #343B4D;
   }
-  #hubPwdModal .hub-btn-ghost, #hubAdminModal .hub-btn-ghost {
+  #hubPwdModal .hub-btn-ghost {
     background: #232a3d; color: #eef3ff; border-color: #3a445e;
   }
   .hub-party-box {
     background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
-    border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+    border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
   }
   .hub-auth-tabs {
     display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--ap-card);
-    padding: 4px; border-radius: 11px; border: 2px solid var(--ap-soft-line);
+    padding: 4px; border-radius: 11px; border: 2px solid var(--ap-line);
   }
   .hub-auth-tab {
-    height: 34px; border-radius: 8px; border: none; background: transparent;
-    font-size: 12.5px; font-weight: 800; color: var(--ap-muted); cursor: pointer;
+    height: 36px; border-radius: 8px; border: none; background: transparent;
+    font-family: var(--ap-font-sans); font-size: 13px; font-weight: 800; color: var(--ap-muted); cursor: pointer;
   }
+  .hub-auth-tab:hover { color: var(--ap-ink); }
   .hub-auth-tab.active { background: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg); }
 
   @media (max-width: 1040px) {
@@ -2014,14 +2018,14 @@
   }
   .hub-gate-f9:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
-  /* Password Manager Modal inside Hub */
+  /* Password Manager Modal inside Hub (zero-lag, no backdrop blur) */
   #hubPwdModal {
     position: fixed; inset: 0; z-index: 9500;
-    background: rgba(6, 10, 22, 0.82); backdrop-filter: blur(8px);
+    background: rgba(10, 12, 16, 0.72);
     display: none; align-items: center; justify-content: center; padding: 18px;
   }
   #hubPwdModal.open { display: flex; }
-  .hub-pwd-meter { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-top: 4px; }
+  .hub-pwd-meter { height: 6px; border-radius: 999px; background: var(--ap-soft-line); overflow: hidden; margin-top: 4px; }
   .hub-pwd-meter > div { height: 100%; width: 0%; transition: width 0.2s, background 0.2s; border-radius: 999px; }
 
 
@@ -2063,42 +2067,42 @@
 
 
   /* =========================================================================
-     UPGRADED ACCOUNTS (ID #1 FOUNDER ADMIN + CROWN) & ADMIN PANEL (v27.4)
+     UPGRADED ACCOUNTS (ID #1 FOUNDER ADMIN + CROWN) & ADMIN PANEL (v28.11 Arcade Pop)
      ========================================================================= */
   .hub-role-badge {
     display: inline-flex; align-items: center; gap: 4px;
-    font-size: 10.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 900; padding: 3px 9px; border-radius: 999px;
     letter-spacing: 0.03em; text-transform: uppercase;
   }
-  .hub-role-badge.founder { background: linear-gradient(135deg,#ffd54a,#ff9800); color: #2b1800; box-shadow: 0 2px 10px rgba(255,196,46,0.35); }
-  .hub-role-badge.admin   { background: linear-gradient(135deg,#ffe27a,#f4b400); color: #261600; }
-  .hub-role-badge.player  { background: rgba(120,160,220,0.18); border: 1px solid rgba(140,180,240,0.3); color: #c4daf8; }
-  .hub-role-badge.banned  { background: rgba(240,62,88,0.22); border: 1px solid rgba(255,96,118,0.55); color: #ff9ba8; }
-  .hub-role-badge.online  { background: rgba(46,214,124,0.2); border: 1px solid rgba(76,240,152,0.5); color: #9effc8; }
+  .hub-role-badge.founder { background: var(--ap-yellow); color: var(--ap-yellow-ink); border: 1.8px solid #16181D; }
+  .hub-role-badge.admin   { background: var(--ap-yellow); color: var(--ap-yellow-ink); border: 1.8px solid #16181D; }
+  .hub-role-badge.player  { background: var(--ap-card); border: 1.8px solid var(--ap-soft-line); color: var(--ap-muted); }
+  .hub-role-badge.banned  { background: rgba(240,62,88,0.18); border: 1.5px solid rgba(255,96,118,0.55); color: #ef4444; }
+  .hub-role-badge.online  { background: rgba(46,214,124,0.18); border: 1.5px solid rgba(76,240,152,0.5); color: #16a34a; }
   .hub-id-pill {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--ap-font-mono);
     font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
     background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18); color: #dce8ff;
   }
   .hub-auth-tabs {
-    display: flex; gap: 6px; background: rgba(6,10,20,0.55); padding: 4px; border-radius: 11px;
-    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; gap: 6px; background: var(--ap-card); padding: 4px; border-radius: 11px;
+    border: 2px solid var(--ap-line);
   }
   .hub-auth-tab {
     flex: 1; padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer;
-    background: transparent; color: #9ab0d4; font-weight: 800; font-size: 13px; transition: all 0.15s;
+    background: transparent; color: var(--ap-muted); font-family: var(--ap-font-sans); font-weight: 800; font-size: 13px;
   }
+  .hub-auth-tab:hover { color: var(--ap-ink); }
   .hub-auth-tab.active {
-    background: linear-gradient(135deg, #2d7dff, #5a63ff); color: #fff;
-    box-shadow: 0 4px 14px rgba(45,125,255,0.32);
+    background: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg);
   }
   .hub-pass-wrap { position: relative; display: flex; align-items: center; width: 100%; }
   .hub-pass-wrap input { width: 100%; padding-right: 40px !important; }
   .hub-pass-eye {
     position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-    background: transparent; border: none; color: #92a8cc; cursor: pointer; font-size: 15px; padding: 4px 6px;
+    background: transparent; border: none; color: var(--ap-muted); cursor: pointer; font-size: 15px; padding: 4px 6px;
   }
-  .hub-pass-eye:hover { color: #fff; }
+  .hub-pass-eye:hover { color: var(--ap-ink); }
   #hubImpersonateBar {
     display: none; align-items: center; gap: 12px;
     border: 1px solid rgba(255,210,74,.5); background: rgba(255,210,74,.1);
@@ -2106,20 +2110,26 @@
   }
   #hubImpersonateBar.open, #hubImpersonateBar.show { display: flex; }
 
-  /* Full Admin Panel Modal */
+  /* Full Admin Panel Modal (zero-lag, no backdrop blur) */
   #hubAdminModal {
     position: fixed; inset: 0; z-index: 9400;
-    background: rgba(5, 9, 20, 0.86); backdrop-filter: blur(8px);
+    background: rgba(10, 12, 16, 0.72);
     display: none; align-items: center; justify-content: center; padding: 16px;
+    font-family: var(--ap-font-sans);
   }
   #hubAdminModal.open { display: flex; }
   .hub-admin-box {
     width: 100%; max-width: 960px; max-height: 92vh; overflow-y: auto;
-    background: linear-gradient(165deg, rgba(16,24,44,0.98), rgba(10,15,28,0.98));
-    border: 1.5px solid rgba(255,214,86,0.42); border-radius: 20px; padding: 22px 24px;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.72);
+    background: #141926; border: 2.5px solid #343B4D; border-radius: 18px; padding: 20px 22px;
+    box-shadow: 6px 6px 0 #06070A; contain: layout style;
     display: flex; flex-direction: column; gap: 14px; color: #ebf2ff;
   }
+  #hubAdminModal .hub-auth-tabs { background: #0e121b; border-color: #343B4D; }
+  #hubAdminModal .hub-auth-tab { color: #9ab0d4; }
+  #hubAdminModal .hub-auth-tab.active { background: var(--ap-yellow); color: #16181D; }
+  #hubAdminModal .hub-party-box { background: #1c2233; border-color: #2e374d; color: #eef3ff; }
+  #hubAdminModal .hub-input { background: #0e121b; color: #eef3ff; border-color: #343B4D; }
+  #hubAdminModal .hub-btn-ghost { background: #232a3d; color: #eef3ff; border-color: #3a445e; }
   .hub-admin-kpis {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px;
   }

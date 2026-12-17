@@ -1,8 +1,8 @@
-# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.10`)
+# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.11`)
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon P2P** temps réel, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.10` (*Correctif contour unique propre sur la carte de jeu sélectionnée à la couleur du jeu !*)
+- **Version actuelle** : `v28.11` (*Modales Connexion, Compte & Panel Admin sans lag — retrait du blur GPU, fenêtre Connexion style Arcade Pop épurée sans comptes enregistrés ni transfert de compte, et vue Compte réduite à Panel Admin / Déconnexion / Modifier le mot de passe !*)
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de Biliba)** :
@@ -16,7 +16,7 @@
   - **Guimauves en bagarre Online (`GUIMAUVES` / `GM_NET` / `#gmRoot` / `guimauves/hub.html`)** : brawler 3D physique sur 4 arènes avec skin Kofi, désormais jouable en **Solo ou Multi P2P 2–4 joueurs** depuis le Salon Biliba (pseudos 3D flottants, physique Hôte 30 Hz, toggle `🤖 Bots IA ON/OFF`, skins synchronisés). *(La copie solo autonome `guimauves/index.html` reste intacte.)*
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.10` (**Contour unique propre sur la carte sélectionnée**).
+- **Dernière mise à jour** : `v28.11` (**Modales Connexion/Compte/Admin sans lag + style Arcade Pop épuré**).
 
 ---
 
@@ -159,7 +159,11 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v28.10` (Actuelle — Contour unique propre sur la carte sélectionnée)** :
+- **`v28.11` (Actuelle — Modales Connexion/Compte/Admin sans lag + style Arcade Pop épuré)** :
+  - **Suppression du lag sur le Panel Admin et le menu Connexion/Compte** : retrait complet de `backdrop-filter: blur(...)` plein écran sur `#hubAcctModal`, `#hubAdminModal` et `#hubPwdModal`, pause automatique des animations en arrière-plan quand une modale est ouverte et `contain: layout style`.
+  - **Fenêtre « Se connecter » harmonisée Arcade Pop (Clair & Sombre)** : suppression de l'ancien CSS sombre qui écrasait les onglets, retrait du sous-titre technique (*Pseudo & mot de passe uniquement...*), de la liste *Comptes enregistrés* et de la section *Transférer son compte*.
+  - **Fenêtre Compte connecté épurée** : suppression des statistiques (ELO, Kills, K/D, Couronnes) et des boutons d'export ; ne conserve que **Panel Admin** (si admin), **Déconnexion** et **Modifier le mot de passe du compte**.
+- **`v28.10` (Contour unique propre sur la carte sélectionnée)** :
   - **Suppression du double contour** (`outline` + `outline-offset`) sur `.ap-g-card.selected` dans `hub/style.css` : la carte sélectionnée affiche désormais une seule bordure nette à la couleur du jeu.
 - **`v28.9` (Animations au survol/clic, yeux Guimauves corrigés, contour couleur du jeu & grille épurée)** :
   - **Animations SVG au survol ou à la sélection uniquement** : les vignettes de la grille restent calmes au repos et s'animent dès le passage de la souris ou le clic sur un jeu (ainsi que dans la grande vignette du Spotlight).

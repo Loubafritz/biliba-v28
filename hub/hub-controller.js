@@ -7855,8 +7855,10 @@ document.getElementById('hubOwnPwdSaveBtn').onclick = () => {
     document.getElementById('hubOwnPwdNew').value = '';
   }
 };
-document.getElementById('hubProfExportBtn').onclick = () => { if (window.CS_BRIDGE) window.CS_BRIDGE.exportJSON(); };
-document.getElementById('hubProfCopyBtn').onclick = () => {
+const _profExpBtn = document.getElementById('hubProfExportBtn');
+if (_profExpBtn) _profExpBtn.onclick = () => { if (window.CS_BRIDGE) window.CS_BRIDGE.exportJSON(); };
+const _profCopyBtn = document.getElementById('hubProfCopyBtn');
+if (_profCopyBtn) _profCopyBtn.onclick = () => {
   if (!window.CS_BRIDGE) return;
   const code = window.CS_BRIDGE.exportCode();
   if (code && navigator.clipboard) {
@@ -7865,19 +7867,25 @@ document.getElementById('hubProfCopyBtn').onclick = () => {
     if (st) { st.style.display = 'block'; st.textContent = '📋 Code compte copié dans le presse-papiers !'; st.className = 'hub-status-msg ok'; }
   }
 };
-document.getElementById('hubImportFileBtn').onclick = () => document.getElementById('hubImportFileInput').click();
-document.getElementById('hubImportFileInput').onchange = (e) => {
-  const f = e.target.files && e.target.files[0];
-  if (!f) return;
-  const r = new FileReader();
-  r.onload = () => { if (window.CS_BRIDGE) window.CS_BRIDGE.importPayload(String(r.result || '')); ARCADE_HUB.refreshAll(); };
-  r.readAsText(f);
-};
-document.getElementById('hubImportCodeBtn').onclick = () => {
+const _impFileBtn = document.getElementById('hubImportFileBtn');
+const _impFileIn = document.getElementById('hubImportFileInput');
+if (_impFileBtn && _impFileIn) {
+  _impFileBtn.onclick = () => _impFileIn.click();
+  _impFileIn.onchange = (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { if (window.CS_BRIDGE) window.CS_BRIDGE.importPayload(String(r.result || '')); ARCADE_HUB.refreshAll(); };
+    r.readAsText(f);
+  };
+}
+const _impCodeBtn = document.getElementById('hubImportCodeBtn');
+if (_impCodeBtn) _impCodeBtn.onclick = () => {
   const raw = prompt('Colle ici ton code compte (CSSP1:...) :');
   if (raw && window.CS_BRIDGE) { window.CS_BRIDGE.importPayload(raw); ARCADE_HUB.refreshAll(); }
 };
-document.getElementById('hubAutoLinkBtn').onclick = () => {
+const _autoLinkBtn = document.getElementById('hubAutoLinkBtn');
+if (_autoLinkBtn) _autoLinkBtn.onclick = () => {
   if (window.CS_BRIDGE) window.CS_BRIDGE.linkAutoExport();
   setTimeout(() => ARCADE_HUB.refreshAccountUI(), 400);
 };
@@ -8042,10 +8050,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.10) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.11) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.10';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.11';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';
