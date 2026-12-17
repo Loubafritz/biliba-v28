@@ -1,11 +1,11 @@
 {
-  "version": "v28.2",
+  "version": "v28.3",
   "date": "2026-12-17",
-  "title": "Correctif Relais Salons Multi P2P (Signalisation BilIbA ultra-fiable SSE + Polling)",
+  "title": "Skin Kofi 3D intégré dans Roulé-Boulé 3D & Bouée Prout 3D (Solo & Multi P2P)",
   "notes": [
-    "Correction définitive de l'erreur « Impossible de joindre le relais » lors de la connexion à un salon : bascule du relais de signalisation P2P sur l'infrastructure temps réel BilIbA (double canal SSE + polling 750 ms anti-pare-feu, zéro blocage lycée / rate-limit)",
-    "Nettoyage automatique des boîtes de signalisation à l'ouverture/fermeture des salons, ajout de serveurs STUN supplémentaires (Google + Cloudflare) et affichage synchronisé du statut dans la barre Salon du Hub",
-    "Conserve 100 % de Roulé-Boulé 3D Online (Nouveau Fall Guys Multi P2P 15 cartes), l'ancien Fall Guys réservé Admin et toutes les nouveautés v28.0"
+    "Roulé-Boulé 3D Online (et copie standalone roule-boule/index.html) : ajout du skin Kofi 3D gratuit (visage marron foncé, tenue verte, 13 locs 3D sculptées & sac à dos rouge 3D) via bouton rapide 1-clic sur l'écran titre + Garde-robe + bot Kofi + synchro Multi P2P temps réel (LOOK / SYNC_LOOK)",
+    "Bouée Prout 3D Online : ajout du personnage Kofi 3D (tenue verte, visage marron foncé, 13 locs 3D & sac à dos rouge haut sur le dos) avec bouton toggle 1-clic persistant (boueeprout_skin) en Solo/Local et synchro Multi P2P Hôte/Clients (SKIN / MENU_ROSTER)",
+    "Conserve 100 % des correctifs P2P v28.2, de Roulé-Boulé 3D Online, de l'ancien Fall Guys Admin-Only et de tous les jeux BilIbA"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"

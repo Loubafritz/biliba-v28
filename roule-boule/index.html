@@ -121,15 +121,16 @@ kbd{font:800 12px Nunito,sans-serif;background:#f1edff;border:2px solid var(--in
 const $=s=>document.querySelector(s);
 const V=THREE.Vector3;
 const R=0.55,GRAV=32,JUMP=11.6,SPD=8.4;
-const COLORS=['#ff5fa2','#ffb400','#3ec8ff','#7cdd3b','#b57bff','#ff7a2e','#22d3a6','#f4f1ff','#ff4040','#4f6bff','#ffe14d','#c9733d'];
-const NAMES=['Patapouf','Grignote','Biscotte','Zigzag','Tartine','Pépite','Cacahuète','Bidule','Frimousse','Galipette','Moustique','Pistache','Cornichon','Praline','Chouquette','Brioche','Croquette','Fripouille','Gribouille','Myrtille','Noisette','Papillote','Guimauve'];
+const COLORS=['#ff5fa2','#ffb400','#3ec8ff','#7cdd3b','#28ad47','#b57bff','#ff7a2e','#22d3a6','#f4f1ff','#ff4040','#4f6bff','#ffe14d','#c9733d'];
+const NAMES=['Kofi','Patapouf','Grignote','Biscotte','Zigzag','Tartine','Pépite','Cacahuète','Bidule','Frimousse','Galipette','Moustique','Pistache','Cornichon','Praline','Chouquette','Brioche','Croquette','Fripouille','Gribouille','Myrtille','Noisette','Papillote'];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 /* ---------- save ---------- */
-const save={coins:0,hats:['aucun'],pats:['uni'],hat:'aucun',pat:'uni',color:COLORS[0],wins:0,games:0,best:{},ghost:{},diff:1,mute:false,vMusic:.6,vSfx:1,quality:'auto',sens:1,invY:false,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,tuto:false,ach:{},st:{}};
+const save={coins:0,hats:['aucun','kofi'],pats:['uni'],hat:'aucun',pat:'uni',color:COLORS[0],wins:0,games:0,best:{},ghost:{},diff:1,mute:false,vMusic:.6,vSfx:1,quality:'auto',sens:1,invY:false,shake:!matchMedia('(prefers-reduced-motion: reduce)').matches,tuto:false,ach:{},st:{}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('rb_save')||'{}'));}catch(e){}
+if(!Array.isArray(save.hats))save.hats=['aucun','kofi'];if(!save.hats.includes('kofi'))save.hats.push('kofi');
 if(!save.ach||typeof save.ach!=='object')save.ach={};if(!save.st||typeof save.st!=='object')save.st={};
 function persist(){try{localStorage.setItem('rb_save',JSON.stringify(save));}catch(e){}}
 
@@ -323,7 +324,7 @@ function bumper(x,z,top,r,c){
 }
 
 /* ---------- characters ---------- */
-const HATS={aucun:['Aucun',0],casquette:['Casquette',40],paille:['Chapeau de paille',60],bonnet:['Bonnet à pompon',60],antennes:['Antennes',80],cornes:['Petites cornes',100],haut:['Haut-de-forme',120],champi:['Champignon',150],aureole:['Auréole',200]};
+const HATS={aucun:['Aucun',0],kofi:['🟢 Kofi (Locs + Sac Rouge)',0],casquette:['Casquette',40],paille:['Chapeau de paille',60],bonnet:['Bonnet à pompon',60],antennes:['Antennes',80],cornes:['Petites cornes',100],haut:['Haut-de-forme',120],champi:['Champignon',150],aureole:['Auréole',200]};
 const PATS={uni:['Uni',0],pois:['Pois',50],rayures:['Rayures',50],bicolore:['Bicolore',80],damier:['Damier',100]};
 const patCache={};
 function bodyMat(color,pat){
@@ -338,7 +339,25 @@ function bodyMat(color,pat){
 }
 function buildHat(id){
   const g=new THREE.Group();const M=(geo,c,x,y,z)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(x||0,y||0,z||0);m.castShadow=true;g.add(m);return m;};
-  if(id==='casquette'){M(new THREE.SphereGeometry(.42,16,8,0,6.29,0,1.5),'#ff4040');M(new THREE.BoxGeometry(.5,.05,.4),'#ff4040',0,.02,.42);}
+  if(id==='kofi'){
+    const face=M(new THREE.SphereGeometry(.38,18,12),'#472b1a',0,-.40,.33);face.scale.set(.95,.82,.56);
+    const locAngles=[-2.4,-2.0,-1.6,-1.2,-.8,-.4,0,.4,.8,1.2,1.6,2.0,2.4];
+    for(let i=0;i<locAngles.length;i++){
+      const a=locAngles[i],isBack=Math.abs(a)>1.1,len=isBack?.48:.34,rLoc=.065;
+      const px=Math.sin(a)*.33,pz=-Math.cos(a)*.30-.04,py=isBack?-.12:.01;
+      const loc=M(new THREE.CylinderGeometry(rLoc*.88,rLoc,len,8),'#140e0b',px,py,pz);
+      loc.rotation.z=-Math.sin(a)*.52;loc.rotation.x=-Math.cos(a)*(isBack?.58:.32);
+      const tip=M(new THREE.SphereGeometry(rLoc*.95,8,6),'#1f1612',px+Math.sin(a)*.09,py-len*.42,pz-Math.cos(a)*.11);
+      tip.scale.set(1,1.1,1);
+    }
+    M(new THREE.SphereGeometry(.30,14,10),'#140e0b',0,.02,-.04).scale.set(1.12,.55,1.08);
+    M(new THREE.BoxGeometry(.56,.58,.26),'#e62429',0,-.60,-.56);
+    M(new THREE.BoxGeometry(.42,.26,.08),'#b5161a',0,-.70,-.71);
+    M(new THREE.BoxGeometry(.40,.035,.03),'#ffd23f',0,-.58,-.72);
+    M(new THREE.BoxGeometry(.18,.08,.08),'#1e1b18',0,-.28,-.54);
+    for(const s of[-1,1])M(new THREE.BoxGeometry(.08,.44,.06),'#1e1b18',s*.20,-.56,-.43);
+  }
+  else if(id==='casquette'){M(new THREE.SphereGeometry(.42,16,8,0,6.29,0,1.5),'#ff4040');M(new THREE.BoxGeometry(.5,.05,.4),'#ff4040',0,.02,.42);}
   else if(id==='paille'){M(new THREE.CylinderGeometry(.75,.75,.05,24),'#f2c66d',0,.02);M(new THREE.CylinderGeometry(.33,.38,.3,18),'#f2c66d',0,.18);M(new THREE.CylinderGeometry(.385,.385,.08,18),'#ff5fa2',0,.07);}
   else if(id==='bonnet'){M(new THREE.SphereGeometry(.43,16,10,0,6.29,0,1.6),'#3ec8ff',0,-.04);M(new THREE.SphereGeometry(.14,10,8),'#ffffff',0,.42);}
   else if(id==='antennes'){for(const s of[-1,1]){const st=M(new THREE.CylinderGeometry(.025,.025,.5,6),'#2b1d4f',s*.15,.25);st.rotation.z=-s*.3;M(new THREE.SphereGeometry(.09,10,8),'#ffd23f',s*.23,.5);}}
@@ -358,12 +377,12 @@ function makeModel(){
   const body=new THREE.Group();root.add(body);
   const b=new THREE.Mesh(new THREE.SphereGeometry(.56,22,16),mat('#fff'));b.scale.set(1,1.12,1);b.position.y=.62;b.castShadow=true;body.add(b);
   const belly=new THREE.Mesh(new THREE.SphereGeometry(.42,18,12),mat('#fff6e8'));belly.scale.set(1,1,.55);belly.position.set(0,.5,.3);body.add(belly);
-  const arms=[],eyes=[];
+  const arms=[],eyes=[],cheeks=[];
   for(const s of[-1,1]){
     const eg=new THREE.Group();eg.position.set(s*.19,.86,.44);body.add(eg);eyes.push(eg);
     const e=new THREE.Mesh(new THREE.SphereGeometry(.16,14,10),mat('#ffffff'));eg.add(e);
     const p=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),mat('#1b1230'));p.position.z=.145;eg.add(p);
-    const ck=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat('#ff8fb8'));ck.scale.set(1,.6,.4);ck.position.set(s*.33,.68,.45);body.add(ck);
+    const ck=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),mat('#ff8fb8'));ck.scale.set(1,.6,.4);ck.position.set(s*.33,.68,.45);body.add(ck);cheeks.push(ck);
     const f=new THREE.Mesh(new THREE.SphereGeometry(.17,10,8),mat('#3b2f66'));f.scale.set(1,.55,1.4);f.position.set(s*.24,.07,.06);f.castShadow=true;root.add(f);
     const a=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat('#fff'));a.scale.set(1,1.3,1);a.position.set(s*.58,.55,.05);a.castShadow=true;body.add(a);arms.push(a);
   }
@@ -379,7 +398,7 @@ function makeModel(){
   const bomb=new THREE.Group();bomb.position.y=1.95;bomb.visible=false;root.add(bomb);
   bomb.add(new THREE.Mesh(new THREE.SphereGeometry(.32,14,10),mat('#2b1d4f')));const fu=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.25,6),mat('#c9733d'));fu.position.y=.38;bomb.add(fu);
   const spark=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),bmat('#ffb400'));spark.position.y=.52;bomb.add(spark);
-  return {root,body,b,arms,eyes,smile,mo,leaf,hat,starsG,ring,bomb,spark};
+  return {root,body,b,belly,cheeks,arms,eyes,smile,mo,leaf,hat,starsG,ring,bomb,spark};
 }
 let chars=[],player=null;
 function makeChar(color,name,isPlayer){
@@ -392,7 +411,13 @@ function makeChar(color,name,isPlayer){
   chars.push(c);return c;
 }
 function applyLook(c,color,hat,pat){
-  c.color=color;c.hatId=hat;c.pat=pat;c.b.material=bodyMat(color,pat);c.arms.forEach(a=>a.material=mat(color));
+  const isKofi=(hat==='kofi');
+  const effCol=isKofi?'#28ad47':color;
+  c.color=color;c.hatId=hat;c.pat=pat;
+  c.b.material=isKofi?mat('#28ad47'):bodyMat(effCol,pat);
+  c.arms.forEach(a=>a.material=mat(effCol));
+  if(c.belly)c.belly.material=mat(isKofi?'#1c7c34':'#fff6e8');
+  if(c.cheeks)c.cheeks.forEach(ck=>ck.material=mat(isKofi?'#6a3c22':'#ff8fb8'));
   while(c.hat.children.length)c.hat.remove(c.hat.children[0]);c.hat.add(buildHat(hat));
   c.leaf.visible=['aucun','antennes','cornes','aureole'].includes(hat);
 }
@@ -1239,23 +1264,26 @@ function loop(now){
 
 /* ---------- boot ---------- */
 player=makeChar(save.color,'Toi',true);
-{const hs=Object.keys(HATS),pt=Object.keys(PATS);for(let i=0;i<23;i++){const c=makeChar(COLORS[(i+1)%COLORS.length],NAMES[i],false);applyLook(c,c.color,Math.random()<.5?hs[1+Math.floor(Math.random()*(hs.length-1))]:'aucun',Math.random()<.4?pt[1+Math.floor(Math.random()*(pt.length-1))]:'uni');}}
+{const hs=Object.keys(HATS).filter(h=>h!=='kofi'),pt=Object.keys(PATS);for(let i=0;i<23;i++){const c=makeChar(COLORS[(i+1)%COLORS.length],NAMES[i],false);if(NAMES[i]==='Kofi')applyLook(c,'#28ad47','kofi','uni');else applyLook(c,c.color,Math.random()<.5?hs[1+Math.floor(Math.random()*(hs.length-1))]:'aucun',Math.random()<.4?pt[1+Math.floor(Math.random()*(pt.length-1))]:'uni');}}
 applyLook(player,save.color,save.hat,save.pat);
 function title(){
   cur=null;practice=false;ff=false;$('#card').dataset.sub='';$('#prog').style.display='none';$('#hud').style.display='none';$('#touch').style.display='none';$('#spec').style.display='none';$('#banner').classList.remove('on');$('#screen').classList.remove('side');
   if(ghost)ghost.root.visible=false;
   chars.forEach(c=>c.inGame=true);
   MAPS[RACES[Math.floor(Math.random()*RACES.length)]].build();spawnAll();player.root.visible=false;player.alive=false;state='title';T=0;setSong('menu');
-  const sw=COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Couleur ${c}" aria-pressed="${c===save.color}"></button>`).join('');
+  const sw=COLORS.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="Couleur ${c}" aria-pressed="${c===save.color&&save.hat!=='kofi'}"></button>`).join('');
   const seg=DIFF.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===save.diff}">${d.name}</button>`).join('');
-  showCard(`<h1 class="logo">Roulé-<span>Boulé</span></h1><p>24 boules, 4 manches tirées parmi 15 cartes, un seul vainqueur. Bouscule, agrippe, plonge… et ne tombe pas dans la gelée.</p>
+  const isKofi=(save.hat==='kofi');
+  showCard(`<h1 class="logo">Roulé-<span>Boulé</span></h1><p>24 boules, 4 manches tirées parmi 15 cartes, skin <b>Kofi</b>, un seul vainqueur. Bouscule, agrippe, plonge… et ne tombe pas dans la gelée.</p>
   <div class="stats"><span>${save.coins} pièces</span><span>${save.wins} victoire${save.wins>1?'s':''}</span><span>${save.games} partie${save.games>1?'s':''}</span></div>
   <div class="sw" id="sw">${sw}</div>
+  <div style="margin:6px 0 8px"><button class="btn ${isKofi?'':'ghost'} small" id="rbKofiBtn" style="${isKofi?'background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;box-shadow:0 4px 0 #0f5132;':'border:2px solid #28ad47;color:#15803d;'}">${isKofi?'✅ Skin Kofi actif (Locs + Sac Rouge)':'🟢 Jouer Kofi (Locs + Sac Rouge)'}</button></div>
   <div>Bots : <div class="seg" id="diff">${seg}</div></div>
   <button class="btn" id="play">Partie complète</button><button class="btn ghost" id="pick">Choisir une carte</button><button class="btn ghost" id="shop">Garde-robe</button>
   <div class="row2"><button class="btn ghost small" id="achB">Succès ${ACH.filter(a=>save.ach[a[0]]).length}/${ACH.length}</button><button class="btn ghost small" id="setB">Réglages</button><button class="btn ghost small" id="helpB">Comment jouer</button></div>
   <div class="keys"><kbd>ZQSD</kbd>/<kbd>WASD</kbd> bouger · <kbd>Espace</kbd> sauter · <kbd>Maj</kbd>/<kbd>E</kbd> plonger · <kbd>F</kbd> ou clic droit maintenu : agripper · glisser la souris : caméra · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> émotes · <kbd>Échap</kbd> pause · <kbd>Tab</kbd> en spectateur : joueur suivant</div>`,()=>{
-    $('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.color=b.dataset.c;persist();applyLook(player,save.color,save.hat,save.pat);for(const x of $('#sw').children)x.setAttribute('aria-pressed',x===b);};
+    $('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.color=b.dataset.c;if(save.hat==='kofi')save.hat='aucun';persist();applyLook(player,save.color,save.hat,save.pat);title();};
+    $('#rbKofiBtn').onclick=()=>{if(save.hat==='kofi'){save.hat='aucun';}else{save.hat='kofi';save.color='#28ad47';}persist();applyLook(player,save.color,save.hat,save.pat);title();};
     $('#diff').onclick=e=>{const b=e.target.closest('button');if(!b)return;save.diff=+b.dataset.d;persist();for(const x of $('#diff').children)x.setAttribute('aria-pressed',x===b);};
     $('#play').onclick=()=>{initAudio();newShow();};
     $('#pick').onclick=()=>{initAudio();mapMenu();};
@@ -1275,13 +1303,13 @@ function mapMenu(){
 function shop(){
   state='shop';$('#screen').classList.add('side');
   player.inGame=true;player.alive=true;player.root.visible=true;player.p.set(0,40+R,-30);player.v.set(0,0,0);player.stun=0;player.diving=false;
-  const row=(list,owned,curId,kind)=>Object.entries(list).map(([k,[n,p]])=>{const has=owned.includes(k);return `<button class="item" data-k="${k}" data-kind="${kind}" aria-pressed="${k===curId}" ${!has&&save.coins<p?'disabled':''}><b>${n}</b>${k===curId?'Porté':has?'Choisir':p+' pièces'}</button>`;}).join('');
+  const row=(list,owned,curId,kind)=>Object.entries(list).map(([k,[n,p]])=>{const has=owned.includes(k)||p===0;return `<button class="item" data-k="${k}" data-kind="${kind}" aria-pressed="${k===curId}" ${!has&&save.coins<p?'disabled':''}><b>${n}</b>${k===curId?'Porté':has?'Choisir':p+' pièces'}</button>`;}).join('');
   showCard(`<h2>Garde-robe</h2><div class="stats"><span>${save.coins} pièces</span></div><p>Gagne des pièces en jouant : +2 par manche, +10 par qualification, +60 par victoire, et grâce aux succès.</p>
-    <h3>Chapeaux</h3><div class="maps">${row(HATS,save.hats,save.hat,'hat')}</div><h3>Motifs</h3><div class="maps">${row(PATS,save.pats,save.pat,'pat')}</div>
+    <h3>Chapeaux &amp; Skins</h3><div class="maps">${row(HATS,save.hats,save.hat,'hat')}</div><h3>Motifs</h3><div class="maps">${row(PATS,save.pats,save.pat,'pat')}</div>
     <button class="btn" id="back">Retour</button>`,()=>{
     for(const b of document.querySelectorAll('.item'))b.onclick=()=>{const k=b.dataset.k,kind=b.dataset.kind,list=kind==='hat'?HATS:PATS,owned=kind==='hat'?save.hats:save.pats;
-      if(!owned.includes(k)){if(save.coins<list[k][1])return;save.coins-=list[k][1];owned.push(k);sfx('coin');stat('buy');}
-      if(kind==='hat')save.hat=k;else save.pat=k;persist();applyLook(player,save.color,save.hat,save.pat);shop();};
+      if(!owned.includes(k)){if(save.coins<list[k][1])return;save.coins-=list[k][1];owned.push(k);if(list[k][1]>0){sfx('coin');stat('buy');}}
+      if(kind==='hat'){save.hat=k;if(k==='kofi')save.color='#28ad47';}else save.pat=k;persist();applyLook(player,save.color,save.hat,save.pat);shop();};
     $('#back').onclick=title;
   });
 }
