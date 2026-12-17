@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const _t = localStorage.getItem('biliba_arcade_theme');
+      document.documentElement.dataset.theme = (_t === 'dark' || _t === 'light') ? _t : 'light';
+    } catch (_) { document.documentElement.dataset.theme = 'light'; }
+  </script>
 <title>Portail Sécurisé — Authentification</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%230b1220' font-family='sans-serif' font-weight='900'%3EB%3C/text%3E%3C/svg%3E" />
 <style>
@@ -1038,385 +1047,607 @@
 
 
   /* =====================================================================
-     BILIBA — NOUVEAU MENU D'ACCUEIL UNIFIÉ (v27.4)
+     BILIBA — MENU ARCADE POP (CLAIR & SOMBRE) (v28.4)
      ===================================================================== */
+  html, html[data-theme="light"] {
+    --ap-paper: #F7F4EC;
+    --ap-paper-dot: rgba(22, 24, 29, 0.068);
+    --ap-card: #FFFFFF;
+    --ap-card-alt: #FAF8F2;
+    --ap-card-selected: #FFFDF7;
+    --ap-salon-bg: #FFF8DF;
+    --ap-ink: #16181D;
+    --ap-ink-inv: #FFFFFF;
+    --ap-muted: #555B6A;
+    --ap-line: #16181D;
+    --ap-soft-line: #DED8C8;
+    --ap-chip-bg: #FFFFFF;
+    --ap-pill-bg: #FFFFFF;
+    --ap-pill-active-bg: #16181D;
+    --ap-pill-active-fg: #FFFFFF;
+    --ap-mode-bg: #F3EFE4;
+    --ap-mode-border: #CFC8B7;
+    --ap-mode-fg: #343A46;
+    --ap-yellow: #FFD166;
+    --ap-yellow-ink: #16181D;
+    --ap-accent: #FF5C28;
+    --ap-online: #16A34A;
+    --ap-shadow: 4px 4px 0 #16181D;
+    --ap-shadow-sm: 2px 2px 0 #16181D;
+    --ap-shadow-hover: 5px 5px 0 #16181D;
+    --ap-art-filter: none;
+    --ap-input-bg: #FFFFFF;
+    --ap-row-me-bg: #FFF3C4;
+    --ap-font-display: 'Space Grotesk', system-ui, sans-serif;
+    --ap-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --ap-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  html[data-theme="dark"] {
+    --ap-paper: #101217;
+    --ap-paper-dot: rgba(255, 255, 255, 0.048);
+    --ap-card: #191D26;
+    --ap-card-alt: #212633;
+    --ap-card-selected: #232838;
+    --ap-salon-bg: #1D1B14;
+    --ap-ink: #F4F2EB;
+    --ap-ink-inv: #111318;
+    --ap-muted: #A1A9B8;
+    --ap-line: #343B4D;
+    --ap-soft-line: #2B3140;
+    --ap-chip-bg: #232836;
+    --ap-pill-bg: #191D26;
+    --ap-pill-active-bg: #F4F2EB;
+    --ap-pill-active-fg: #111318;
+    --ap-mode-bg: #232836;
+    --ap-mode-border: #363E52;
+    --ap-mode-fg: #CFD5E0;
+    --ap-yellow: #FFD166;
+    --ap-yellow-ink: #14161B;
+    --ap-accent: #FF6B35;
+    --ap-online: #22C55E;
+    --ap-shadow: 4px 4px 0 #06070A;
+    --ap-shadow-sm: 2px 2px 0 #06070A;
+    --ap-shadow-hover: 5px 5px 0 #06070A;
+    --ap-art-filter: brightness(0.92) saturate(1.06);
+    --ap-input-bg: #12151C;
+    --ap-row-me-bg: rgba(255, 209, 102, 0.14);
+  }
+
   #gameHub {
-    --bg0: #070b14; --bg1: #0d1424; --panel: rgba(18,26,44,.78); --panel2: rgba(255,255,255,.04);
-    --line: rgba(255,255,255,.09); --line2: rgba(255,255,255,.16);
-    --txt: #eef3ff; --mut: #93a4c4; --gold: #ffd24a; --cyan: #4fd6ff; --pink: #ff5fb4; --green: #6ff0a0; --red: #ff7387;
+    --txt: var(--ap-ink); --mut: var(--ap-muted); --line: var(--ap-soft-line); --line2: var(--ap-line);
+    --panel: var(--ap-card); --panel2: var(--ap-card-alt);
+    --gold: #E09B12; --cyan: #2B8AE2; --pink: #E64833; --green: var(--ap-online); --red: #DC2626;
     position: fixed; inset: 0; z-index: 8000; display: none;
-    justify-content: flex-start; align-items: stretch;
-    overflow-y: auto; padding: 14px 20px 26px;
-    background:
-      radial-gradient(950px 520px at 8% -10%, rgba(255,95,180,.20), transparent 60%),
-      radial-gradient(950px 620px at 102% 10%, rgba(79,214,255,.18), transparent 60%),
-      linear-gradient(180deg, var(--bg1), var(--bg0));
-    color: var(--txt);
-    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    justify-content: center; align-items: stretch;
+    overflow-y: auto; padding: 14px 22px 24px;
+    background-color: var(--ap-paper);
+    background-image: radial-gradient(var(--ap-paper-dot) 1.25px, transparent 1.25px);
+    background-size: 22px 22px;
+    color: var(--ap-ink);
+    font-family: var(--ap-font-sans);
+    font-size: 14px; line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
   #gameHub.open { display: flex; }
   #gameHub *, #gameHub *::before, #gameHub *::after { box-sizing: border-box; }
-  #gameHub button, #gameHub input { font: inherit; color: inherit; }
+  #gameHub button, #gameHub input, #gameHub select { font: inherit; color: inherit; }
   #gameHub button { cursor: pointer; }
-  .hub-shell { width: 100%; max-width: none; display: flex; flex-direction: column; gap: 14px; }
+  #gameHub a { color: inherit; }
+
+  .ap-wrap {
+    width: 100%; max-width: 1380px; margin: 0 auto;
+    display: flex; flex-direction: column; gap: 14px;
+  }
 
   /* ---------- TOP BAR ---------- */
-  .hub-header {
-    display: flex; align-items: center; gap: 14px; padding: 10px 16px;
-    border: 1px solid var(--line); border-radius: 16px;
-    background: var(--panel); backdrop-filter: blur(10px);
+  .ap-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
   }
-  .hub-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-  .hub-logo-ico {
-    width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
-    background: linear-gradient(135deg, var(--pink), #ff9a3d 55%, var(--gold));
-    box-shadow: 0 6px 20px rgba(255,95,180,.35);
-  }
-  .hub-title { font-size: 22px; font-weight: 900; letter-spacing: .02em; line-height: 1; color: #fff; }
-  .hub-title span { background: linear-gradient(90deg, var(--gold), var(--pink), var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hub-sub { font-size: 11.5px; color: var(--mut); margin-top: 3px; white-space: nowrap; }
-  .hub-ver {
-    font: 800 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 999px;
-    background: rgba(111,240,160,.14); color: var(--green); border: 1px solid rgba(111,240,160,.35);
-    margin-left: 6px; vertical-align: middle; -webkit-text-fill-color: var(--green);
-  }
-  .hub-controls { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-  .hub-acct-pill {
-    display: flex; align-items: center; gap: 9px; padding: 5px 11px 5px 6px; border-radius: 12px;
-    border: 1px solid rgba(255,210,74,.4); background: rgba(255,210,74,.06); cursor: pointer; transition: .15s; color: #eef3ff;
-  }
-  .hub-acct-pill:hover { background: rgba(255,210,74,.13); }
-  .hub-acct-rank {
-    font: 900 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 4px 7px; border-radius: 7px;
-    background: #2c3446; color: #d8e0ee; letter-spacing: .03em;
-  }
-  .hub-acct-meta { display: flex; flex-direction: column; line-height: 1.15; }
-  .hub-acct-name { font-weight: 800; font-size: 13px; color: #fff7d6; }
-  .hub-acct-sub { font-size: 10.5px; color: var(--mut, #93a4c4); }
-  .hub-nick-wrap {
-    display: flex; align-items: center; gap: 6px; padding: 0 10px; height: 38px;
-    border-radius: 11px; border: 1px solid var(--line2); background: rgba(0,0,0,.25);
-  }
-  .hub-nick-wrap span { font-size: 12px; color: var(--mut); white-space: nowrap; }
-  #hubNickInput { width: 112px; background: none; border: 0; outline: 0; font-weight: 800; color: #fff; font-size: 13px; }
-  .hub-icon-btn {
-    height: 38px; min-width: 38px; padding: 0 10px; border-radius: 11px;
-    border: 1px solid var(--line2); background: var(--panel2); color: var(--txt);
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    font-size: 12.5px; font-weight: 700; transition: .15s; white-space: nowrap;
-  }
-  .hub-icon-btn:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); }
-  .hub-icon-btn .lbl { display: none; }
-  @media (min-width: 1180px) { .hub-icon-btn .lbl { display: inline; } }
+  .ap-top-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ap-top-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
-  /* ---------- BANNERS (compact strips) ---------- */
-  .hub-strip { display: none; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; font-size: 12.5px; }
-  .hub-strip.show, .hub-strip.open { display: flex; }
+  .ap-brand-badge {
+    background: var(--ap-yellow); color: var(--ap-yellow-ink);
+    border: 2.5px solid var(--ap-line); box-shadow: var(--ap-shadow-sm);
+    border-radius: 12px; padding: 5px 13px;
+    font-family: var(--ap-font-display); font-size: 18.5px; font-weight: 700;
+    letter-spacing: -0.03em; display: inline-flex; align-items: center; gap: 7px;
+    text-decoration: none;
+  }
+  html[data-theme="dark"] .ap-brand-badge {
+    border-color: #14161B; box-shadow: 3px 3px 0 rgba(255, 209, 102, 0.28);
+  }
+  .ap-brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--ap-accent); border: 2px solid #16181D;
+  }
+  .ap-ver-tag {
+    font: 700 10.5px/1 var(--ap-font-mono);
+    padding: 3px 6px; border-radius: 6px;
+    background: rgba(22, 24, 29, 0.12); color: #16181D;
+  }
+
+  .ap-nav-pills { display: flex; align-items: center; gap: 6px; }
+  .ap-nav-pill {
+    height: 36px; padding: 0 14px; border-radius: 99px;
+    border: 2px solid var(--ap-line); background: var(--ap-pill-bg); color: var(--ap-ink);
+    font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.15s ease;
+  }
+  .ap-nav-pill:hover { transform: translate(-1px, -1px); box-shadow: var(--ap-shadow-sm); }
+  .ap-nav-pill.active {
+    background: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg);
+    border-color: var(--ap-pill-active-bg); box-shadow: none;
+  }
+
+  .ap-theme-switch {
+    height: 36px; padding: 3px; border-radius: 11px;
+    background: var(--ap-card); border: 2px solid var(--ap-line);
+    display: inline-flex; align-items: center; gap: 2px;
+  }
+  .ap-theme-opt {
+    height: 26px; padding: 0 10px; border-radius: 7px; border: none;
+    background: transparent; color: var(--ap-muted); font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s, color 0.15s;
+  }
+  .ap-theme-opt.active { background: var(--ap-yellow); color: var(--ap-yellow-ink); }
+
+  .hub-acct-pill {
+    height: 36px; padding: 0 12px 0 6px; border-radius: 11px;
+    border: 2px solid #16181D; background: var(--ap-yellow); color: var(--ap-yellow-ink);
+    box-shadow: var(--ap-shadow-sm); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .hub-acct-pill:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #16181D; }
+  .hub-acct-pill.logged {
+    background: var(--ap-card); color: var(--ap-ink); border-color: var(--ap-line);
+  }
+  .hub-acct-rank {
+    font: 800 10px/1 var(--ap-font-mono); padding: 4px 6px; border-radius: 7px;
+    background: #16181D; color: #FFFFFF; letter-spacing: .03em; flex-shrink: 0;
+  }
+  .hub-acct-meta { display: flex; flex-direction: column; line-height: 1.1; text-align: left; }
+  .hub-acct-name { font-weight: 800; font-size: 12.5px; color: inherit; }
+  .hub-acct-sub { font-size: 10px; opacity: 0.78; display: none; }
+  @media (min-width: 1220px) { .hub-acct-sub { display: block; } }
+
+  .hub-nick-wrap {
+    height: 36px; padding: 0 10px; border-radius: 11px;
+    background: var(--ap-card); border: 2px solid var(--ap-line);
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+  }
+  .hub-nick-wrap span { color: var(--ap-muted); font-weight: 700; white-space: nowrap; }
+  #hubNickInput {
+    width: 82px; background: transparent; border: 0; outline: 0;
+    font-weight: 800; color: var(--ap-ink); font-size: 12.5px;
+  }
+
+  .hub-icon-btn {
+    height: 36px; min-width: 36px; padding: 0 10px; border-radius: 11px;
+    background: var(--ap-card); border: 2px solid var(--ap-line); color: var(--ap-ink);
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    font-size: 12px; font-weight: 700; white-space: nowrap;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .hub-icon-btn:hover { transform: translate(-1px, -1px); box-shadow: var(--ap-shadow-sm); }
+  .hub-icon-btn.has-update { background: var(--ap-yellow); color: var(--ap-yellow-ink); border-color: #16181D; }
+  .hub-icon-btn .lbl { display: none; }
+  @media (min-width: 1260px) { .hub-icon-btn .lbl { display: inline; } }
+
+  /* ---------- BANNERS / STRIPS ---------- */
+  .hub-strip {
+    display: none; align-items: center; gap: 12px; padding: 9px 14px;
+    border-radius: 14px; font-size: 12.5px; font-weight: 700;
+    background: var(--ap-card); border: 2.5px solid var(--ap-line); box-shadow: var(--ap-shadow-sm);
+    color: var(--ap-ink);
+  }
+  .hub-strip.show, .hub-strip.open { display: flex; flex-wrap: wrap; }
+  #hubRequireAcctBanner { background: rgba(239, 68, 68, 0.12); border-color: #DC2626; }
+  #hubImpersonateBar { background: var(--ap-salon-bg); border-color: #E09B12; }
+  #hubUpdateBanner { background: var(--ap-salon-bg); }
+  .hub-upd-left { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 220px; }
+  .hub-upd-title { font-weight: 800; font-size: 13.5px; }
+  .hub-upd-pill {
+    display: inline-block; width: fit-content; font: 700 11px var(--ap-font-mono);
+    padding: 2px 7px; border-radius: 6px; background: var(--ap-yellow); color: #16181D; border: 1.5px solid #16181D;
+  }
+  .hub-upd-notes { margin: 4px 0 0 16px; font-size: 11.5px; color: var(--ap-muted); font-weight: 600; }
+  .hub-upd-actions { display: flex; align-items: center; gap: 7px; margin-left: auto; }
 
   /* Shared Hub / Modal Buttons & Inputs */
   .hub-btn-primary, .hub-btn-cyan, .hub-btn-ghost, .hub-btn-danger {
     border-radius: 10px; padding: 7px 13px; font-weight: 800; font-size: 12.5px;
-    border: 1px solid transparent; transition: .15s; white-space: nowrap; cursor: pointer;
+    border: 2px solid var(--ap-line); transition: transform 0.12s ease, box-shadow 0.12s ease;
+    white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    text-decoration: none;
   }
-  .hub-btn-primary { background: linear-gradient(135deg, #ffd24a, #ff9a3d); color: #2a1700; }
-  .hub-btn-cyan { background: linear-gradient(135deg, #4fd6ff, #5b7cff); color: #04122a; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-  .hub-btn-ghost { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); color: #eef3ff; }
-  .hub-btn-danger { background: rgba(255,115,135,.12); border-color: rgba(255,115,135,.45); color: #ffc0ca; }
-  .hub-btn-primary:hover, .hub-btn-cyan:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  .hub-btn-ghost:hover { background: rgba(255,255,255,.12); }
-  .hub-btn-danger:hover { background: rgba(255,115,135,.24); }
+  .hub-btn-primary { background: var(--ap-yellow); color: var(--ap-yellow-ink); border-color: #16181D; box-shadow: var(--ap-shadow-sm); }
+  .hub-btn-cyan { background: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg); border-color: var(--ap-line); }
+  .hub-btn-ghost { background: var(--ap-card); color: var(--ap-ink); border-color: var(--ap-line); }
+  .hub-btn-danger { background: transparent; border-color: #DC2626; color: #DC2626; }
+  html[data-theme="dark"] .hub-btn-danger { border-color: #F87171; color: #FCA5A5; }
+  .hub-btn-primary:hover, .hub-btn-cyan:hover, .hub-btn-ghost:hover { transform: translate(-1px, -1px); box-shadow: var(--ap-shadow-sm); }
+  .hub-btn-danger:hover { background: #DC2626; color: #FFFFFF; }
   .hub-input {
-    width: 100%; padding: 8px 10px; border-radius: 10px;
-    border: 1px solid rgba(255,255,255,.16); background: rgba(0,0,0,.32); color: #eef3ff; outline: 0; font-size: 13px;
+    width: 100%; height: 38px; padding: 0 10px; border-radius: 10px;
+    border: 2px solid var(--ap-line); background: var(--ap-input-bg); color: var(--ap-ink);
+    outline: 0; font-size: 13px; font-weight: 700;
   }
-  .hub-input:focus { border-color: #4fd6ff; }
+  .hub-input:focus { border-color: var(--ap-accent); }
   .hub-status-msg {
-    font-size: 11.5px; color: #b9c6df; padding: 7px 9px; border-radius: 9px;
-    background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.09); font-weight: 600;
+    font-size: 11.5px; color: var(--ap-muted); padding: 7px 9px; border-radius: 9px;
+    background: var(--ap-card-alt); border: 1.5px solid var(--ap-soft-line); font-weight: 700; line-height: 1.35;
   }
-  .hub-status-msg.ok { background: rgba(66,224,132,.14); border-color: rgba(66,224,132,.45); color: #9cf5be; }
-  .hub-status-msg.err { background: rgba(255,84,96,.16); border-color: rgba(255,96,110,.48); color: #ffb3b8; }
+  .hub-status-msg.ok { background: rgba(22, 163, 74, 0.14); border-color: rgba(22, 163, 74, 0.45); color: #15803D; }
+  html[data-theme="dark"] .hub-status-msg.ok { color: #86EFAC; }
+  .hub-status-msg.err { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #DC2626; }
+  html[data-theme="dark"] .hub-status-msg.err { color: #FCA5A5; }
 
-  /* ---------- MAIN LAYOUT (Full-Width Games + Anchored Party Sidebar) ---------- */
-  .hub-main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 24vw, 410px); gap: 16px; align-items: start; }
-  .hub-section-hd { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 8px; }
-  .hub-section-hd h2 { margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
-  .hub-section-hd small { color: var(--mut); font-size: 11.5px; }
+  /* ---------- VIEWS ---------- */
+  .ap-view { display: none; }
+  .ap-view.active { display: block; }
 
-  .hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  @media (min-width: 1480px) {
-    .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* ---------- VIEW 1: JEUX BENTO ---------- */
+  .ap-bento {
+    display: grid; grid-template-columns: minmax(0, 1fr) 358px;
+    gap: 16px; align-items: start;
   }
-  .hub-bottom-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.85fr); gap: 14px; margin-top: 14px; align-items: start; }
-  @media (max-width: 1220px) { .hub-bottom-grid { grid-template-columns: 1fr; } }
-  .hub-card {
-    position: relative; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden;
-    border: 1px solid var(--line); background: var(--panel);
-    transition: transform .18s, box-shadow .18s, border-color .18s;
-  }
-  .hub-card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 14px 36px -12px var(--accent); }
-  .hub-card.cs { --accent: #e8c252; }
-  .hub-card.rb { --accent: #ff5fa2; }
-  .hub-card.fg { --accent: #c58cff; }
-  .hub-card.legacy-locked { opacity: .72; border-style: dashed; }
-  .hub-card.legacy-locked:hover { transform: none; box-shadow: none; border-color: var(--line); }
-  .hub-card.tt { --accent: #ffa246; }
-  .hub-card.bp { --accent: #5ee6a8; }
-  .hub-card-hero {
-    position: relative; height: 118px; padding: 12px 14px;
-    display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;
-  }
-  .hub-card-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, rgba(5,8,16,.75)); }
-  .hub-card-hero > * { position: relative; z-index: 1; }
-  .hub-card-hero.cs { background: linear-gradient(135deg, #6b5a2a, #2f3a24 60%, #1b2318); }
-  .hub-card-hero.rb { background: linear-gradient(135deg, #ff4f9a, #ff993b 55%, #8a3dff); }
-  .hub-card-hero.fg { background: linear-gradient(135deg, #52328c, #31235c 60%, #1c1538); }
-  .hub-card-hero.tt { background: linear-gradient(135deg, #d8461f, #9a4a14 55%, #3e1d08); }
-  .hub-card-hero.bp { background: linear-gradient(135deg, #2fbf7a, #1f8f8a 60%, #14505a); }
-  .hub-card-emoji {
-    position: absolute !important; right: 10px; top: 50%; transform: translateY(-50%) rotate(-8deg);
-    font-size: 76px; opacity: .9; z-index: 0 !important; pointer-events: none;
-    filter: drop-shadow(0 8px 18px rgba(0,0,0,.45));
-  }
-  .hub-badge-row { display: flex; gap: 6px; flex-wrap: nowrap; align-items: center; }
-  .hub-pill {
-    font: 800 10px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em;
-    padding: 4px 7px; border-radius: 999px; background: rgba(0,0,0,.35);
-    border: 1px solid rgba(255,255,255,.22); color: #fff; white-space: nowrap;
-  }
-  .hub-card-name { font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,.6); max-width: 72%; }
-  .hub-card-body { padding: 11px 14px 13px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
-  .hub-card-desc {
-    font-size: 12.5px; color: #c4cfe6; line-height: 1.4;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .hub-tags { display: flex; gap: 5px; flex-wrap: wrap; }
-  .hub-tag { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: #d9e4fa; }
-  .hub-card-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; }
-  .hub-stat-line { flex: 1; font-size: 11.5px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub-play-btn {
-    border: 0; border-radius: 11px; padding: 9px 16px; font-weight: 900; font-size: 13px; letter-spacing: .03em;
-    color: #0b0f1a !important; background: var(--accent); box-shadow: 0 6px 18px -6px var(--accent);
-    transition: .15s; white-space: nowrap;
-  }
-  .hub-play-btn:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
-  .hub-play-btn:disabled { opacity: .52; cursor: not-allowed; transform: none !important; }
+  .ap-left-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .ap-right-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
-  /* ---------- PARTY SIDEBAR ---------- */
-  .hub-party-panel {
-    border: 1px solid rgba(79,214,255,.28); border-radius: 16px; background: var(--panel);
-    padding: 12px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: 14px;
-    max-height: calc(100vh - 28px); overflow-y: auto;
+  /* SPOTLIGHT FEATURE CARD */
+  .ap-spotlight {
+    background: var(--ap-card); border: 2.5px solid var(--ap-line);
+    border-radius: 20px; box-shadow: var(--ap-shadow);
+    overflow: hidden; display: grid; grid-template-columns: 1.08fr 1fr;
+    min-height: 256px; transition: background-color 0.2s, border-color 0.2s;
   }
-  .hub-party-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .hub-party-top b { font-size: 14px; color: #9fe6ff; }
-  .hub-party-hint { font-size: 11.5px; color: var(--mut); margin-top: -4px; }
-  .hub-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 11px; background: rgba(0,0,0,.3); border: 1px solid var(--line); }
-  .hub-tab { border: 0; background: none; padding: 7px; border-radius: 8px; font-weight: 800; font-size: 12.5px; color: var(--mut); transition: .15s; }
-  .hub-tab.active { background: rgba(255,255,255,.1); color: var(--txt); }
+  .ap-spot-copy {
+    padding: 18px 22px; display: flex; flex-direction: column;
+    justify-content: space-between; gap: 10px;
+  }
+  .ap-spot-kicker {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--ap-font-mono); font-size: 11px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    padding: 3px 9px; border-radius: 8px; border: 2px solid var(--ap-line);
+    color: #16181D; width: fit-content;
+  }
+  html[data-theme="dark"] .ap-spot-kicker { border-color: rgba(255, 255, 255, 0.16); }
+  .ap-spot-title {
+    font-family: var(--ap-font-display); font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.06; letter-spacing: -0.03em; margin-top: 6px;
+  }
+  .ap-spot-desc { font-size: 13px; line-height: 1.45; color: var(--ap-muted); margin-top: 6px; }
+  .ap-spot-stat {
+    font-family: var(--ap-font-mono); font-size: 11.5px; font-weight: 700;
+    color: var(--ap-muted); margin-top: 6px;
+  }
+  .ap-mode-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+  .ap-mode-btn {
+    padding: 4px 10px; border-radius: 8px; border: 1.8px solid var(--ap-mode-border);
+    background: var(--ap-mode-bg); font-size: 11.5px; font-weight: 700;
+    color: var(--ap-mode-fg); transition: all 0.12s ease;
+  }
+  .ap-mode-btn.active { border-color: #16181D; background: var(--ap-yellow); color: var(--ap-yellow-ink); }
+  .ap-spot-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .ap-btn-play {
+    height: 43px; padding: 0 20px; border-radius: 12px; border: 2.5px solid var(--ap-line);
+    background: var(--ap-accent); color: #FFFFFF; font-size: 14.5px; font-weight: 800;
+    box-shadow: var(--ap-shadow-sm); display: inline-flex; align-items: center; gap: 8px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  html[data-theme="dark"] .ap-btn-play { border-color: rgba(255, 255, 255, 0.25); }
+  .ap-btn-play:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: var(--ap-shadow-hover); }
+  .ap-btn-play:disabled { opacity: 0.52; cursor: not-allowed; box-shadow: none; transform: none; }
+  .ap-btn-sec {
+    height: 43px; padding: 0 15px; border-radius: 12px; border: 2.5px solid var(--ap-line);
+    background: var(--ap-card-alt); color: var(--ap-ink); font-size: 13px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 7px;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .ap-btn-sec:hover { transform: translate(-1px, -1px); box-shadow: var(--ap-shadow-sm); }
+  .ap-spot-art {
+    position: relative; border-left: 2.5px solid var(--ap-line);
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .ap-spot-art svg { width: 100%; height: 100%; display: block; filter: var(--ap-art-filter); }
+  .ap-spot-live {
+    position: absolute; top: 12px; right: 12px;
+    background: #FFFFFF; color: #16181D; border: 2px solid #16181D;
+    box-shadow: 2px 2px 0 #16181D; border-radius: 99px;
+    padding: 4px 11px; font-size: 11.5px; font-weight: 800;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .ap-live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ap-online); }
+
+  /* SHELF HEADER + STICKER GRID */
+  .ap-shelf-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+  }
+  .ap-shelf-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .ap-grid-label { font-family: var(--ap-font-display); font-size: 15px; font-weight: 700; }
+  .ap-filter-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ap-filter-chip {
+    height: 28px; padding: 0 11px; border-radius: 99px; border: 1.8px solid var(--ap-line);
+    background: var(--ap-pill-bg); color: var(--ap-muted); font-size: 12px; font-weight: 700;
+    transition: all 0.12s ease;
+  }
+  .ap-filter-chip:hover { color: var(--ap-ink); }
+  .ap-filter-chip.active {
+    background: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg); border-color: var(--ap-pill-active-bg);
+  }
+  .ap-grid-hint { font-size: 12px; color: var(--ap-muted); font-weight: 600; }
+
+  .ap-games-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px;
+  }
+  .ap-g-card {
+    text-align: left; background: var(--ap-card); border: 2.5px solid var(--ap-line);
+    border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; padding: 0;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+  }
+  .ap-g-card:hover { transform: translate(-2px, -2px); box-shadow: var(--ap-shadow); }
+  .ap-g-card.selected {
+    box-shadow: var(--ap-shadow); background: var(--ap-card-selected);
+    border-color: var(--ap-accent); outline: 2.5px solid var(--ap-accent); outline-offset: 1px;
+  }
+  .ap-g-card.locked-admin { opacity: 0.72; border-style: dashed; }
+  .ap-g-thumb { height: 78px; position: relative; border-bottom: 2px solid var(--ap-line); overflow: hidden; }
+  .ap-g-thumb svg { width: 100%; height: 100%; display: block; filter: var(--ap-art-filter); }
+  .ap-g-tag {
+    position: absolute; top: 7px; left: 7px; background: #FFFFFF; color: #16181D;
+    border: 1.8px solid #16181D; border-radius: 6px; padding: 1px 6px;
+    font-family: var(--ap-font-mono); font-size: 10px; font-weight: 700;
+  }
+  .ap-g-tag.admin { background: var(--ap-yellow); }
+  .ap-g-meta { padding: 8px 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ap-g-name { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .ap-g-sub { font-size: 11px; color: var(--ap-muted); font-weight: 600; }
+  .ap-g-pill {
+    font-family: var(--ap-font-mono); font-size: 10.5px; font-weight: 700;
+    background: var(--ap-card-alt); border: 1.5px solid var(--ap-soft-line);
+    border-radius: 99px; padding: 2px 7px; white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* ---------- RIGHT SIDEBAR: SALON EXPRESS + EN LIGNE ---------- */
+  .ap-box {
+    background: var(--ap-card); border: 2.5px solid var(--ap-line);
+    border-radius: 18px; box-shadow: var(--ap-shadow); padding: 14px 15px;
+    display: flex; flex-direction: column; gap: 9px;
+    transition: background-color 0.2s, border-color 0.2s;
+  }
+  .ap-box--salon { background: var(--ap-salon-bg); }
+  html[data-theme="dark"] .ap-box--salon { border-color: rgba(255, 209, 102, 0.35); }
+  .ap-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .ap-box-title { font-family: var(--ap-font-display); font-size: 15.5px; font-weight: 700; }
+  .ap-chip {
+    font-family: var(--ap-font-mono); font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 7px; border: 1.8px solid var(--ap-line);
+    background: var(--ap-chip-bg); color: var(--ap-ink); white-space: nowrap;
+  }
+
+  .hub-party-hint { font-size: 11.5px; color: var(--ap-muted); margin-top: -3px; font-weight: 600; }
+  .hub-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 11px;
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
+  }
+  .hub-tab {
+    border: 0; background: none; padding: 6px; border-radius: 8px;
+    font-weight: 800; font-size: 12px; color: var(--ap-muted); transition: .15s;
+  }
+  .hub-tab.active { background: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg); }
   .hub-form { display: flex; flex-direction: column; gap: 7px; }
-  .hub-row { display: flex; gap: 7px; }
-  .hub-room-code-pill {
-    font: 900 20px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .2em;
-    padding: 4px 12px; border-radius: 10px; background: rgba(255,210,74,.12);
-    color: var(--gold); border: 1px solid rgba(255,210,74,.4); font-variant-numeric: tabular-nums;
-  }
-  .hub-roster-hd { display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
-  .hub-roster-list { display: flex; flex-direction: column; gap: 4px; max-height: 132px; overflow-y: auto; }
-  .hub-roster-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 9px; border-radius: 9px; background: var(--panel2); font-size: 12.5px; }
-  .hub-chat-log { height: 92px; overflow-y: auto; padding: 6px 8px; border-radius: 9px; background: rgba(0,0,0,.3); border: 1px solid var(--line); font-size: 12px; color: #c8d4ea; }
-  .hub-chat-log div { margin: 2px 0; }
-  .hub-chat-log b { color: var(--cyan); }
+  .hub-row { display: flex; gap: 7px; align-items: center; }
 
-  /* Public / Private Room Visibility Toggle & Live Public Rooms List (v27.4) */
   .hub-vis-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .hub-vis-btn {
-    border: 1px solid var(--line2); background: rgba(0,0,0,.28); color: var(--mut);
-    border-radius: 10px; padding: 7px 8px; font-weight: 800; font-size: 12px;
+    border: 2px solid var(--ap-soft-line); background: var(--ap-card); color: var(--ap-muted);
+    border-radius: 10px; padding: 6px 8px; font-weight: 800; font-size: 12px;
     display: flex; align-items: center; justify-content: center; gap: 5px; transition: .15s;
   }
-  .hub-vis-btn:hover { background: rgba(255,255,255,.08); color: var(--txt); }
-  .hub-vis-btn.active[data-vis="public"] {
-    background: rgba(111,240,160,.15); border-color: rgba(111,240,160,.55); color: #9effc8;
+  .hub-vis-btn.active { border-color: #16181D; background: var(--ap-yellow); color: var(--ap-yellow-ink); }
+  .hub-vis-note { font-size: 11px; color: var(--ap-muted); line-height: 1.3; font-weight: 600; }
+
+  .hub-room-code-pill {
+    font: 800 19px var(--ap-font-mono); letter-spacing: .16em;
+    padding: 3px 10px; border-radius: 9px; background: var(--ap-card);
+    color: var(--ap-ink); border: 2px solid var(--ap-line); font-variant-numeric: tabular-nums;
   }
-  .hub-vis-btn.active[data-vis="private"] {
-    background: rgba(255,210,74,.14); border-color: rgba(255,210,74,.55); color: #ffe688;
-  }
-  .hub-vis-note { font-size: 11px; color: var(--mut); line-height: 1.35; }
   .hub-vis-pill {
-    border: 1px solid rgba(111,240,160,.45); background: rgba(111,240,160,.13); color: #9effc8;
-    border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 800; transition: .15s;
+    border: 1.8px solid var(--ap-line); background: var(--ap-card); color: var(--ap-ink);
+    border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 800;
   }
-  .hub-vis-pill.is-private {
-    border-color: rgba(255,210,74,.5); background: rgba(255,210,74,.14); color: #ffe688;
-  }
-  .hub-vis-pill:hover { filter: brightness(1.14); }
-  .hub-pub-wrap {
-    display: flex; flex-direction: column; gap: 6px;
-    padding-top: 8px; border-top: 1px solid var(--line);
-  }
+  .hub-vis-pill.is-private { background: var(--ap-yellow); color: #16181D; border-color: #16181D; }
+  #hubPartyRoleHint { font-size: 11.5px; font-weight: 700; color: var(--ap-ink); }
+
+  .hub-pub-wrap { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1.5px solid var(--ap-soft-line); }
   .hub-pub-hd {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; color: var(--green);
+    font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ap-muted);
   }
   .hub-pub-dot {
-    display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green);
-    margin-right: 5px; box-shadow: 0 0 8px var(--green); animation: hubPubPulse 1.6s infinite;
+    display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ap-online); margin-right: 5px;
   }
-  @keyframes hubPubPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: .45; transform: scale(.82); }
-  }
-  .hub-pub-list { display: flex; flex-direction: column; gap: 6px; max-height: 165px; overflow-y: auto; }
+  .hub-pub-list { display: flex; flex-direction: column; gap: 6px; max-height: 145px; overflow-y: auto; }
   .hub-pub-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 7px 9px; border-radius: 10px;
-    background: rgba(111,240,160,.07); border: 1px solid rgba(111,240,160,.25);
-    transition: border-color .15s, background .15s;
+    padding: 7px 9px; border-radius: 10px; background: var(--ap-card);
+    border: 1.8px solid var(--ap-line);
   }
-  .hub-pub-row:hover { border-color: rgba(111,240,160,.55); background: rgba(111,240,160,.12); }
-  .hub-pub-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-  .hub-pub-host { font-weight: 800; font-size: 12.5px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub-pub-meta { font-size: 11px; color: var(--mut); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .hub-pub-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+  .hub-pub-host { font-weight: 800; font-size: 12.5px; color: var(--ap-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hub-pub-meta { font-size: 11px; color: var(--ap-muted); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
   .hub-pub-join {
-    border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 900; font-size: 11.5px;
-    background: linear-gradient(135deg, #4fd6ff, #6ff0a0); color: #051624 !important; white-space: nowrap; flex-shrink: 0;
+    border: 1.8px solid #16181D; border-radius: 8px; padding: 5px 10px; font-weight: 800; font-size: 11.5px;
+    background: var(--ap-yellow); color: #16181D !important; white-space: nowrap; flex-shrink: 0;
   }
-  .hub-pub-join:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  .hub-pub-join:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: var(--ap-shadow-sm); }
   .hub-pub-join:disabled { opacity: .45; cursor: not-allowed; }
-  .hub-pub-empty { font-size: 11.5px; color: var(--mut); padding: 6px 8px; border-radius: 9px; background: rgba(0,0,0,.22); text-align: center; }
+  .hub-pub-empty {
+    font-size: 11.5px; color: var(--ap-muted); padding: 7px 8px; border-radius: 9px;
+    background: var(--ap-card-alt); border: 1.5px dashed var(--ap-soft-line); text-align: center; font-weight: 600;
+  }
 
-  /* Online Users List in Right Sidebar (v27.4) */
-  .hub-online-wrap {
-    display: flex; flex-direction: column; gap: 6px;
-    padding-top: 8px; border-top: 1px solid var(--line);
+  .hub-roster-hd {
+    display: flex; justify-content: space-between; font-size: 11px; font-weight: 800;
+    letter-spacing: .05em; text-transform: uppercase; color: var(--ap-muted);
+    padding-top: 6px; border-top: 1.5px solid var(--ap-soft-line);
   }
-  .hub-online-hd {
-    display: flex; align-items: center; justify-content: space-between;
-    font-size: 11px; font-weight: 900; letter-spacing: .07em; text-transform: uppercase; color: var(--cyan);
+  .hub-roster-list { display: flex; flex-direction: column; gap: 4px; max-height: 118px; overflow-y: auto; }
+  .hub-roster-row {
+    display: flex; justify-content: space-between; align-items: center; padding: 5px 9px;
+    border-radius: 9px; background: var(--ap-card); border: 1.5px solid var(--ap-soft-line);
+    font-size: 12px; font-weight: 700;
   }
-  .hub-online-list { display: flex; flex-direction: column; gap: 4px; max-height: 155px; overflow-y: auto; }
+  .hub-chat-log {
+    height: 76px; overflow-y: auto; padding: 6px 8px; border-radius: 9px;
+    background: var(--ap-card); border: 1.5px solid var(--ap-soft-line);
+    font-size: 11.5px; color: var(--ap-ink);
+  }
+  .hub-chat-log div { margin: 2px 0; }
+  .hub-chat-log b { color: var(--ap-accent); }
+
+  /* Online Users List (Box 2) */
+  .hub-online-list { display: flex; flex-direction: column; gap: 6px; max-height: 210px; overflow-y: auto; }
   .hub-online-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    padding: 5px 8px; border-radius: 9px; background: var(--panel2); font-size: 12px;
-    border: 1px solid rgba(255,255,255,.05);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 9px; border-radius: 11px; background: var(--ap-card-alt);
+    border: 1.5px solid var(--ap-soft-line); font-size: 12.5px;
   }
-  .hub-online-row.is-me { border-color: rgba(79,214,255,.38); background: rgba(79,214,255,.08); }
-  .hub-online-who { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; font-weight: 700; color: #eef3ff; }
+  .hub-online-row.is-me { background: var(--ap-row-me-bg); border-color: var(--ap-line); }
+  .hub-online-who { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; font-weight: 800; color: var(--ap-ink); }
   .hub-online-who .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub-online-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex-shrink: 0; box-shadow: 0 0 7px var(--green); }
-  .hub-online-meta { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .hub-online-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ap-online); flex-shrink: 0; }
+  .hub-online-meta { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
   .hub-online-game {
-    font-size: 10.5px; font-weight: 700; color: var(--mut);
-    padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.28); white-space: nowrap;
+    font-family: var(--ap-font-mono); font-size: 10.5px; font-weight: 700;
+    color: var(--ap-muted); padding: 2px 6px; border-radius: 6px;
+    background: var(--ap-card); border: 1.5px solid var(--ap-soft-line); white-space: nowrap;
   }
   .hub-online-ver-warn {
-    font: 800 9.5px ui-monospace, SFMono-Regular, Menlo, monospace;
-    padding: 2px 5px; border-radius: 6px; background: rgba(255,95,120,.2);
-    border: 1px solid rgba(255,115,135,.5); color: #ffb3be; white-space: nowrap;
+    font: 800 9.5px var(--ap-font-mono); padding: 2px 5px; border-radius: 6px;
+    background: rgba(239, 68, 68, 0.16); border: 1.5px solid #DC2626; color: #DC2626; white-space: nowrap;
   }
+  html[data-theme="dark"] .hub-online-ver-warn { color: #FCA5A5; }
 
-  /* ---------- HUB LEADERBOARD & RECORDS (v27.4) ---------- */
-  .hub-lb-section { margin-top: 14px; }
-  .hub-lb-panel {
-    border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
-    padding: 13px 14px; display: flex; flex-direction: column; gap: 11px;
+  /* ---------- VIEW 2: CLASSEMENT & DÉFIS ---------- */
+  .ap-ranks-grid {
+    display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start;
   }
   .hub-rec-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .hub-rec-card {
-    border-radius: 12px; padding: 9px 10px; border: 1px solid var(--line);
-    background: linear-gradient(155deg, rgba(255,255,255,.055), rgba(0,0,0,.24));
-    display: flex; flex-direction: column; gap: 3px; min-width: 0; position: relative; overflow: hidden;
+    border-radius: 12px; padding: 9px 10px; border: 2px solid var(--ap-line);
+    background: var(--ap-card-alt); display: flex; flex-direction: column; gap: 2px;
+    min-width: 0; position: relative; overflow: hidden;
   }
-  .hub-rec-card::before {
-    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--rec-c, var(--gold));
-  }
-  .hub-rec-card.cs { --rec-c: #e8c252; }
-  .hub-rec-card.fg { --rec-c: #ff6fc0; }
-  .hub-rec-card.tt { --rec-c: #ffa246; }
-  .hub-rec-card.bp { --rec-c: #5ee6a8; }
-  .hub-rec-lbl { font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub-rec-val { font: 900 16px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub-rec-holder { font-size: 11px; color: #c7d4ee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hub-rec-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--rec-c, var(--ap-yellow)); }
+  .hub-rec-card.cs { --rec-c: #E07A2E; }
+  .hub-rec-card.fg { --rec-c: #2B8AE2; }
+  .hub-rec-card.tt { --rec-c: #E64833; }
+  .hub-rec-card.bp { --rec-c: #0FA38A; }
+  .hub-rec-lbl { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ap-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hub-rec-val { font: 800 15.5px/1.15 var(--ap-font-mono); color: var(--ap-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hub-rec-holder { font-size: 11px; color: var(--ap-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   .hub-lb-tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .hub-lb-tab {
-    border: 1px solid var(--line2); background: rgba(0,0,0,.26); color: var(--mut);
-    border-radius: 999px; padding: 5px 11px; font-weight: 800; font-size: 11.5px; transition: .15s;
+    height: 28px; padding: 0 11px; border-radius: 99px; border: 1.8px solid var(--ap-line);
+    background: var(--ap-pill-bg); color: var(--ap-muted); font-size: 12px; font-weight: 700; transition: .12s;
   }
-  .hub-lb-tab:hover { color: var(--txt); background: rgba(255,255,255,.09); }
-  .hub-lb-tab.active {
-    background: linear-gradient(135deg, rgba(255,210,74,.22), rgba(255,95,180,.18));
-    border-color: rgba(255,210,74,.58); color: #fff6d2;
-  }
-  .hub-lb-refresh { margin-left: auto; padding: 4px 9px; font-size: 11.5px; border-radius: 999px; }
+  .hub-lb-tab:hover { color: var(--ap-ink); }
+  .hub-lb-tab.active { background: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg); border-color: var(--ap-pill-active-bg); }
+  .hub-lb-refresh { margin-left: auto; height: 28px; padding: 0 10px; font-size: 11.5px; border-radius: 99px; }
+
   .hub-lb-subcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .hub-lb-subcard {
-    border-radius: 11px; padding: 8px 10px; background: rgba(0,0,0,.28); border: 1px solid var(--line);
-    display: flex; flex-direction: column; gap: 2px; min-width: 0;
+    border-radius: 11px; padding: 8px 10px; background: var(--ap-card-alt);
+    border: 2px solid var(--ap-soft-line); display: flex; flex-direction: column; gap: 2px; min-width: 0;
   }
-  .hub-lb-subcard b { font-size: 12px; color: #ffe688; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub-lb-subcard .tm { font: 900 15px ui-monospace, SFMono-Regular, Menlo, monospace; color: #fff; }
-  .hub-lb-subcard .who { font-size: 11px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub-lb-list { display: flex; flex-direction: column; gap: 5px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
+  .hub-lb-subcard b { font-size: 12px; color: var(--ap-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hub-lb-subcard .tm { font: 800 14.5px var(--ap-font-mono); color: var(--ap-accent); }
+  .hub-lb-subcard .who { font-size: 11px; color: var(--ap-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .hub-lb-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
   .hub-lb-row {
-    display: grid; grid-template-columns: 34px minmax(0, 1.3fr) minmax(0, 1.4fr) auto;
-    align-items: center; gap: 8px; padding: 7px 10px; border-radius: 11px;
-    background: var(--panel2); border: 1px solid transparent; font-size: 12.5px; transition: .14s;
+    display: grid; grid-template-columns: 36px minmax(0, 1.3fr) minmax(0, 1.4fr) auto;
+    align-items: center; gap: 8px; padding: 8px 10px; border-radius: 11px;
+    background: var(--ap-card-alt); border: 1.8px solid var(--ap-soft-line); font-size: 12.5px;
   }
-  .hub-lb-row:hover { background: rgba(255,255,255,.075); border-color: var(--line2); }
-  .hub-lb-row.top1 { background: linear-gradient(90deg, rgba(255,210,74,.14), rgba(255,210,74,.03)); border-color: rgba(255,210,74,.34); }
-  .hub-lb-row.top2 { background: linear-gradient(90deg, rgba(190,210,235,.11), rgba(255,255,255,.02)); border-color: rgba(190,210,235,.25); }
-  .hub-lb-row.top3 { background: linear-gradient(90deg, rgba(235,148,88,.11), rgba(255,255,255,.02)); border-color: rgba(235,148,88,.25); }
-  .hub-lb-row.is-me { box-shadow: inset 0 0 0 1px rgba(79,214,255,.6); }
-  .hub-lb-pos { font: 900 13px ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; color: var(--mut); }
-  .hub-lb-player { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 800; color: #fff; }
+  .hub-lb-row.top1 { border-color: #E09B12; }
+  .hub-lb-row.is-me { background: var(--ap-row-me-bg); border-color: var(--ap-line); }
+  .hub-lb-pos { font: 800 13px var(--ap-font-mono); text-align: center; color: var(--ap-muted); }
+  .hub-lb-player { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 800; color: var(--ap-ink); }
   .hub-lb-player .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .hub-lb-me-tag { font-size: 9.5px; font-weight: 900; padding: 1px 5px; border-radius: 999px; background: rgba(79,214,255,.22); color: #9be9ff; flex-shrink: 0; }
-  .hub-lb-details { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--mut); }
-  .hub-lb-chip { padding: 2px 6px; border-radius: 6px; background: rgba(0,0,0,.28); border: 1px solid var(--line); white-space: nowrap; }
-  .hub-lb-score { font: 900 13px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--gold); white-space: nowrap; text-align: right; }
-  .hub-lb-empty { font-size: 12px; color: var(--mut); text-align: center; padding: 16px 10px; background: rgba(0,0,0,.22); border-radius: 10px; }
-  @media (max-width: 980px) {
+  .hub-lb-me-tag {
+    font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 99px;
+    background: var(--ap-yellow); color: #16181D; border: 1.5px solid #16181D; flex-shrink: 0;
+  }
+  .hub-lb-details { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--ap-muted); }
+  .hub-lb-chip {
+    padding: 2px 6px; border-radius: 6px; background: var(--ap-card);
+    border: 1.5px solid var(--ap-soft-line); white-space: nowrap; font-weight: 700;
+  }
+  .hub-lb-score { font: 800 13px var(--ap-font-mono); color: var(--ap-ink); white-space: nowrap; text-align: right; }
+  .hub-lb-empty { font-size: 12px; color: var(--ap-muted); text-align: center; padding: 16px 10px; background: var(--ap-card-alt); border-radius: 10px; font-weight: 600; }
+
+  /* Modals shared containers (#hubAcctModal, #hubAdminModal) — Arcade Pop Light & Dark */
+  #hubAcctModal {
+    position: fixed; inset: 0; z-index: 8400; display: none; align-items: center; justify-content: center;
+    padding: 18px; background: rgba(10, 12, 16, 0.58); backdrop-filter: blur(4px);
+    font-family: var(--ap-font-sans); color: var(--ap-ink);
+  }
+  #hubAcctModal.open { display: flex; }
+  .hub-modal-box {
+    width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 20px 22px;
+    background: var(--ap-card); color: var(--ap-ink);
+    border: 2.5px solid var(--ap-line); box-shadow: 6px 6px 0 #06070A;
+    display: flex; flex-direction: column; gap: 13px;
+  }
+  #hubPwdModal .hub-modal-box, #hubAdminModal .hub-modal-box {
+    background: #141926; color: #f3f6ff; border-color: #343B4D;
+  }
+  #hubPwdModal .hub-party-box, #hubAdminModal .hub-party-box {
+    background: #1c2233; border-color: #2e374d; color: #eef3ff;
+  }
+  #hubPwdModal .hub-input, #hubAdminModal .hub-input {
+    background: #0e121b; color: #eef3ff; border-color: #343B4D;
+  }
+  #hubPwdModal .hub-btn-ghost, #hubAdminModal .hub-btn-ghost {
+    background: #232a3d; color: #eef3ff; border-color: #3a445e;
+  }
+  .hub-party-box {
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
+    border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
+  }
+  .hub-auth-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--ap-card);
+    padding: 4px; border-radius: 11px; border: 2px solid var(--ap-soft-line);
+  }
+  .hub-auth-tab {
+    height: 34px; border-radius: 8px; border: none; background: transparent;
+    font-size: 12.5px; font-weight: 800; color: var(--ap-muted); cursor: pointer;
+  }
+  .hub-auth-tab.active { background: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg); }
+
+  @media (max-width: 1040px) {
+    .ap-bento, .ap-ranks-grid { grid-template-columns: 1fr; }
+    .ap-spotlight { grid-template-columns: 1fr; }
+    .ap-spot-art { border-left: none; border-top: 2.5px solid var(--ap-line); height: 175px; }
     .hub-rec-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .hub-lb-subcards { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
+    #gameHub { padding: 12px 14px 20px; }
+    .ap-games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ap-grid-hint { display: none; }
     .hub-lb-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
     .hub-lb-details { display: none; }
-  }
-
-  /* Modals shared containers (#hubAcctModal, #hubAdminModal) */
-  #hubAcctModal {
-    position: fixed; inset: 0; z-index: 8400; display: none; align-items: center; justify-content: center;
-    padding: 18px; background: rgba(6, 9, 18, 0.72); backdrop-filter: blur(8px);
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #f3f6ff;
-  }
-  #hubAcctModal.open { display: flex; }
-  .hub-modal-box {
-    width: 100%; max-width: 680px; max-height: 88vh; overflow-y: auto; border-radius: 20px; padding: 22px 24px;
-    background: linear-gradient(160deg, rgba(22, 28, 48, 0.98), rgba(14, 19, 34, 0.98));
-    border: 1px solid rgba(255, 216, 98, 0.45); box-shadow: 0 24px 64px rgba(0,0,0,0.68);
-    display: flex; flex-direction: column; gap: 14px;
-  }
-  .hub-party-box {
-    background: rgba(10, 14, 28, 0.62); border: 1px solid rgba(255,255,255,0.10);
-    border-radius: 13px; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px;
-  }
-
-  @media (max-width: 980px) {
-    .hub-main { grid-template-columns: 1fr; }
-    .hub-party-panel { position: static; max-height: none; overflow: visible; }
-    .hub-header { flex-wrap: wrap; }
-    .hub-controls { margin-left: 0; justify-content: flex-start; }
-  }
-  @media (max-width: 640px) {
-    .hub-grid { grid-template-columns: 1fr; }
-    .hub-sub, #hubUpdSub { display: none; }
-    .hub-strip { flex-wrap: wrap; }
-    .hub-upd-left { flex: 1 1 100%; }
-    .hub-upd-actions { margin-left: 0; }
-    .hub-icon-btn { min-width: 34px; height: 34px; padding: 0 8px; }
-    .hub-card-hero { height: 100px; }
   }
 
   /* =====================================================================
@@ -1985,71 +2216,65 @@
   }
 
   /* =========================================================================
-     v28.0-LAB: 1-CLICK INVITES, CHALLENGES/BADGES & FALL GUYS SHOP/PODIUM
+     v28.4: ARCADE POP INVITES, CHALLENGES & BADGES (CLAIR & SOMBRE)
      ========================================================================= */
   .hub-invite-btn {
-    border: 1px solid rgba(79,214,255,.5); background: rgba(79,214,255,.15); color: #bff2ff;
-    border-radius: 7px; padding: 2px 7px; font-size: 10.5px; font-weight: 800;
-    cursor: pointer; transition: .14s; white-space: nowrap;
+    padding: 5px 10px; border-radius: 8px; border: 1.8px solid var(--ap-line);
+    background: var(--ap-card); color: var(--ap-ink); font-size: 11px; font-weight: 800;
+    cursor: pointer; transition: background 0.12s, color 0.12s; white-space: nowrap;
   }
-  .hub-invite-btn:hover { background: rgba(79,214,255,.3); color: #fff; transform: translateY(-1px); }
-  .hub-invite-btn.sent { background: rgba(111,240,160,.22); border-color: rgba(111,240,160,.6); color: #b8ffda; }
+  .hub-invite-btn:hover { background: var(--ap-yellow); color: var(--ap-yellow-ink); border-color: #16181D; }
+  .hub-invite-btn.sent { background: rgba(22, 163, 74, 0.18); border-color: #16A34A; color: #15803D; }
+  html[data-theme="dark"] .hub-invite-btn.sent { color: #86EFAC; }
 
   #hubInviteToast {
     position: fixed; bottom: 20px; right: 20px; z-index: 99998;
     display: none; align-items: center; gap: 12px; max-width: min(440px, 92vw);
     padding: 13px 16px; border-radius: 16px;
-    background: linear-gradient(145deg, rgba(16,28,54,.98), rgba(24,16,46,.98));
-    border: 2px solid #4fd6ff; color: #f2f8ff;
-    box-shadow: 0 16px 44px rgba(0,0,0,.68), 0 0 24px rgba(79,214,255,.28);
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--ap-card); border: 2.5px solid var(--ap-line); color: var(--ap-ink);
+    box-shadow: var(--ap-shadow); font-family: var(--ap-font-sans);
     animation: hubInviteSlide .25s ease-out;
   }
   #hubInviteToast.open { display: flex; }
   @keyframes hubInviteSlide { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
   .hub-inv-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-  .hub-inv-title { font-size: 13.5px; font-weight: 900; color: #fff; }
-  .hub-inv-sub { font-size: 12px; color: #a8c4e8; }
+  .hub-inv-title { font-size: 13.5px; font-weight: 800; color: var(--ap-ink); }
+  .hub-inv-sub { font-size: 12px; color: var(--ap-muted); font-weight: 600; }
   .hub-inv-acts { display: flex; gap: 6px; flex-shrink: 0; }
 
-  /* Challenges & Unlockable Badges */
-  .hub-ch-panel {
-    border: 1px solid var(--line); border-radius: 16px; background: var(--panel);
-    padding: 13px 14px; display: flex; flex-direction: column; gap: 10px;
-  }
+  .hub-ch-panel { display: flex; flex-direction: column; gap: 10px; }
   .hub-ch-badge-bar {
     display: flex; flex-direction: column; gap: 6px; padding-bottom: 9px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1.5px solid var(--ap-soft-line);
   }
-  .hub-ch-badge-lbl { font-size: 11.5px; color: var(--mut); }
-  .hub-ch-badge-lbl strong { color: var(--gold); }
+  .hub-ch-badge-lbl { font-size: 12px; color: var(--ap-muted); font-weight: 700; }
+  .hub-ch-badge-lbl strong { color: var(--ap-ink); }
   .hub-badge-picker { display: flex; flex-wrap: wrap; gap: 5px; }
   .hub-badge-pill {
-    border: 1px solid var(--line2); background: rgba(0,0,0,.28); color: var(--mut);
-    border-radius: 999px; padding: 3px 9px; font-size: 11px; font-weight: 800; transition: .14s;
+    border: 1.8px solid var(--ap-soft-line); background: var(--ap-card-alt); color: var(--ap-muted);
+    border-radius: 99px; padding: 3px 9px; font-size: 11px; font-weight: 700; transition: .12s;
   }
-  .hub-badge-pill.unlocked { color: #eef5ff; border-color: rgba(255,210,74,.45); background: rgba(255,210,74,.1); }
-  .hub-badge-pill.unlocked:hover { background: rgba(255,210,74,.22); }
-  .hub-badge-pill.equipped { background: linear-gradient(135deg, #ffd24a, #ff9a3d); color: #221200; border-color: #fff2b2; }
+  .hub-badge-pill.unlocked { color: var(--ap-ink); border-color: var(--ap-line); background: var(--ap-card); }
+  .hub-badge-pill.unlocked:hover { background: var(--ap-yellow); color: #16181D; }
+  .hub-badge-pill.equipped { background: var(--ap-yellow); color: #16181D; border-color: #16181D; }
   .hub-badge-pill.locked { opacity: .45; cursor: not-allowed; }
   .hub-user-badge {
     display: inline-flex; align-items: center; gap: 3px;
-    padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800;
-    background: rgba(255,210,74,.16); border: 1px solid rgba(255,210,74,.42); color: #ffe799;
+    padding: 1px 6px; border-radius: 99px; font-size: 10px; font-weight: 800;
+    background: var(--ap-yellow); border: 1.5px solid #16181D; color: #16181D;
     white-space: nowrap; flex-shrink: 0;
   }
-  .hub-ch-list { display: flex; flex-direction: column; gap: 7px; max-height: 318px; overflow-y: auto; padding-right: 2px; }
+  .hub-ch-list { display: flex; flex-direction: column; gap: 9px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
   .hub-ch-row {
-    display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 11px;
-    background: rgba(0,0,0,.26); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 6px; padding: 11px 12px; border-radius: 12px;
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
   }
-  .hub-ch-row.done { border-color: rgba(111,240,160,.45); background: rgba(111,240,160,.08); }
-  .hub-ch-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; color: #eef3ff; }
-  .hub-ch-rew { font-size: 10.5px; color: var(--gold); white-space: nowrap; }
-  .hub-ch-prog-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,.1); overflow: hidden; }
-  .hub-ch-prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4fd6ff, #6ff0a0); transition: width .25s; }
-  .hub-ch-row.done .hub-ch-prog-fill { background: linear-gradient(90deg, #ffd24a, #6ff0a0); }
-  .hub-ch-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--mut); }
+  .hub-ch-row.done { border-color: var(--ap-online); }
+  .hub-ch-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 800; color: var(--ap-ink); }
+  .hub-ch-rew { font-size: 11px; font-family: var(--ap-font-mono); color: var(--ap-muted); white-space: nowrap; }
+  .hub-ch-prog-bar { height: 8px; border-radius: 99px; background: var(--ap-soft-line); overflow: hidden; }
+  .hub-ch-prog-fill { height: 100%; background: var(--ap-accent); border-radius: 99px; transition: width .25s; }
+  .hub-ch-meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--ap-muted); font-weight: 600; }
 
   /* Fall Guys Crown Shop & Podium Bar */
   .fg-shop-row { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -2963,7 +3188,7 @@
   <div class="vgui-panel" style="max-width:500px;">
     <div class="vgui-header">
       <div class="vgui-title">Pause — Counter-Strike: Source</div>
-      <div id="pauseMapLabel" class="vgui-subtitle">de_dust2 • v28.3</div>
+      <div id="pauseMapLabel" class="vgui-subtitle">de_dust2 • v28.4</div>
     </div>
     <div class="vgui-body" style="display:flex;flex-direction:column;gap:10px;">
       <div id="pauseQuickChange" class="settings-row" style="margin-bottom:0;gap:8px;">
@@ -3208,7 +3433,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.3';
+const GAME_VERSION = 'v28.4';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -19839,47 +20064,59 @@ requestAnimationFrame(frame);
 </script>
 
 <!-- =========================================================================
-     BILIBA — NOUVEAU MENU D'ACCUEIL UNIFIÉ (v27.4)
+     BILIBA — MENU ARCADE POP UNIFIÉ (CLAIR & SOMBRE) (v28.4)
      ========================================================================= -->
 <div id="gameHub" class="open">
-  <div class="hub-shell">
+  <div class="ap-wrap">
 
     <!-- ================= TOP BAR ================= -->
-    <header class="hub-header">
-      <div class="hub-brand">
-        <div class="hub-logo-ico">🎮</div>
-        <div>
-          <div class="hub-title">Bil<span>IbA</span><span class="hub-ver">v28.3</span></div>
-          <div class="hub-sub">4 jeux 3D améliorés • Multi P2P 2–8 joueurs</div>
-        </div>
+    <header class="ap-topbar">
+      <div class="ap-top-left">
+        <a class="ap-brand-badge" href="#" id="apBrandHome" aria-label="BilIbA Accueil">
+          <span class="ap-brand-dot"></span> BilIbA <span class="ap-ver-tag">v28.4</span>
+        </a>
+        <nav class="ap-nav-pills" role="tablist" aria-label="Navigation principale">
+          <button type="button" class="ap-nav-pill active" data-apview="games" role="tab" aria-selected="true">Jeux</button>
+          <button type="button" class="ap-nav-pill" data-apview="ranks" role="tab" aria-selected="false">Classement &amp; Défis</button>
+        </nav>
       </div>
-      <div class="hub-controls">
-        <div id="hubAcctPill" class="hub-acct-pill" title="Mon compte : connexion, rang ELO, profil, export .json">
+
+      <div class="ap-top-right">
+        <div class="ap-theme-switch" role="group" aria-label="Choisir le thème">
+          <button type="button" class="ap-theme-opt active" id="hubThemeLight" data-theme-set="light" aria-pressed="true">☀ Clair</button>
+          <button type="button" class="ap-theme-opt" id="hubThemeDark" data-theme-set="dark" aria-pressed="false">☾ Sombre</button>
+        </div>
+
+        <button type="button" id="hubAcctPill" class="hub-acct-pill" title="Mon compte BilIbA : connexion, inscription, profil, export">
           <span id="hubAcctRank" class="hub-acct-rank">INVITÉ</span>
           <div class="hub-acct-meta">
-            <span id="hubAcctName" class="hub-acct-name">Invité</span>
-            <span id="hubAcctSub" class="hub-acct-sub">Se connecter / Créer un compte</span>
+            <span id="hubAcctName" class="hub-acct-name">Créer un compte / Connexion</span>
+            <span id="hubAcctSub" class="hub-acct-sub">Compte BilIbA unifié</span>
           </div>
-        </div>
-        <label class="hub-nick-wrap"><span>👤 Pseudo</span><input id="hubNickInput" type="text" maxlength="16" value="Vous" placeholder="Pseudo" title="Pseudo" /></label>
-        <button id="hubCheckUpdBtn" class="hub-icon-btn" title="Vérifier les mises à jour">🔄<span class="lbl">MÀJ</span></button>
-        <button id="hubAdminBtn" class="hub-icon-btn" style="display:none;border-color:rgba(255,210,74,.55);color:#ffe68a;background:rgba(255,210,74,.1);" title="Panel Administrateur">👑<span class="lbl">Admin</span></button>
-        <button id="hubChangePwdBtn" class="hub-icon-btn" style="display:none" title="Changer le mot de passe du Hub">🔐</button>
-        <button id="hubLockNowBtn" class="hub-icon-btn" title="Verrouiller BilIbA">🔒</button>
-        <button id="hubFsBtn" class="hub-icon-btn" title="Plein écran">⛶</button>
-        <button id="hubBossBtn" class="hub-icon-btn" title="Mode discret [F9]">📘<span class="lbl">F9</span></button>
+        </button>
+
+        <label class="hub-nick-wrap" title="Pseudo rapide">
+          <span>👤</span>
+          <input id="hubNickInput" type="text" maxlength="16" value="Vous" placeholder="Pseudo" />
+        </label>
+
+        <button type="button" id="hubCheckUpdBtn" class="hub-icon-btn" title="Vérifier les mises à jour">🔄<span class="lbl">MÀJ</span></button>
+        <button type="button" id="hubAdminBtn" class="hub-icon-btn" style="display:none;background:var(--ap-yellow);color:#16181D;border-color:#16181D;" title="Panel Administrateur">👑<span class="lbl">Admin</span></button>
+        <button type="button" id="hubChangePwdBtn" class="hub-icon-btn" style="display:none" title="Changer le mot de passe du Hub">🔐</button>
+        <button type="button" id="hubLockNowBtn" class="hub-icon-btn" title="Verrouiller BilIbA">🔒</button>
+        <button type="button" id="hubFsBtn" class="hub-icon-btn" title="Plein écran">⛶</button>
       </div>
     </header>
 
-    <!-- ================= BANNERS (une seule ligne chacune) ================= -->
+    <!-- ================= COMPACT BANNERS ================= -->
     <div id="hubRequireAcctBanner" class="hub-strip">
       <span>🔒 Un compte est obligatoire pour lancer un jeu ou rejoindre un salon.</span>
-      <button id="hubReqAcctLoginBtn" class="hub-btn-primary" style="margin-left:auto">🔑 Se connecter</button>
+      <button type="button" id="hubReqAcctLoginBtn" class="hub-btn-primary" style="margin-left:auto">🔑 Se connecter</button>
     </div>
 
     <div id="hubImpersonateBar" class="hub-strip">
       <span id="hubImpersonateText">🕵️ Mode Accès Admin actif</span>
-      <button id="hubStopImpersonateBtn" class="hub-btn-primary" style="margin-left:auto">↩ Revenir à mon compte</button>
+      <button type="button" id="hubStopImpersonateBtn" class="hub-btn-primary" style="margin-left:auto">↩ Revenir à mon compte</button>
     </div>
 
     <div id="hubUpdateBanner" class="hub-strip" role="status" aria-live="polite">
@@ -19890,243 +20127,190 @@ requestAnimationFrame(frame);
         <ul id="hubUpdNotes" class="hub-upd-notes"></ul>
       </div>
       <div class="hub-upd-actions">
-        <button id="hubUpdDownloadBtn" class="hub-btn-primary">Mettre à jour</button>
+        <button type="button" id="hubUpdDownloadBtn" class="hub-btn-primary">Mettre à jour</button>
         <a id="hubUpdGithubLink" class="hub-btn-cyan" href="https://github.com/Loubafritz/biliba/releases" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <button id="hubUpdDismissBtn" class="hub-btn-ghost" title="Masquer">✕</button>
+        <button type="button" id="hubUpdDismissBtn" class="hub-btn-ghost" title="Masquer">✕</button>
       </div>
     </div>
 
-    <!-- ================= MAIN ================= -->
-    <div class="hub-main">
-
-      <!-- ---------- GAMES & LOWER DASHBOARD ---------- -->
-      <section>
-        <div class="hub-section-hd"><h2>🎮 Choisis ton jeu</h2><small>En solo ou avec ton salon P2P</small></div>
-        <div class="hub-grid">
-
-          <article class="hub-card cs">
-            <div class="hub-card-hero cs">
-              <div class="hub-badge-row"><span class="hub-pill">FPS TACTIQUE</span><span class="hub-pill">P2P 2–8</span></div>
-              <div class="hub-card-name">Counter-Strike: Source</div>
-              <div class="hub-card-emoji">🔫</div>
-            </div>
-            <div class="hub-card-body">
-              <div class="hub-card-desc">Douilles &amp; impacts 3D, No-Scope / Wallbang, MVP, <strong>Scoutzknivez</strong> &amp; <strong>Cache-Cache (Prop Hunt)</strong> !</div>
-              <div class="hub-tags"><span class="hub-tag">⚡ No-Scope</span><span class="hub-tag">🌙 Scoutzknivez</span><span class="hub-tag">📦 Prop Hunt</span></div>
-              <div class="hub-card-foot">
-                <div id="hubCsStats" class="hub-stat-line">StatTrak™ : 0 kill</div>
-                <button id="hubPlayCsBtn" class="hub-play-btn" data-game="Counter-Strike: Source">▶ Jouer</button>
+    <!-- ================= VIEW 1: JEUX + SALON EXPRESS ================= -->
+    <main class="ap-view active" id="hubViewGames">
+      <div class="ap-bento">
+        <section class="ap-left-col">
+          <article class="ap-spotlight" id="hubSpotlight">
+            <div class="ap-spot-copy">
+              <div>
+                <div class="ap-spot-kicker" id="hubSpotKicker"></div>
+                <h1 class="ap-spot-title" id="hubSpotTitle">Roulé-Boulé 3D</h1>
+                <p class="ap-spot-desc" id="hubSpotDesc"></p>
+                <div class="ap-spot-stat" id="hubSpotStat"></div>
+                <div class="ap-mode-pills" id="hubSpotModes" aria-label="Modes de jeu"></div>
+              </div>
+              <div class="ap-spot-actions">
+                <button type="button" class="ap-btn-play" id="hubSpotPlayBtn">▶ <span id="hubSpotPlayText">Jouer</span></button>
+                <button type="button" class="ap-btn-sec" id="hubSpotQuickHostBtn">+ Créer un salon</button>
               </div>
             </div>
+            <div class="ap-spot-art" id="hubSpotArt"></div>
           </article>
 
-          <article class="hub-card rb">
-            <div class="hub-card-hero rb">
-              <div class="hub-badge-row"><span class="hub-pill" style="background:rgba(255,210,63,0.28);border-color:#ffd23f;color:#fff7cc;">✨ NOUVEAU FALL GUYS</span><span class="hub-pill">P2P 2–8 + BOTS</span></div>
-              <div class="hub-card-name">Roulé-Boulé 3D</div>
-              <div class="hub-card-emoji">👑</div>
-            </div>
-            <div class="hub-card-body">
-              <div class="hub-card-desc"><strong>Nouveau Fall Guys 3D</strong> : 15 cartes (Marteaux, Banquise, Marée, Patate Chaude, Gland d'Or), agrippe, plonge &amp; <strong>Multi P2P</strong> !</div>
-              <div class="hub-tags"><span class="hub-tag">🗺️ 15 Cartes</span><span class="hub-tag">🟢 Skin Kofi</span><span class="hub-tag">🌐 Multi P2P</span></div>
-              <div class="hub-card-foot">
-                <div id="hubRbStats" class="hub-stat-line">👑 0 victoire • 15 cartes • Multi P2P</div>
-                <button id="hubPlayRbBtn" class="hub-play-btn" data-game="Roulé-Boulé 3D">▶ Jouer</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="hub-card tt">
-            <div class="hub-card-hero tt">
-              <div class="hub-badge-row"><span class="hub-pill">KART ARCADE</span><span class="hub-pill">GRAND PRIX</span></div>
-              <div class="hub-card-name">Turbo Tacot 3D</div>
-              <div class="hub-card-emoji">🏎️</div>
-            </div>
-            <div class="hub-card-body">
-              <div class="hub-card-desc"><strong>4 circuits dont Glace-Néon Nocturne</strong>, Grand Prix Multi synchronisé &amp; Fantôme Record BilIbA !</div>
-              <div class="hub-tags"><span class="hub-tag">❄️ Glace-Néon</span><span class="hub-tag">👻 Fantôme WR</span><span class="hub-tag">🏆 Multi GP</span></div>
-              <div class="hub-card-foot">
-                <div id="hubTtStats" class="hub-stat-line">🏁 0 / 4 records</div>
-                <button id="hubPlayTtBtn" class="hub-play-btn" data-game="Turbo Tacot 3D">▶ Jouer</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="hub-card bp">
-            <div class="hub-card-hero bp">
-              <div class="hub-badge-row"><span class="hub-pill">PARCOURS COOP</span><span class="hub-pill">1–8 JOUEURS</span></div>
-              <div class="hub-card-name">Bouée Prout 3D</div>
-              <div class="hub-card-emoji">🛟</div>
-            </div>
-            <div class="hub-card-body">
-              <div class="hub-card-desc">Poussez la bouée ensemble à coups de <strong>MÉGA PROUTS</strong> avec chrono comparé en direct au Record BilIbA !</div>
-              <div class="hub-tags"><span class="hub-tag">💨 Méga Prout</span><span class="hub-tag">🟢 Skin Kofi</span><span class="hub-tag">⏱️ Live WR Δ</span></div>
-              <div class="hub-card-foot">
-                <div id="hubBpStats" class="hub-stat-line">🛟 1–4 local / 2–8 en ligne</div>
-                <button id="hubPlayBpBtn" class="hub-play-btn" data-game="Bouée Prout 3D">▶ Jouer</button>
-              </div>
-            </div>
-          </article>
-
-          <article id="hubCardFgLegacy" class="hub-card fg legacy-locked">
-            <div class="hub-card-hero fg">
-              <div class="hub-badge-row"><span class="hub-pill">CLASSIQUE</span><span class="hub-pill" style="background:rgba(255,204,64,0.26);border-color:#ffd54a;color:#ffe999;">👑 ADMIN ONLY</span></div>
-              <div class="hub-card-name">Fall Guys 3D (Ancien)</div>
-              <div class="hub-card-emoji">🏛️</div>
-            </div>
-            <div class="hub-card-body">
-              <div class="hub-card-desc">Ancienne version classique (13 épreuves XL, 2v2, Podium 3D, Boutique). <strong>Réservé aux Administrateurs.</strong></div>
-              <div class="hub-tags"><span class="hub-tag">🔒 Admin Only</span><span class="hub-tag">⭕ Hoop Daisy</span><span class="hub-tag">🛍️ Boutique 👑</span></div>
-              <div class="hub-card-foot">
-                <div id="hubFgStats" class="hub-stat-line">👑 0 couronne • 0 qualif.</div>
-                <button id="hubPlayFgBtn" class="hub-play-btn" data-game="Fall Guys 3D (Ancien)" disabled title="Réservé aux Administrateurs — joue à Roulé-Boulé !">🔒 Admin</button>
-              </div>
-            </div>
-          </article>
-
-        </div>
-
-        <!-- ---------- BOTTOM DASHBOARD: LEADERBOARD + DAILY CHALLENGES & BADGES ---------- -->
-        <div class="hub-bottom-grid">
-          <div class="hub-lb-section" id="hubLeaderboardSection" style="margin-top:0">
-            <div class="hub-section-hd">
-              <h2>🏆 Classement &amp; Records BilIbA</h2>
-              <small>Temps réel sur BilIbA</small>
-            </div>
-            <div class="hub-lb-panel" id="hubLeaderboardPanel">
-              <!-- 4-Card All-Time Hall of Records -->
-              <div class="hub-rec-strip" id="hubRecordsStrip">
-                <div class="hub-rec-card cs">
-                  <div class="hub-rec-lbl">🔫 Top ELO CS:S</div>
-                  <div class="hub-rec-val" id="hubRecCsVal">—</div>
-                  <div class="hub-rec-holder" id="hubRecCsWho">Aucun score</div>
-                </div>
-                <div class="hub-rec-card fg">
-                  <div class="hub-rec-lbl">👑 Roi Fall Guys</div>
-                  <div class="hub-rec-val" id="hubRecFgVal">—</div>
-                  <div class="hub-rec-holder" id="hubRecFgWho">Aucune couronne</div>
-                </div>
-                <div class="hub-rec-card tt">
-                  <div class="hub-rec-lbl">🏎️ Record Tacot</div>
-                  <div class="hub-rec-val" id="hubRecTtVal">—</div>
-                  <div class="hub-rec-holder" id="hubRecTtWho">Aucun chrono</div>
-                </div>
-                <div class="hub-rec-card bp">
-                  <div class="hub-rec-lbl">🛟 Record Bouée</div>
-                  <div class="hub-rec-val" id="hubRecBpVal">—</div>
-                  <div class="hub-rec-holder" id="hubRecBpWho">Aucun chrono</div>
+          <div>
+            <div class="ap-shelf-head">
+              <div class="ap-shelf-left">
+                <span class="ap-grid-label">Choisir un jeu</span>
+                <div class="ap-filter-row" id="hubFilterRow">
+                  <button type="button" class="ap-filter-chip active" data-apfilter="all">Tous</button>
+                  <button type="button" class="ap-filter-chip" data-apfilter="p2p">Multi P2P</button>
+                  <button type="button" class="ap-filter-chip" data-apfilter="fps">FPS</button>
+                  <button type="button" class="ap-filter-chip" data-apfilter="fun">Fun &amp; Course</button>
                 </div>
               </div>
+              <span class="ap-grid-hint">← → naviguer · Double-clic lancer</span>
+            </div>
+            <div class="ap-games-grid" id="hubGamesGrid"></div>
+          </div>
+        </section>
 
-              <!-- Category Tabs -->
-              <div class="hub-lb-tabs" role="tablist" aria-label="Catégories du classement">
-                <button type="button" class="hub-lb-tab active" data-lbtab="global">🏆 Global</button>
-                <button type="button" class="hub-lb-tab" data-lbtab="cs">🔫 CS:Source</button>
-                <button type="button" class="hub-lb-tab" data-lbtab="fg">👑 Fall Guys</button>
-                <button type="button" class="hub-lb-tab" data-lbtab="tt">🏎️ Turbo Tacot</button>
-                <button type="button" class="hub-lb-tab" data-lbtab="bp">🛟 Bouée Prout</button>
-                <button type="button" id="hubLbRefreshBtn" class="hub-btn-ghost hub-lb-refresh" title="Synchroniser le classement">🔄</button>
+        <!-- ---------- RIGHT SIDEBAR: SALON EXPRESS + EN LIGNE ---------- -->
+        <aside class="ap-right-col">
+          <div class="ap-box ap-box--salon">
+            <div class="ap-box-head">
+              <span class="ap-box-title">Salon Express</span>
+              <span id="hubPartyBadge" class="ap-chip">SOLO</span>
+            </div>
+            <div class="hub-party-hint">L'hôte choisit le jeu, tout le groupe le suit en P2P.</div>
+
+            <div id="hubPartyIdleControls" style="display:flex;flex-direction:column;gap:8px">
+              <div class="hub-tabs">
+                <button type="button" class="hub-tab active" data-tab="create">👑 Créer</button>
+                <button type="button" class="hub-tab" data-tab="join">🔗 Code privé</button>
               </div>
-
-              <!-- Optional Track/Mode Record Cards (shown on Turbo Tacot & Bouée Prout tabs) -->
-              <div id="hubLbSubcards" class="hub-lb-subcards" style="display:none"></div>
-
-              <!-- Ranked Players List -->
-              <div id="hubLbList" class="hub-lb-list">
-                <div class="hub-lb-empty">Chargement du classement…</div>
+              <div class="hub-form" data-pane="create">
+                <div class="hub-vis-toggle" role="radiogroup" aria-label="Visibilité du salon">
+                  <button type="button" id="hubVisPublicBtn" class="hub-vis-btn active" data-vis="public">🌐 Public</button>
+                  <button type="button" id="hubVisPrivateBtn" class="hub-vis-btn" data-vis="private">🔒 Privé</button>
+                </div>
+                <div id="hubVisNote" class="hub-vis-note">Visible par tous dans le menu (1 clic pour rejoindre).</div>
+                <button type="button" id="hubCreateRoomBtn" class="hub-btn-primary" style="width:100%;height:38px;">👑 Créer un salon public</button>
+              </div>
+              <div class="hub-form" data-pane="join" style="display:none">
+                <div class="hub-row">
+                  <input id="hubJoinCodeInput" class="hub-input" type="text" inputmode="numeric" maxlength="6" placeholder="CODE" style="letter-spacing:.14em;text-align:center;flex:1" />
+                  <button type="button" id="hubJoinRoomBtn" class="hub-btn-cyan" style="height:38px;">Rejoindre</button>
+                </div>
               </div>
             </div>
-          </div>
 
-          <!-- ---------- DAILY CHALLENGES & UNLOCKABLE BADGES (v28.0-lab) ---------- -->
-          <div class="hub-ch-section" id="hubChallengesSection">
-            <div class="hub-section-hd">
-              <h2>🎯 Défis &amp; Badges</h2>
-              <small id="hubChSummary">0 / 6 débloqués</small>
-            </div>
-            <div class="hub-ch-panel">
-              <div class="hub-ch-badge-bar">
-                <div class="hub-ch-badge-lbl">🏅 Badge équipé : <strong id="hubActiveBadgeLabel">Aucun</strong></div>
-                <div id="hubBadgePicker" class="hub-badge-picker"></div>
+            <div id="hubPartyActiveControls" style="display:none;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span id="hubRoomCodeDisplay" class="hub-room-code-pill">----</span>
+                <button type="button" id="hubCopyCodeBtn" class="hub-btn-ghost" title="Copier le code">📋</button>
+                <button type="button" id="hubToggleVisBtn" class="hub-vis-pill" title="Basculer Public / Privé">🌐 Public</button>
+                <button type="button" id="hubLeaveRoomBtn" class="hub-btn-danger" style="margin-left:auto;padding:5px 10px;font-size:11.5px;">Quitter</button>
               </div>
-              <div id="hubChallengesList" class="hub-ch-list"></div>
+              <div id="hubPartyRoleHint">👑 Tu es l'hôte : choisis un jeu pour le groupe.</div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      <!-- ---------- PARTY SIDEBAR ---------- -->
-      <aside class="hub-party-panel">
-        <div class="hub-party-top">
-          <b>🌐 Salon entre potes</b>
-          <span id="hubPartyBadge" class="hub-pill">SOLO</span>
-        </div>
-        <div class="hub-party-hint">L'hôte choisit le jeu, tout le groupe le suit en P2P.</div>
+            <div id="hubPartyStatus" class="hub-status-msg">Mode solo : crée un salon ou rejoins un salon ouvert ci-dessous.</div>
 
-        <div id="hubPartyIdleControls" style="display:flex;flex-direction:column;gap:8px">
-          <div class="hub-tabs">
-            <button type="button" class="hub-tab active" data-tab="create">👑 Créer</button>
-            <button type="button" class="hub-tab" data-tab="join">🔗 Code privé</button>
-          </div>
-          <div class="hub-form" data-pane="create">
-            <div class="hub-vis-toggle" role="radiogroup" aria-label="Visibilité du salon">
-              <button type="button" id="hubVisPublicBtn" class="hub-vis-btn active" data-vis="public">🌐 Public</button>
-              <button type="button" id="hubVisPrivateBtn" class="hub-vis-btn" data-vis="private">🔒 Privé</button>
+            <div id="hubPublicRoomsWrap" class="hub-pub-wrap">
+              <div class="hub-pub-hd">
+                <span><span class="hub-pub-dot"></span>Salons publics ouverts</span>
+                <span id="hubPubCount" class="ap-chip" style="padding:1px 6px;">0</span>
+              </div>
+              <div id="hubPublicRoomsList" class="hub-pub-list">
+                <div class="hub-pub-empty">Aucun salon public ouvert pour l'instant.</div>
+              </div>
             </div>
-            <div id="hubVisNote" class="hub-vis-note">Visible par tous dans le menu (1 clic pour rejoindre).</div>
-            <button id="hubCreateRoomBtn" class="hub-btn-primary">👑 Créer un salon public</button>
-          </div>
-          <div class="hub-form" data-pane="join" style="display:none">
+
+            <div class="hub-roster-hd"><span>👥 Groupe</span><span id="hubPartyCount">1 / 8</span></div>
+            <div id="hubPartyRoster" class="hub-roster-list">
+              <div class="hub-roster-row"><span>👤 Vous</span><span style="color:var(--ap-muted);font-size:11px">Prêt</span></div>
+            </div>
+            <div id="hubPartyChatLog" class="hub-chat-log"></div>
             <div class="hub-row">
-              <input id="hubJoinCodeInput" class="hub-input" type="text" inputmode="numeric" maxlength="6" placeholder="Code à 4 chiffres" style="letter-spacing:.14em;flex:1" />
-              <button id="hubJoinRoomBtn" class="hub-btn-cyan" style="justify-content:center">🔗 Rejoindre</button>
+              <input id="hubPartyChatInput" class="hub-input" type="text" maxlength="90" placeholder="Message au groupe…" style="height:34px;font-size:12px;" />
+              <button type="button" id="hubPartyChatSendBtn" class="hub-btn-ghost" style="height:34px;padding:0 11px;" title="Envoyer">➤</button>
+            </div>
+          </div>
+
+          <div class="ap-box" id="hubOnlineUsersWrap">
+            <div class="ap-box-head">
+              <span class="ap-box-title">Amis en ligne</span>
+              <span class="ap-chip"><span id="hubOnlineCount">1</span> actif(s)</span>
+            </div>
+            <div id="hubOnlineUsersList" class="hub-online-list">
+              <div class="hub-pub-empty">Connexion…</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ================= VIEW 2: CLASSEMENT & DÉFIS ================= -->
+    <section class="ap-view" id="hubViewRanks" aria-label="Classement et défis">
+      <div class="ap-ranks-grid">
+        <div class="ap-box" id="hubLeaderboardSection">
+          <div class="ap-box-head">
+            <span class="ap-box-title">🏆 Classement &amp; Records BilIbA</span>
+            <button type="button" id="hubLbRefreshBtn" class="hub-btn-ghost hub-lb-refresh" title="Synchroniser le classement">🔄 Actualiser</button>
+          </div>
+
+          <div id="hubLeaderboardPanel" style="display:flex;flex-direction:column;gap:11px;">
+            <div class="hub-rec-strip" id="hubRecordsStrip">
+              <div class="hub-rec-card cs">
+                <div class="hub-rec-lbl">🔫 Top ELO CS:S</div>
+                <div class="hub-rec-val" id="hubRecCsVal">—</div>
+                <div class="hub-rec-holder" id="hubRecCsWho">Aucun score</div>
+              </div>
+              <div class="hub-rec-card fg">
+                <div class="hub-rec-lbl">👑 Roi Roulé-Boulé</div>
+                <div class="hub-rec-val" id="hubRecFgVal">—</div>
+                <div class="hub-rec-holder" id="hubRecFgWho">Aucune couronne</div>
+              </div>
+              <div class="hub-rec-card tt">
+                <div class="hub-rec-lbl">🏎️ Record Tacot</div>
+                <div class="hub-rec-val" id="hubRecTtVal">—</div>
+                <div class="hub-rec-holder" id="hubRecTtWho">Aucun chrono</div>
+              </div>
+              <div class="hub-rec-card bp">
+                <div class="hub-rec-lbl">🛟 Record Bouée</div>
+                <div class="hub-rec-val" id="hubRecBpVal">—</div>
+                <div class="hub-rec-holder" id="hubRecBpWho">Aucun chrono</div>
+              </div>
+            </div>
+
+            <div class="hub-lb-tabs" role="tablist" aria-label="Catégories du classement">
+              <button type="button" class="hub-lb-tab active" data-lbtab="global">Global</button>
+              <button type="button" class="hub-lb-tab" data-lbtab="cs">CS:Source</button>
+              <button type="button" class="hub-lb-tab" data-lbtab="fg">Roulé-Boulé / FG</button>
+              <button type="button" class="hub-lb-tab" data-lbtab="tt">Turbo Tacot</button>
+              <button type="button" class="hub-lb-tab" data-lbtab="bp">Bouée Prout</button>
+            </div>
+
+            <div id="hubLbSubcards" class="hub-lb-subcards" style="display:none"></div>
+            <div id="hubLbList" class="hub-lb-list">
+              <div class="hub-lb-empty">Chargement du classement…</div>
             </div>
           </div>
         </div>
 
-        <div id="hubPartyActiveControls" style="display:none;flex-direction:column;gap:8px">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <span id="hubRoomCodeDisplay" class="hub-room-code-pill">----</span>
-            <button id="hubCopyCodeBtn" class="hub-btn-ghost" title="Copier le code">📋</button>
-            <button id="hubToggleVisBtn" type="button" class="hub-vis-pill" title="Cliquer pour basculer entre Public et Privé">🌐 Public</button>
-            <button id="hubLeaveRoomBtn" class="hub-btn-danger" style="margin-left:auto">Quitter</button>
+        <div class="ap-box" id="hubChallengesSection">
+          <div class="ap-box-head">
+            <span class="ap-box-title">🎯 Défis &amp; Badges</span>
+            <span id="hubChSummary" class="ap-chip">0 / 6</span>
           </div>
-          <div id="hubPartyRoleHint" style="font-size:12px;color:#ffe688;font-weight:700">👑 Tu es l'hôte : choisis un jeu pour le groupe.</div>
+          <div class="hub-ch-panel">
+            <div class="hub-ch-badge-bar">
+              <div class="hub-ch-badge-lbl">🏅 Badge équipé : <strong id="hubActiveBadgeLabel">Aucun</strong></div>
+              <div id="hubBadgePicker" class="hub-badge-picker"></div>
+            </div>
+            <div id="hubChallengesList" class="hub-ch-list"></div>
+          </div>
         </div>
+      </div>
+    </section>
 
-        <div id="hubPartyStatus" class="hub-status-msg">Mode solo : crée un salon ou rejoins un salon ouvert ci-dessous.</div>
-
-        <div id="hubPublicRoomsWrap" class="hub-pub-wrap">
-          <div class="hub-pub-hd">
-            <span><span class="hub-pub-dot"></span>Salons publics ouverts</span>
-            <span id="hubPubCount" style="color:var(--cyan)">0</span>
-          </div>
-          <div id="hubPublicRoomsList" class="hub-pub-list">
-            <div class="hub-pub-empty">Aucun salon public ouvert pour l'instant.</div>
-          </div>
-        </div>
-
-        <div id="hubOnlineUsersWrap" class="hub-online-wrap">
-          <div class="hub-online-hd">
-            <span><span class="hub-pub-dot"></span>En ligne maintenant</span>
-            <span id="hubOnlineCount" style="color:var(--green)">1</span>
-          </div>
-          <div id="hubOnlineUsersList" class="hub-online-list">
-            <div class="hub-pub-empty">Connexion…</div>
-          </div>
-        </div>
-
-        <div class="hub-roster-hd"><span>👥 Groupe</span><span id="hubPartyCount" style="color:var(--cyan)">1 / 8</span></div>
-        <div id="hubPartyRoster" class="hub-roster-list">
-          <div class="hub-roster-row"><span>👤 Vous</span><span style="color:var(--mut);font-size:11px">Prêt</span></div>
-        </div>
-        <div id="hubPartyChatLog" class="hub-chat-log"></div>
-        <div class="hub-row">
-          <input id="hubPartyChatInput" class="hub-input" type="text" maxlength="90" placeholder="Chat du groupe…" />
-          <button id="hubPartyChatSendBtn" class="hub-btn-ghost" title="Envoyer">➤</button>
-        </div>
-      </aside>
-    </div>
   </div>
 </div>
 
@@ -20150,8 +20334,8 @@ requestAnimationFrame(frame);
   <div class="hub-modal-box" style="max-width:560px;">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
       <div>
-        <div style="font-size:20px;font-weight:900;color:#ffe27a;">👤 Compte BilIbA</div>
-        <div style="font-size:12px;color:#9eb2d4;">Pseudo &amp; mot de passe uniquement (pas d'email) • Chiffrement PBKDF2-SHA256 • Profil unifié sur les 4 jeux !</div>
+        <div style="font-family:var(--ap-font-display);font-size:20px;font-weight:700;color:var(--ap-ink);">👤 Compte BilIbA</div>
+        <div style="font-size:12px;color:var(--ap-muted);">Pseudo &amp; mot de passe uniquement (pas d'email) • Chiffrement PBKDF2-SHA256 • Profil unifié !</div>
       </div>
       <button id="hubAcctCloseBtn" class="hub-btn-ghost">✕ Fermer</button>
     </div>
@@ -20167,7 +20351,7 @@ requestAnimationFrame(frame);
 
       <!-- LOGIN PANE -->
       <div id="hubAuthLoginPane" style="display:flex;flex-direction:column;gap:9px;">
-        <div id="hubRegClosedNotice" style="display:none;font-size:11.5px;padding:7px 10px;border-radius:8px;background:rgba(240,80,100,0.14);border:1px solid rgba(255,112,130,0.38);color:#ffb3be;">
+        <div id="hubRegClosedNotice" style="display:none;font-size:11.5px;padding:7px 10px;border-radius:8px;background:rgba(239,68,68,0.14);border:1.5px solid rgba(239,68,68,0.45);color:#DC2626;font-weight:700;">
           🚫 Les nouvelles inscriptions sont actuellement fermées par un administrateur.
         </div>
         <input id="hubAuthUser" class="hub-input" type="text" maxlength="16" autocomplete="username" placeholder="Pseudo (ex: Louis)" />
@@ -20176,7 +20360,7 @@ requestAnimationFrame(frame);
           <button id="hubAuthPinEye" class="hub-pass-eye" type="button" title="Afficher/Masquer">👁️</button>
         </div>
         <button id="hubAuthLoginBtn" class="hub-btn-primary" style="width:100%;padding:10px;">🔓 Se connecter</button>
-        <div id="hubQuickAccountsWrap" style="display:none;flex-direction:column;gap:6px;font-size:12px;color:#b8c8e4;padding-top:4px;border-top:1px solid rgba(255,255,255,0.08);">
+        <div id="hubQuickAccountsWrap" style="display:none;flex-direction:column;gap:6px;font-size:12px;color:var(--ap-muted);padding-top:6px;border-top:1.5px solid var(--ap-soft-line);">
           <span>Comptes enregistrés :</span>
           <div id="hubQuickAccountsList" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
         </div>
@@ -20205,15 +20389,15 @@ requestAnimationFrame(frame);
           <div>
             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
               <span id="hubProfId" class="hub-id-pill">#1</span>
-              <span id="hubProfName" style="font-size:16px;font-weight:900;color:#fff6d0;">Joueur</span>
+              <span id="hubProfName" style="font-size:16px;font-weight:800;color:var(--ap-ink);">Joueur</span>
               <span id="hubProfRoleBadge" class="hub-role-badge player">👤 JOUEUR</span>
-              <span id="hubProfRankTitle" style="font-size:12px;color:#ffd859;">Gold Nova I</span>
+              <span id="hubProfRankTitle" style="font-size:12px;font-weight:700;color:var(--ap-accent);">Gold Nova I</span>
             </div>
-            <div id="hubProfSub" style="font-size:12px;color:#a5b8d8;">920 ELO • 0 Kills • 👑 0 Couronne</div>
+            <div id="hubProfSub" style="font-size:12px;color:var(--ap-muted);">920 ELO • 0 Kills • 👑 0 Couronne</div>
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button id="hubProfAdminOpenBtn" class="hub-btn-ghost" style="display:none;border-color:rgba(255,214,82,0.7);color:#ffe68a;">👑 Panel Admin</button>
+          <button id="hubProfAdminOpenBtn" class="hub-btn-primary" style="display:none;">👑 Panel Admin</button>
           <button id="hubProfExportBtn" class="hub-btn-ghost">💾 .json</button>
           <button id="hubProfCopyBtn" class="hub-btn-ghost">📋 Code</button>
           <button id="hubProfLogoutBtn" class="hub-btn-danger">Déconnexion</button>
@@ -20222,8 +20406,8 @@ requestAnimationFrame(frame);
       <div id="hubProfStatsRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-top:2px;"></div>
 
       <!-- Change Own Account Password -->
-      <details style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);border-radius:10px;padding:8px 11px;">
-        <summary style="cursor:pointer;font-size:12px;font-weight:800;color:#b8d4ff;">🔑 Modifier le mot de passe de mon compte</summary>
+      <details style="background:var(--ap-card);border:1.5px solid var(--ap-soft-line);border-radius:10px;padding:8px 11px;">
+        <summary style="cursor:pointer;font-size:12px;font-weight:800;color:var(--ap-ink);">🔑 Modifier le mot de passe de mon compte</summary>
         <div style="display:flex;flex-direction:column;gap:7px;margin-top:8px;">
           <input id="hubOwnPwdCurr" class="hub-input" type="password" placeholder="Mot de passe actuel" />
           <input id="hubOwnPwdNew" class="hub-input" type="password" placeholder="Nouveau mot de passe (min. 4 caractères)" />
@@ -20235,7 +20419,7 @@ requestAnimationFrame(frame);
     <!-- Portable Import & Auto-Export Folder -->
     <div class="hub-party-box" style="gap:8px;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <span style="font-size:12px;font-weight:800;color:#b7c9e6;">📂 Transférer son compte :</span>
+        <span style="font-size:12px;font-weight:800;color:var(--ap-ink);">📂 Transférer son compte :</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button id="hubImportFileBtn" class="hub-btn-ghost">📂 Importer .json</button>
           <input id="hubImportFileInput" type="file" accept=".json,.txt" style="display:none;" />
@@ -20243,7 +20427,7 @@ requestAnimationFrame(frame);
           <button id="hubAutoLinkBtn" class="hub-btn-primary">📁 Lier Auto-Export</button>
         </div>
       </div>
-      <div id="hubAutoExportInfo" style="font-size:11.5px;color:#9eb2d4;">Astuce : lie un dossier pour sauvegarder automatiquement ton profil en .json.</div>
+      <div id="hubAutoExportInfo" style="font-size:11.5px;color:var(--ap-muted);">Astuce : lie un dossier pour sauvegarder automatiquement ton profil en .json.</div>
     </div>
   </div>
 </div>
@@ -20498,7 +20682,7 @@ requestAnimationFrame(frame);
     <div class="fg-panel">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
         <div>
-          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL (ANCIEN — ADMIN) • v28.3 (13 MAPS)</span></div>
+          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL (ANCIEN — ADMIN) • v28.4 (13 MAPS)</span></div>
           <div id="fgMenuStats" style="font-size:12.5px;color:#ffe47a;font-weight:800;margin-top:4px;">👑 0 Couronne • 🏅 0 Qualifications • Pseudo : Vous</div>
           <div id="fgMenuPartyInfo" style="display:none;font-size:12px;color:#8ef5c2;font-weight:800;margin-top:3px;"></div>
         </div>
@@ -20718,7 +20902,7 @@ window.ACTIVE_GAME = 'hub';
 const HUB_LOCK = (() => {
   const BOOT_SNAPSHOT_HTML = '';
   const LOCK_TITLE = 'Portail Sécurisé — Authentification';
-  const UNLOCKED_TITLE = 'BilIbA — CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D & Bouée Prout 3D (v28.3)';
+  const UNLOCKED_TITLE = 'BilIbA — Arcade Pop (Clair & Sombre) • CS:S, Roulé-Boulé, Turbo Tacot & Bouée Prout (v28.4)';
   const LS_CFG_KEY  = 'arcade_hub_lock_v1';
   const LS_SESS_KEY = 'arcade_hub_sess_v1';
   const LS_BF_KEY   = 'arcade_hub_bf_v1';
@@ -27142,6 +27326,7 @@ const ARCADE_HUB = {
     if (bpEl) bpEl.textContent = BOUEE_PROUT.getSummary();
     const rbEl = document.getElementById('hubRbStats');
     if (rbEl) rbEl.textContent = ROULE_BOULE.getSummary();
+    if (window.HUB_AP && window.HUB_AP.renderSpotlight) window.HUB_AP.renderSpotlight();
     const nickInp = document.getElementById('hubNickInput');
     if (nickInp && window.CS_BRIDGE && document.activeElement !== nickInp) {
       const n = window.CS_BRIDGE.getNick();
@@ -27194,11 +27379,13 @@ const ARCADE_HUB = {
       }
     }
 
+    const acctPill = document.getElementById('hubAcctPill');
     const pillRank = document.getElementById('hubAcctRank');
     const pillName = document.getElementById('hubAcctName');
     const pillSub  = document.getElementById('hubAcctSub');
     const authBox  = document.getElementById('hubAcctAuthBox');
     const logBox   = document.getElementById('hubAcctLoggedBox');
+    if (acctPill) acctPill.classList.toggle('logged', !!acc);
     if (acc) {
       if (pillRank) {
         if (acc.isAdmin) {
@@ -27521,6 +27708,7 @@ const ARCADE_HUB = {
     }
     const fgCardLeg2 = document.getElementById('hubCardFgLegacy');
     if (fgCardLeg2) fgCardLeg2.classList.toggle('legacy-locked', !isAdminSess);
+    if (window.HUB_AP && window.HUB_AP.renderAll) window.HUB_AP.renderAll();
     if (window.ACTIVE_GAME === 'fallguys') FG.syncMenuUI();
     if (window.ACTIVE_GAME === 'rouleboule') ROULE_BOULE.pushPartyState();
     if (window.ACTIVE_GAME === 'turbotacot') TURBO_TACOT.pushPartyState();
@@ -27998,22 +28186,285 @@ window.FG_BRIDGE = {
   onPeerLeft: (cid, name, reason, msg) => FG.onPeerLeft(cid, name, reason, msg),
 };
 
-// Hub Game & Utility Buttons
-document.getElementById('hubPlayCsBtn').onclick = () => ARCADE_HUB.launchCS(false);
-document.getElementById('hubPlayRbBtn').onclick = () => ARCADE_HUB.launchRouleBoule(false);
-document.getElementById('rbBackHubBtn').onclick = () => ARCADE_HUB.openHub(true);
-document.getElementById('rbBossBtn').onclick = () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); };
-document.getElementById('hubPlayFgBtn').onclick = () => ARCADE_HUB.launchFallGuys(false);
-document.getElementById('hubPlayTtBtn').onclick = () => ARCADE_HUB.launchTurboTacot(false);
-document.getElementById('ttBackHubBtn').onclick = () => ARCADE_HUB.openHub(true);
-document.getElementById('ttBossBtn').onclick = () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); };
-document.getElementById('hubPlayBpBtn').onclick = () => ARCADE_HUB.launchBoueeProut(false);
-document.getElementById('bpBackHubBtn').onclick = () => ARCADE_HUB.openHub(true);
-document.getElementById('bpBossBtn').onclick = () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); };
-document.getElementById('fgBackToHubBtn').onclick = () => ARCADE_HUB.openHub(true);
-document.getElementById('fgPauseHubBtn').onclick = () => ARCADE_HUB.openHub(true);
-document.getElementById('fgResHubBtn').onclick = () => ARCADE_HUB.openHub(true);
-document.getElementById('hubBossBtn').onclick = () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); };
+// Hub Game & Utility Buttons (guarded for Arcade Pop dynamic menu)
+const _bindClick = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+_bindClick('rbBackHubBtn', () => ARCADE_HUB.openHub(true));
+_bindClick('rbBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); });
+_bindClick('ttBackHubBtn', () => ARCADE_HUB.openHub(true));
+_bindClick('ttBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); });
+_bindClick('bpBackHubBtn', () => ARCADE_HUB.openHub(true));
+_bindClick('bpBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); });
+_bindClick('fgBackToHubBtn', () => ARCADE_HUB.openHub(true));
+_bindClick('fgPauseHubBtn', () => ARCADE_HUB.openHub(true));
+_bindClick('fgResHubBtn', () => ARCADE_HUB.openHub(true));
+_bindClick('hubBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); });
+
+/* -------------------- ARCADE POP MENU CONTROLLER (CLAIR & SOMBRE) (v28.4) -------------------- */
+const HUB_AP = (() => {
+  const THEME_KEY = 'biliba_arcade_theme';
+  const SEL_KEY = 'biliba_arcade_selected_v1';
+  const GAMES = [{"id":"cs","short":"CS:Source","name":"Counter-Strike: Source","genre":"FPS Tactique","eyebrow":"FPS TACTIQUE · 5V5 & SOLO","desc":"9 cartes emblématiques dont Dust 2, Inferno et Mirage, 8 modes de jeu, Forge de maps intégrée et multi P2P jusqu’à 8 joueurs.","categories":["p2p","fps"],"players":"1–8","modes":["Bombe 5v5","Deathmatch","Course à l’armement","Forge"],"accent":"#E07A2E","accentSoft":"#FFF0E3","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#F3E5D2\"/>\n        <path d=\"M0 118 L280 118 L280 160 L0 160 Z\" fill=\"#D9B991\"/>\n        <rect x=\"26\" y=\"64\" width=\"64\" height=\"58\" rx=\"4\" fill=\"#C49A6C\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <line x1=\"26\" y1=\"84\" x2=\"90\" y2=\"84\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <line x1=\"26\" y1=\"102\" x2=\"90\" y2=\"102\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <rect x=\"44\" y=\"34\" width=\"38\" height=\"30\" rx=\"4\" fill=\"#E07A2E\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M188 122 L208 42 L248 42 L264 122 Z\" fill=\"#E6C9A2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"218\" y=\"68\" width=\"20\" height=\"54\" rx=\"10\" fill=\"#181A1F\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"34\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-dasharray=\"6 5\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"16\" stroke=\"#E07A2E\" stroke-width=\"3\"/>\n        <line x1=\"148\" y1=\"30\" x2=\"148\" y2=\"54\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"148\" y1=\"98\" x2=\"148\" y2=\"122\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"102\" y1=\"76\" x2=\"126\" y2=\"76\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"170\" y1=\"76\" x2=\"194\" y2=\"76\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"3.5\" fill=\"#E07A2E\"/>\n      <\/svg>"},{"id":"rb","short":"Roulé-Boulé","name":"Roulé-Boulé 3D","genre":"Course d’obstacles","eyebrow":"COURSE D’OBSTACLES · FALL GUYS","desc":"15 cartes variées, agrippe, plonge, garde-robe gratuite avec skin Kofi 3D et parties jusqu’à 8 amis en ligne.","categories":["p2p","fun"],"players":"1–8 + Bots","modes":["Course Royale","Survie","Équipe 2v2","Finale Couronne"],"accent":"#2B8AE2","accentSoft":"#E3F2FF","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#DDF1FF\"/>\n        <circle cx=\"228\" cy=\"36\" r=\"22\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M16 132 L106 94 L264 132 L264 160 L16 160 Z\" fill=\"#5BB4FF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"44\" y=\"74\" width=\"46\" height=\"22\" rx=\"11\" fill=\"#FF6B9D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"190\" y=\"72\" width=\"46\" height=\"22\" rx=\"11\" fill=\"#FF6B9D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"114\" y=\"54\" width=\"52\" height=\"66\" rx=\"26\" fill=\"#2B8AE2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"125\" y=\"70\" width=\"30\" height=\"18\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <circle cx=\"134\" cy=\"79\" r=\"3\" fill=\"#181A1F\"/>\n        <circle cx=\"146\" cy=\"79\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M124 46 L130 28 L140 38 L150 28 L156 46 Z\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"tt","short":"Turbo Tacot","name":"Turbo Tacot 3D","genre":"Course Arcade","eyebrow":"COURSE ARCADE · DRIFT & NITRO","desc":"4 circuits nerveux dont Glace-Néon, dérapages turbo, objets pièges et affrontements jusqu’à 8 pilotes en P2P.","categories":["p2p","fun"],"players":"1–8","modes":["Grand Prix","Contre-la-montre","Duel P2P"],"accent":"#E64833","accentSoft":"#FFE8E5","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#FFE8E2\"/>\n        <path d=\"M0 112 L280 76 L280 160 L0 160 Z\" fill=\"#2A2F3A\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <line x1=\"20\" y1=\"136\" x2=\"260\" y2=\"104\" stroke=\"#FFD166\" stroke-width=\"4\" stroke-dasharray=\"18 14\" stroke-linecap=\"round\"/>\n        <line x1=\"24\" y1=\"54\" x2=\"82\" y2=\"54\" stroke=\"#E64833\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"40\" y1=\"68\" x2=\"78\" y2=\"68\" stroke=\"#E64833\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <g transform=\"translate(94, 48) rotate(-7)\">\n          <rect x=\"0\" y=\"24\" width=\"118\" height=\"32\" rx=\"10\" fill=\"#E64833\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n          <path d=\"M26 24 L42 6 L84 6 L96 24 Z\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n          <circle cx=\"28\" cy=\"56\" r=\"14\" fill=\"#181A1F\"/>\n          <circle cx=\"28\" cy=\"56\" r=\"6\" fill=\"#FFD166\"/>\n          <circle cx=\"92\" cy=\"56\" r=\"14\" fill=\"#181A1F\"/>\n          <circle cx=\"92\" cy=\"56\" r=\"6\" fill=\"#FFD166\"/>\n        <\/g>\n      <\/svg>"},{"id":"bp","short":"Bouée Prout","name":"Bouée Prout 3D","genre":"Descente Rapides","eyebrow":"DESCENTE RAPIDES · FUN & KOFI 3D","desc":"7 zones de rapides, courants boost, sauts de cascade et personnage Kofi 3D jouable en solo ou entre amis.","categories":["p2p","fun"],"players":"1–8","modes":["Descente Libre","Chrono Rapides","Multi Amis"],"accent":"#0FA38A","accentSoft":"#DFF8F3","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#D9F7F0\"/>\n        <path d=\"M0 98 Q45 80 90 98 T180 98 T280 98 L280 160 L0 160 Z\" fill=\"#2EC4B6\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M0 124 Q55 110 110 124 T220 124 T280 124 L280 160 L0 160 Z\" fill=\"#0FA38A\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"140\" cy=\"78\" r=\"36\" fill=\"#FF7B54\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"140\" cy=\"78\" r=\"15\" fill=\"#D9F7F0\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M140 42 V63 M140 93 V114 M104 78 H125 M155 78 H176\" stroke=\"#FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n        <circle cx=\"66\" cy=\"52\" r=\"8\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <circle cx=\"216\" cy=\"56\" r=\"11\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n      <\/svg>"},{"id":"bl","short":"Breachline","name":"Breachline","genre":"FPS Autonome","eyebrow":"FPS AUTONOME · 5V5 & 2V2","desc":"FPS tactique indépendant pensé pour des manches rapides en 5v5 ou 2v2, avec visée nette et lancement instantané.","categories":["fps"],"players":"2v2 / 5v5","modes":["Assaut 5v5","Duo 2v2","Entraînement"],"accent":"#5B6CE2","accentSoft":"#EAEFFF","launchUrl":"./breachline/","isDirect":true,"isP2P":false,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#E8EEFF\"/>\n        <rect x=\"28\" y=\"24\" width=\"224\" height=\"112\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M28 80 H112 M168 80 H252 M140 24 V56 M140 104 V136\" stroke=\"#C7D2FE\" stroke-width=\"2.5\"/>\n        <rect x=\"52\" y=\"42\" width=\"54\" height=\"24\" rx=\"4\" fill=\"#5B6CE2\" opacity=\"0.22\" stroke=\"#5B6CE2\" stroke-width=\"2\"/>\n        <rect x=\"174\" y=\"94\" width=\"54\" height=\"24\" rx=\"4\" fill=\"#5B6CE2\" opacity=\"0.22\" stroke=\"#5B6CE2\" stroke-width=\"2\"/>\n        <polygon points=\"140,42 174,60 174,98 140,118 106,98 106,60\" fill=\"#5B6CE2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M128 80 L137 89 L155 70\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"gm","short":"Guimauves","name":"Guimauves en bagarre","genre":"Arène Brawl","eyebrow":"ARÈNE BRAWL · PHYSIQUE DÉJANTÉE","desc":"Combats d’arène tout en physique : éjecte tes adversaires sur 4 arènes avec skin Kofi débloqué d’office.","categories":["fun"],"players":"1–4","modes":["Bagarre Libre","Roi de l’arène","Duel 1v1"],"accent":"#E09B12","accentSoft":"#FFF5DB","launchUrl":"./guimauves/","isDirect":true,"isP2P":false,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#FFF3D6\"/>\n        <ellipse cx=\"140\" cy=\"126\" rx=\"108\" ry=\"20\" fill=\"#F4C95D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"64\" y=\"54\" width=\"54\" height=\"62\" rx=\"22\" transform=\"rotate(-10 91 85)\" fill=\"#FF92A5\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"82\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/><circle cx=\"98\" cy=\"76\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M84 90 Q92 96 99 88\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <rect x=\"160\" y=\"52\" width=\"54\" height=\"62\" rx=\"22\" transform=\"rotate(10 187 83)\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"179\" cy=\"76\" r=\"3\" fill=\"#181A1F\"/><circle cx=\"195\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M181 88 Q188 95 196 89\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <path d=\"M134 36 L146 52 L134 52 L144 68\" stroke=\"#E09B12\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"fg","short":"Fall Guys (Ancien)","name":"Fall Guys 3D (Ancien)","genre":"Classique · Admin","eyebrow":"LEGACY · 👑 ADMIN UNIQUEMENT","desc":"Ancienne version classique (13 épreuves XL, 2v2, Hoop Daisy, See Saw XL, Podium 3D & Boutique Couronnes). Réservé aux Administrateurs.","categories":["p2p","fun"],"players":"2–8 + Bots","modes":["Grand Show XL","Tournoi 2v2","Hoop Daisy","See Saw XL"],"accent":"#7C3AED","accentSoft":"#EFE7FF","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":true,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n  <rect width=\"280\" height=\"160\" fill=\"#EAE2FF\"/>\n  <path d=\"M0 124 L280 124 L280 160 L0 160 Z\" fill=\"#9A7BFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"34\" y=\"84\" width=\"44\" height=\"40\" rx=\"6\" fill=\"#C4B5FD\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"202\" y=\"74\" width=\"44\" height=\"50\" rx=\"6\" fill=\"#C4B5FD\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"108\" y=\"48\" width=\"64\" height=\"76\" rx=\"30\" fill=\"#7C3AED\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"122\" y=\"68\" width=\"36\" height=\"20\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n  <circle cx=\"133\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n  <circle cx=\"147\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n  <path d=\"M120 42 L128 22 L140 34 L152 22 L160 42 Z\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<\/svg>"}];
+
+  let curView = 'games';
+  let curFilter = 'all';
+  let selectedId = 'rb';
+  let selectedMode = 0;
+  try {
+    const saved = localStorage.getItem(SEL_KEY);
+    if (saved && GAMES.some(g => g.id === saved)) selectedId = saved;
+  } catch (_) {}
+
+  const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const getGame = id => GAMES.find(g => g.id === id) || GAMES[0];
+  const isAdmin = () => !!(window.CS_BRIDGE && window.CS_BRIDGE.isSessionAdmin && window.CS_BRIDGE.isSessionAdmin());
+  const getParty = () => (window.CS_BRIDGE && window.CS_BRIDGE.getPartyState) ? window.CS_BRIDGE.getPartyState() : { role: 'SOLO', players: [] };
+
+  function getLiveStatFor(id) {
+    if (id === 'cs') return (window.CS_BRIDGE && window.CS_BRIDGE.getSummary) ? window.CS_BRIDGE.getSummary() : 'StatTrak™ : 0 kill';
+    if (id === 'rb') return ROULE_BOULE.getSummary();
+    if (id === 'tt') return TURBO_TACOT.getSummary();
+    if (id === 'bp') return BOUEE_PROUT.getSummary();
+    if (id === 'fg') {
+      const acc = window.CS_BRIDGE ? window.CS_BRIDGE.getActiveAccount() : null;
+      const cr = Math.max(fgStats.crowns, acc ? (acc.fgCrowns || 0) : 0);
+      const ql = Math.max(fgStats.quals, acc ? (acc.fgQuals || 0) : 0);
+      return '👑 ' + cr + ' Couronne' + (cr > 1 ? 's' : '') + ' • 🏅 ' + ql + ' Qualif. • 13 Épreuves XL (Admin)';
+    }
+    if (id === 'bl') return '🎯 FPS tactique autonome 5v5 / 2v2 • Lancement direct';
+    if (id === 'gm') return '🥊 4 arènes physiques • Skin Kofi inclus • Solo IA';
+    return '';
+  }
+
+  function setTheme(t, silent = false) {
+    const mode = (t === 'dark') ? 'dark' : 'light';
+    document.documentElement.dataset.theme = mode;
+    try { localStorage.setItem(THEME_KEY, mode); } catch (_) {}
+    document.querySelectorAll('#gameHub [data-theme-set]').forEach(btn => {
+      const on = btn.dataset.themeSet === mode;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (!silent && window.CS_BRIDGE && window.CS_BRIDGE.showToast) {
+      window.CS_BRIDGE.showToast(mode === 'dark' ? '☾ Thème Sombre activé' : '☀ Thème Clair activé', 'ok');
+    }
+  }
+
+  function setView(v) {
+    curView = (v === 'ranks') ? 'ranks' : 'games';
+    const vg = document.getElementById('hubViewGames');
+    const vr = document.getElementById('hubViewRanks');
+    if (vg) vg.classList.toggle('active', curView === 'games');
+    if (vr) vr.classList.toggle('active', curView === 'ranks');
+    document.querySelectorAll('#gameHub [data-apview]').forEach(btn => {
+      const on = btn.dataset.apview === curView;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (curView === 'ranks' && window.ARCADE_HUB) {
+      ARCADE_HUB.refreshLeaderboardUI();
+      ARCADE_HUB.refreshChallengesUI();
+    }
+  }
+
+  function filteredGames() {
+    if (curFilter === 'all') return GAMES;
+    return GAMES.filter(g => g.categories.includes(curFilter));
+  }
+
+  function launchGameById(id) {
+    if (id === 'cs') return ARCADE_HUB.launchCS(false);
+    if (id === 'rb') return ARCADE_HUB.launchRouleBoule(false);
+    if (id === 'tt') return ARCADE_HUB.launchTurboTacot(false);
+    if (id === 'bp') return ARCADE_HUB.launchBoueeProut(false);
+    if (id === 'fg') return ARCADE_HUB.launchFallGuys(false);
+    const g = getGame(id);
+    if (g && g.launchUrl) {
+      if (window.HUB_LOCK && !window.HUB_LOCK.isUnlocked()) return;
+      if (!ARCADE_HUB.ensureAccountAllowed()) return;
+      if (window.CS_BRIDGE && window.CS_BRIDGE.showToast) {
+        window.CS_BRIDGE.showToast('🚀 Lancement de ' + g.short + '…', 'ok');
+      }
+      setTimeout(() => { window.location.href = g.launchUrl; }, 160);
+    }
+  }
+
+  function renderSpotlight() {
+    const g = getGame(selectedId);
+    const p = getParty();
+    const adm = isAdmin();
+    const isClient = p.role === 'CLIENT';
+    const isHost = p.role === 'HOST';
+    const cnt = Math.max(1, (p.players && p.players.length) || 1);
+
+    const kicker = document.getElementById('hubSpotKicker');
+    const title = document.getElementById('hubSpotTitle');
+    const desc = document.getElementById('hubSpotDesc');
+    const stat = document.getElementById('hubSpotStat');
+    const modesEl = document.getElementById('hubSpotModes');
+    const playBtn = document.getElementById('hubSpotPlayBtn');
+    const playTxt = document.getElementById('hubSpotPlayText');
+    const hostBtn = document.getElementById('hubSpotQuickHostBtn');
+    const artEl = document.getElementById('hubSpotArt');
+    if (!title || !playBtn) return;
+
+    if (kicker) { kicker.textContent = g.eyebrow; kicker.style.background = g.accentSoft; }
+    title.textContent = g.name;
+    if (desc) desc.textContent = g.desc;
+    if (stat) stat.textContent = getLiveStatFor(g.id);
+
+    playBtn.style.background = g.accent;
+    if (g.adminOnly && !adm) {
+      playBtn.disabled = true;
+      if (playTxt) playTxt.textContent = '🔒 Réservé Admin';
+      playBtn.title = "Réservé aux Administrateurs — joue à Roulé-Boulé !";
+    } else if (g.isP2P && isClient) {
+      playBtn.disabled = true;
+      if (playTxt) playTxt.textContent = "⏳ Attente de l'Hôte";
+      playBtn.title = "Seul l'Hôte du salon peut lancer un jeu";
+    } else if (g.isP2P && isHost) {
+      playBtn.disabled = false;
+      if (playTxt) playTxt.textContent = 'Lancer (' + cnt + 'J)';
+      playBtn.title = 'Lancer pour tout le salon';
+    } else {
+      playBtn.disabled = false;
+      if (playTxt) playTxt.textContent = g.isDirect ? 'Jouer directement' : 'Jouer';
+      playBtn.title = '';
+    }
+
+    if (hostBtn) {
+      hostBtn.style.display = (g.isP2P && !(g.adminOnly && !adm)) ? 'inline-flex' : 'none';
+      if (p.role === 'SOLO') {
+        hostBtn.textContent = '+ Créer un salon';
+      } else if (isHost) {
+        hostBtn.textContent = '🌐 Salon #' + p.roomCode + ' (' + cnt + 'J)';
+      } else {
+        hostBtn.textContent = '🔗 Salon #' + p.roomCode;
+      }
+    }
+
+    if (modesEl) {
+      modesEl.innerHTML = g.modes.map((m, i) =>
+        '<button type="button" class="ap-mode-btn' + (i === selectedMode ? ' active' : '') + '" data-mi="' + i + '">' + esc(m) + '</button>'
+      ).join('');
+      modesEl.querySelectorAll('.ap-mode-btn').forEach(b => {
+        b.onclick = () => { selectedMode = Number(b.dataset.mi); renderSpotlight(); };
+      });
+    }
+
+    if (artEl) {
+      const liveTxt = g.adminOnly ? '👑 Admin Only' : (g.isP2P ? ('P2P · ' + g.players) : ('Direct · ' + g.players));
+      artEl.innerHTML = g.artSvg + '<span class="ap-spot-live"><span class="ap-live-dot"></span>' + esc(liveTxt) + '</span>';
+    }
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('hubGamesGrid');
+    if (!grid) return;
+    const adm = isAdmin();
+    const list = filteredGames();
+    if (!list.some(g => g.id === selectedId) && list.length) {
+      selectedId = list[0].id;
+      selectedMode = 0;
+    }
+
+    grid.innerHTML = list.map(g => {
+      const on = g.id === selectedId;
+      const locked = g.adminOnly && !adm;
+      const tagTxt = g.adminOnly ? (adm ? '👑 ADMIN' : '🔒 ADMIN') : (g.isP2P ? 'P2P' : 'DIRECT');
+      const tagCls = g.adminOnly ? 'ap-g-tag admin' : 'ap-g-tag';
+      return '<button type="button" class="ap-g-card' + (on ? ' selected' : '') + (locked ? ' locked-admin' : '') + '" data-gid="' + g.id + '" aria-pressed="' + on + '">'
+        + '<div class="ap-g-thumb">' + g.artSvg + '<span class="' + tagCls + '">' + tagTxt + '</span></div>'
+        + '<div class="ap-g-meta">'
+        + '<div><div class="ap-g-name">' + esc(g.short) + '</div><div class="ap-g-sub">' + esc(g.genre) + '</div></div>'
+        + '<span class="ap-g-pill">' + esc(g.players) + '</span>'
+        + '</div></button>';
+    }).join('');
+
+    grid.querySelectorAll('.ap-g-card').forEach(card => {
+      card.onclick = () => {
+        selectedId = card.dataset.gid;
+        selectedMode = 0;
+        try { localStorage.setItem(SEL_KEY, selectedId); } catch (_) {}
+        renderGrid();
+        renderSpotlight();
+      };
+      card.ondblclick = () => launchGameById(card.dataset.gid);
+    });
+  }
+
+  function renderAll() {
+    renderGrid();
+    renderSpotlight();
+  }
+
+  // Bind Topbar, Theme Switch, Filters, Spotlight CTA & Keyboard Navigation
+  const curTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  setTheme(curTheme, true);
+
+  document.querySelectorAll('#gameHub [data-theme-set]').forEach(btn => {
+    btn.onclick = () => setTheme(btn.dataset.themeSet, false);
+  });
+  document.querySelectorAll('#gameHub [data-apview]').forEach(btn => {
+    btn.onclick = () => setView(btn.dataset.apview);
+  });
+  _bindClick('apBrandHome', (e) => { e.preventDefault(); setView('games'); });
+
+  const fRow = document.getElementById('hubFilterRow');
+  if (fRow) {
+    fRow.querySelectorAll('.ap-filter-chip').forEach(btn => {
+      btn.onclick = () => {
+        fRow.querySelectorAll('.ap-filter-chip').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        curFilter = btn.dataset.apfilter || 'all';
+        renderAll();
+      };
+    });
+  }
+
+  _bindClick('hubSpotPlayBtn', () => launchGameById(selectedId));
+  _bindClick('hubSpotQuickHostBtn', () => {
+    const p = getParty();
+    if (p.role === 'SOLO') {
+      if (!ARCADE_HUB.ensureAccountAllowed()) return;
+      if (window.CS_BRIDGE) window.CS_BRIDGE.createPartyRoom(ARCADE_HUB._createIsPublic);
+      ARCADE_HUB.refreshPartyUI();
+      if (window.CS_BRIDGE && window.CS_BRIDGE.showToast) window.CS_BRIDGE.showToast('👑 Salon créé ! Partage le code ou attends tes potes.', 'ok');
+    } else if (p.role === 'HOST') {
+      launchGameById(selectedId);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const hub = document.getElementById('gameHub');
+    if (!hub || !hub.classList.contains('open') || curView !== 'games') return;
+    if (document.body.classList.contains('hub-locked')) return;
+    const acctM = document.getElementById('hubAcctModal');
+    const admM = document.getElementById('hubAdminModal');
+    if ((acctM && acctM.classList.contains('open')) || (admM && admM.classList.contains('open'))) return;
+    if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+    const list = filteredGames();
+    if (!list.length) return;
+    const idx = list.findIndex(g => g.id === selectedId);
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      selectedId = list[(idx + 1) % list.length].id;
+      selectedMode = 0;
+      renderAll();
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      selectedId = list[(idx - 1 + list.length) % list.length].id;
+      selectedMode = 0;
+      renderAll();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      launchGameById(selectedId);
+    }
+  });
+
+  renderAll();
+  return { setTheme, setView, renderGrid, renderSpotlight, renderAll, launchGameById };
+})();
+window.HUB_AP = HUB_AP;
 document.getElementById('hubFsBtn').onclick = () => {
   try {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
@@ -28400,10 +28851,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.3) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.4) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.3';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.4';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';

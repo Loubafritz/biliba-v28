@@ -1,11 +1,12 @@
 {
-  "version": "v28.3",
+  "version": "v28.4",
   "date": "2026-12-17",
-  "title": "Skin Kofi 3D intégré dans Roulé-Boulé 3D & Bouée Prout 3D (Solo & Multi P2P)",
+  "title": "Nouveau Menu Arcade Pop (Thème Clair & Sombre) appliqué au Hub BilIbA",
   "notes": [
-    "Roulé-Boulé 3D Online (et copie standalone roule-boule/index.html) : ajout du skin Kofi 3D gratuit (visage marron foncé, tenue verte, 13 locs 3D sculptées & sac à dos rouge 3D) via bouton rapide 1-clic sur l'écran titre + Garde-robe + bot Kofi + synchro Multi P2P temps réel (LOOK / SYNC_LOOK)",
-    "Bouée Prout 3D Online : ajout du personnage Kofi 3D (tenue verte, visage marron foncé, 13 locs 3D & sac à dos rouge haut sur le dos) avec bouton toggle 1-clic persistant (boueeprout_skin) en Solo/Local et synchro Multi P2P Hôte/Clients (SKIN / MENU_ROSTER)",
-    "Conserve 100 % des correctifs P2P v28.2, de Roulé-Boulé 3D Online, de l'ancien Fall Guys Admin-Only et de tous les jeux BilIbA"
+    "Application complète du nouveau menu Arcade Pop (issu de menu-proto/) sur BilIbA : design Neo-Brutalist Arcade avec thèmes Clair & Sombre (sélecteur instantané persistant), zéro image IA (illustrations vectorielles SVG sur mesure)",
+    "Nouveau Bento interactif : carte Spotlight avec sélection de modes, stats live & accès Salon rapide + grille 3×2 filtrable (Tous / Multi P2P / FPS / Fun & Course) + navigation clavier (← → Entrée, double-clic)",
+    "Tous les jeux réunis dans le menu : Roulé-Boulé 3D, Counter-Strike: Source, Turbo Tacot 3D, Bouée Prout 3D, Breachline, Guimauves en bagarre & Fall Guys 3D (Ancien réservé Admin)",
+    "Vue dédiée Classement & Défis + Salon Express P2P temps réel (Public/Privé, chat, roster) + Amis en ligne avec invitations 1-clic & Comptes BilIbA unifiés (Clair & Sombre)"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"
