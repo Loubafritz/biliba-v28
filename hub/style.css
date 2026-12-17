@@ -1384,35 +1384,39 @@
   .ap-g-thumb svg { width: 100%; height: 100%; display: block; filter: var(--ap-art-filter); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
   .ap-g-card:hover .ap-g-thumb svg { transform: scale(1.04); }
 
-  /* Animated SVG vignettes (active in Spotlight & on game card hover/selection) */
+  /* Animated SVG vignettes — always alive in Spotlight & all game cards, extra energy on hover */
   .ap-spot-art svg *, .ap-g-thumb svg * { transform-box: fill-box; transform-origin: center; }
-  .ap-spot-art .svg-cs-reticle, .ap-g-card:hover .svg-cs-reticle, .ap-g-card.selected .svg-cs-reticle { animation: apCsSpin 7s linear infinite; }
-  .ap-spot-art .svg-cs-dot, .ap-g-card:hover .svg-cs-dot { animation: apPulse 1.3s ease-in-out infinite; }
-  .ap-spot-art .svg-rb-bean, .ap-g-card:hover .svg-rb-bean, .ap-g-card.selected .svg-rb-bean { animation: apHop 1.4s ease-in-out infinite; }
-  .ap-spot-art .svg-rb-sun, .ap-g-card:hover .svg-rb-sun { animation: apPulse 2.4s ease-in-out infinite; }
-  .ap-spot-art .svg-tt-car, .ap-g-card:hover .svg-tt-car, .ap-g-card.selected .svg-tt-car { animation: apKart 0.55s ease-in-out infinite; }
-  .ap-spot-art .svg-tt-lines, .ap-g-card:hover .svg-tt-lines, .ap-g-card.selected .svg-tt-lines { animation: apDash 0.7s linear infinite; }
-  .ap-spot-art .svg-bp-buoy, .ap-g-card:hover .svg-bp-buoy, .ap-g-card.selected .svg-bp-buoy { animation: apFloat 2.1s ease-in-out infinite; }
-  .ap-spot-art .svg-bp-wave, .ap-g-card:hover .svg-bp-wave { animation: apWave 2.6s ease-in-out infinite; }
-  .ap-spot-art .svg-bl-shield, .ap-g-card:hover .svg-bl-shield, .ap-g-card.selected .svg-bl-shield { animation: apPulse 1.8s ease-in-out infinite; }
-  .ap-spot-art .svg-gm-left, .ap-g-card:hover .svg-gm-left, .ap-g-card.selected .svg-gm-left { animation: apBrawlL 1.1s ease-in-out infinite; }
-  .ap-spot-art .svg-gm-right, .ap-g-card:hover .svg-gm-right, .ap-g-card.selected .svg-gm-right { animation: apBrawlR 1.1s ease-in-out infinite; }
-  .ap-spot-art .svg-gm-bolt, .ap-g-card:hover .svg-gm-bolt, .ap-g-card.selected .svg-gm-bolt { animation: apSpark 0.9s ease-in-out infinite; }
-  .ap-spot-art .svg-fg-bean, .ap-g-card:hover .svg-fg-bean, .ap-g-card.selected .svg-fg-bean { animation: apHop 1.5s ease-in-out infinite; }
+  .ap-spot-art .svg-cs-reticle, .ap-g-thumb .svg-cs-reticle { animation: apCsSpin 5s linear infinite; }
+  .ap-spot-art .svg-cs-dot, .ap-g-thumb .svg-cs-dot { animation: apPulse 1.1s ease-in-out infinite; }
+  .ap-spot-art .svg-rb-bean, .ap-g-thumb .svg-rb-bean { animation: apHop 1.15s ease-in-out infinite; }
+  .ap-spot-art .svg-rb-bumper, .ap-g-thumb .svg-rb-bumper { animation: apBumper 1.4s ease-in-out infinite; }
+  .ap-spot-art .svg-rb-sun, .ap-g-thumb .svg-rb-sun { animation: apPulse 2s ease-in-out infinite; }
+  .ap-spot-art .svg-tt-car, .ap-g-thumb .svg-tt-car { animation: apKart 0.45s ease-in-out infinite; }
+  .ap-spot-art .svg-tt-road, .ap-g-thumb .svg-tt-road { animation: apRoad 0.75s linear infinite; }
+  .ap-spot-art .svg-tt-lines, .ap-g-thumb .svg-tt-lines { animation: apDash 0.55s linear infinite; }
+  .ap-spot-art .svg-bp-buoy, .ap-g-thumb .svg-bp-buoy { animation: apFloat 1.7s ease-in-out infinite; }
+  .ap-spot-art .svg-bp-wave, .ap-g-thumb .svg-bp-wave { animation: apWave 2s ease-in-out infinite; }
+  .ap-spot-art .svg-bp-wave2, .ap-g-thumb .svg-bp-wave2 { animation: apWaveRev 2.3s ease-in-out infinite; }
+  .ap-spot-art .svg-bl-shield, .ap-g-thumb .svg-bl-shield { animation: apShield 1.6s ease-in-out infinite; }
+  .ap-spot-art .svg-gm-left, .ap-g-thumb .svg-gm-left { animation: apBrawlL 0.95s ease-in-out infinite; }
+  .ap-spot-art .svg-gm-right, .ap-g-thumb .svg-gm-right { animation: apBrawlR 0.95s ease-in-out infinite; }
+  .ap-spot-art .svg-gm-bolt, .ap-g-thumb .svg-gm-bolt { animation: apSpark 0.7s ease-in-out infinite; }
+  .ap-spot-art .svg-fg-bean, .ap-g-thumb .svg-fg-bean { animation: apHop 1.2s ease-in-out infinite; }
 
   @keyframes apCsSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-  @keyframes apPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
-  @keyframes apHop { 0%, 100% { transform: translateY(0px); } 45% { transform: translateY(-7px); } }
-  @keyframes apKart { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(3px, -2px); } }
-  @keyframes apDash { 0% { transform: translateX(0px); opacity: 1; } 100% { transform: translateX(-14px); opacity: 0.25; } }
-  @keyframes apFloat { 0%, 100% { transform: translateY(0px) rotate(-4deg); } 50% { transform: translateY(-6px) rotate(4deg); } }
-  @keyframes apWave { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(6px); } }
-  @keyframes apBrawlL { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(5px, -5px); } }
-  @keyframes apBrawlR { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(-5px, -5px); } }
-  @keyframes apSpark { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.18); } }
-  @media (prefers-reduced-motion: reduce) {
-    .ap-spot-art svg *, .ap-g-thumb svg * { animation: none !important; }
-  }
+  @keyframes apPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+  @keyframes apHop { 0%, 100% { transform: translateY(0px) scaleY(1); } 45% { transform: translateY(-16px) scaleY(1.04); } 80% { transform: translateY(2px) scaleY(0.95); } }
+  @keyframes apBumper { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+  @keyframes apKart { 0%, 100% { transform: translate(0px, 0px); } 50% { transform: translate(8px, -4px); } }
+  @keyframes apRoad { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 64; } }
+  @keyframes apDash { 0% { transform: translateX(12px); opacity: 0.2; } 50% { opacity: 1; } 100% { transform: translateX(-28px); opacity: 0; } }
+  @keyframes apFloat { 0%, 100% { transform: translateY(0px) rotate(-10deg); } 50% { transform: translateY(-12px) rotate(10deg); } }
+  @keyframes apWave { 0%, 100% { transform: translateX(-8px); } 50% { transform: translateX(10px); } }
+  @keyframes apWaveRev { 0%, 100% { transform: translateX(8px); } 50% { transform: translateX(-10px); } }
+  @keyframes apShield { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.14) rotate(4deg); } }
+  @keyframes apBrawlL { 0%, 100% { transform: translate(0px, 0px); } 45% { transform: translate(11px, -11px); } }
+  @keyframes apBrawlR { 0%, 100% { transform: translate(0px, 0px); } 45% { transform: translate(-11px, -11px); } }
+  @keyframes apSpark { 0%, 100% { opacity: 1; transform: scale(1) translateY(0); } 50% { opacity: 0.3; transform: scale(1.3) translateY(-4px); } }
 
   /* Guimauves 3D Online Sandbox Root */
   #gmRoot { position: fixed; inset: 0; z-index: 7500; display: none; background: #141022; overflow: hidden; }

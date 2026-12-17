@@ -1,10 +1,10 @@
 {
-  "version": "v28.7",
+  "version": "v28.8",
   "date": "2026-12-17",
-  "title": "Vignettes SVG vivantes + Multi P2P dans Guimauves en bagarre",
+  "title": "Vignettes SVG vraiment animées en continu + anti-cache",
   "notes": [
-    "Vignettes SVG animées 100 % code dans le Spotlight et au survol des cartes (viseur CS qui tourne, haricot Roulé-Boulé qui sautille, kart Turbo Tacot qui fonce, bouée qui tangue sur les vagues, bouclier Breachline pulsant, guimauves qui se battent)",
-    "Multi P2P Online 2–4 joueurs intégré dans Guimauves en bagarre (guimauves/hub.html, GM_NET / GM_BRIDGE) compatible avec le Salon Biliba : pseudos flottants 3D, physique Hôte autoritaire 30 Hz, toggle Bots IA ON/OFF, skins Kofi/Corail synchronisés et retour Biliba"
+    "Animations SVG continues (SMIL natif <animateTransform>/<animate> + CSS renforcé) sur les 7 images de jeux dans la grille ET dans le Spotlight : viseur CS rotatif + point pulsant, haricot Roulé-Boulé qui rebondit, kart Turbo Tacot qui fonce sur route défilante, bouée sur vagues en mouvement, bouclier Breachline flottant et guimauves qui sautillent avec éclair",
+    "Ajout du cache-busting (?v=28.8) sur hub/style.css, cs-source/cs-engine.js et hub/hub-controller.js dans index.html pour forcer le rechargement immédiat des styles et scripts mis à jour"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"
