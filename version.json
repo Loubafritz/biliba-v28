@@ -1,14 +1,13 @@
 {
-  "version": "v28.0",
-  "date": "2026-12-16",
-  "title": "Refonte Plein Écran, Invitations 1-Clic, Défis & Badges, Nouveaux Modes CS:S / Fall Guys / Turbo Tacot & Perf Auto",
+  "version": "v28.1",
+  "date": "2026-12-17",
+  "title": "Roulé-Boulé 3D Online (Nouveau Fall Guys Multi P2P) & Ancien Fall Guys réservé Admin",
   "notes": [
-    "Hub plein écran sans marges vides, invitations d'amis en 1 clic (toast temps réel) et Défis du jour + Badges déblocables sur les 4 jeux",
-    "CS:Source : fumée de canon, douilles/impacts augmentés, No-Scope & Wallbang, MVP enrichis, modes Scoutzknivez & Cache-Cache (Prop Hunt) — maps ouvertes d'origine conservées",
-    "Fall Guys 3D : 2 nouvelles épreuves (Hoop Daisy 2v2 & See Saw XL), choix libre d'équipe en salon P2P, podium 3D animé & Boutique Couronnes 3D",
-    "Turbo Tacot 3D : 4e circuit Glace-Néon Nocturne + fantôme du Record du Hub ; Bouée Prout 3D : comparaison live au Record du Hub",
-    "Architecture modulaire (src/ + npm run build -> index.html) & détection intelligente des FPS réels sur 2 secondes (Mode Lycée / Perf auto)"
+    "Nouveau Fall Guys 3D — Roulé-Boulé 3D intégré au Hub : 15 cartes (Marteaux, Tapis, Îles, Banquise, Marée Montante, Ventilos, Dalles Fondantes, Toupie, Pluie de Boulets, Patate Chaude, Zone Dorée, Chasse aux Étoiles, Gland d'Or, Dernière Dalle, Toupie Folle), agrippe, plonge, rebords, émotes, garde-robe & succès",
+    "Mode Multi P2P Online complet dans Roulé-Boulé 3D (2–8 joueurs + toggle Bots IA ON/OFF, physique locale 60 FPS sans rollback, pseudos 3D flottants, manches/dalles/boulets/étoiles/bombes/podium synchronisés & pause Client indépendante)",
+    "L'ancien Fall Guys 3D (Classique — 13 épreuves XL, 2v2, Boutique Couronnes) reste visible au menu BilIbA, désormais réservé exclusivement aux Administrateurs",
+    "Mise à jour de tous les liens officiels vers https://loubafritz.github.io/biliba/ et Loubafritz/biliba + conservation intégrale de toutes les nouveautés v28.0"
   ],
-  "downloadUrl": "https://loubafritz.github.io/BilIbA/",
-  "playUrl": "https://loubafritz.github.io/BilIbA/"
+  "downloadUrl": "https://loubafritz.github.io/biliba/",
+  "playUrl": "https://loubafritz.github.io/biliba/"
 }

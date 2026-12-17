@@ -1,19 +1,20 @@
-# BilIbA — CS:Source, Fall Guys 3D XL, Turbo Tacot 3D & Bouée Prout 3D Online (`v28.0`)
+# BilIbA — CS:Source, Roulé-Boulé 3D (Fall Guys Online), Turbo Tacot 3D & Bouée Prout 3D (`v28.1`)
 
-> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/BilIbA/`** (Hub plein écran, invitations d'amis en 1 clic, Défis du jour & Badges déblocables, accès sécurisé, présence en ligne en direct, vérification de version P2P, comptes joueurs sans email synchronisés en temps réel, Classement & Records globaux, Salons Multi P2P Publics & Privés pour les 4 jeux 3D Online !).
+> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Hub plein écran, invitations d'amis en 1 clic, Défis du jour & Badges déblocables, accès sécurisé, présence en ligne en direct, vérification de version P2P, comptes joueurs sans email synchronisés en temps réel, Classement & Records globaux, Salons Multi P2P Publics & Privés pour tous les jeux 3D Online !).
 
-- **Version actuelle** : `v28.0` (*Hub plein écran, invitations d'amis 1-clic, Défis & Badges, 8 modes CS:Source dont **Scoutzknivez** & **Cache-Cache (Prop Hunt)**, 13 maps Fall Guys 3D + **Hoop Daisy** / **See Saw XL** / Podium 3D / Boutique Couronnes, 4e circuit **Glace-Néon Nocturne** + Fantôme WR sur Turbo Tacot, comparaison WR live sur Bouée Prout et Mode Perf auto intelligent 2 s.*)
-- **Site officiel** : `https://loubafritz.github.io/BilIbA/`
-- **Dépôt GitHub** : `Loubafritz/BilIbA`
+- **Version actuelle** : `v28.1` (*Intégration complète du nouveau Fall Guys **Roulé-Boulé 3D** avec **Multi P2P Online 2–8 joueurs + Bots IA ON/OFF** (15 cartes, agrippe/plonge/rebords, garde-robe, succès, zéro rollback), ancien Fall Guys 3D Classique conservé au menu mais **réservé aux Administrateurs**, liens mis à jour vers `https://loubafritz.github.io/biliba/`, et 100 % des nouveautés `v28.0` conservées.*)
+- **Site officiel** : `https://loubafritz.github.io/biliba/`
+- **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de BilIbA)** :
   - **Accès Sécurisé & Domaine Officiel (`#hubDomainGate`, `#hubSecurityGate`)** : exécution restreinte exclusivement à `https://loubafritz.github.io`, accès protégé par authentification chiffrée, mode discret `F9`.
-  - **Hub Plein Écran, Comptes Unifiés, Invitations 1-Clic, Défis & Classement Temps Réel (`#hubAcctModal`, `#hubOnlineUsersList`, `#hubLeaderboardPanel`, `#hubChallengesSection`, `#hubInviteToast`, `#hubBannedOverlay`)** : création et connexion par **Pseudo + Mot de passe uniquement (sans email)**, liste en direct des personnes connectées avec bouton **📩 Inviter en 1 clic**, Défis quotidiens & Badges équipables sur les 4 jeux, profil unifié, blocage strict des salons en cas d'écart de version, et synchronisation temps réel (`EventSource` SSE + fallback polling) sans recharger la page.
-  - **Vérificateur de MÀJ (`window.HUB_UPDATER`, `#hubUpdateBanner`)** : vérifie automatiquement `version.json` et propose le rechargement instantané vers la dernière version en ligne.
+  - **Hub Plein Écran, Comptes Unifiés, Invitations 1-Clic, Défis & Classement Temps Réel (`#hubAcctModal`, `#hubOnlineUsersList`, `#hubLeaderboardPanel`, `#hubChallengesSection`, `#hubInviteToast`, `#hubBannedOverlay`)** : création et connexion par **Pseudo + Mot de passe uniquement (sans email)**, liste en direct des personnes connectées avec bouton **📩 Inviter en 1 clic**, Défis quotidiens & Badges équipables, profil unifié, blocage strict des salons en cas d'écart de version, et synchronisation temps réel (`EventSource` SSE + fallback polling) sans recharger la page.
+  - **Vérificateur de MÀJ (`window.HUB_UPDATER`, `#hubUpdateBanner`)** : vérifie automatiquement `version.json` sur `Loubafritz/biliba` et propose le rechargement instantané vers la dernière version en ligne.
   - **Counter-Strike: Source** : WebGL 2 (fallback WebGL 1) + Shadow Map 2048×2048 PCF 3×3 + Ciel volumétrique + post-processing HDR/Bloom/FXAA/MSAA/Godrays + rigging hiérarchique 3D des armes + fumée de canon, douilles/impacts augmentés, No-Scope (`⚡NS`) & Wallbang (`🧱WB`), MVP enrichis + **8 Modes** dont **🌙 Scoutzknivez** & **📦 Cache-Cache (Prop Hunt)** + détection Perf auto 2 s + Web Audio API + WebRTC P2P (2–8 humains, bots réglables, Free-Cam Spectateur / Caster).
-  - **Fall Guys 3D — 13 Grandes Maps XL + Équipes 2v2/Amis + Podium 3D + Boutique Couronnes (`FGWebGL`)** : 13 Épreuves XL dont **5 modes Équipes / Nouveaux** (*Fall Ball*, *Chasse à la Queue*, *Guerre des Dalles*, *Hoop Daisy 2v2*, *See Saw XL*) + Grand Show & Tournoi Équipes + choix libre d'équipe en salon P2P + Podium 3D animé + Boutique Couronnes (6 cosmétiques 3D) + 4 Difficultés dont `💀 Extrême` + toggle `🤖 Bots IA ON/OFF` + physique Client-Autoritaire 60 Hz sans rollback + détection Perf auto 2 s + WebRTC P2P (2–8 humains).
+  - **Roulé-Boulé 3D Online — Nouveau Fall Guys 3D (`ROULE_BOULE` / `RB_NET` / `#rbRoot`)** : Three.js r128 en sandbox isolée (`#rbBundleData`, `window.__RB_LS__`) + **15 Cartes** (*La Course des Marteaux*, *Le Tapis Infernal*, *Les Îles Volantes*, *La Banquise*, *La Marée Montante*, *Les Ventilateurs*, *Les Dalles Fondantes*, *La Toupie*, *Pluie de Boulets*, *La Patate Chaude*, *La Zone Dorée*, *Chasse aux Étoiles*, *Le Gland d'Or*, *Dernière Dalle*, *Toupie Folle*) + **6 Modes** (Course, Survie, Points, Équipes, Finales, Contre-la-montre + fantôme) + agrippe, plonge, rattrapage aux rebords, émotes `1/2/3`, garde-robe (chapeaux & motifs), 12 succès, musique & SFX procéduraux + **Multi P2P Online 2–8 humains (`RB_NET`)** avec physique locale Client-Autoritaire 60 FPS (zéro rollback), toggle `🤖 Bots IA ON/OFF` Hôte, pseudos 3D flottants, pause Client indépendante (`#rbClientPause`) et synchronisation des victoires/qualifications vers le compte & Classement BilIbA !
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET`)** : Three.js + Cannon-es Physique 3D en sandbox isolée + **4 Circuits** dont **❄️ Glace-Néon Nocturne** (arches néon cyan/magenta + charge de drift glace) + **Fantôme du Record du Hub** & HUD Δ temps réel + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET`)** : Three.js 3D optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + **comparaison live au Record du Hub (`#bpWrPill`)** + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
-- **Dernière mise à jour** : `v28.0` (**Hub Plein Écran, Invitations 1-Clic, Défis & Badges, Nouveaux Modes 4 Jeux & Perf Auto 2 s**).
+  - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `#hubCardFgLegacy`, `👑 ADMIN ONLY`)** : conservé visible dans le menu BilIbA avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
+- **Dernière mise à jour** : `v28.1` (**Roulé-Boulé 3D Online — Nouveau Fall Guys P2P & Ancien Fall Guys Admin-Only**).
 
 ---
 
@@ -27,42 +28,60 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
    - Ajouter une entrée dans le **Journal des versions (Changelog)** sans divulguer aucune information privée (mots de passe, règles internes d'administration, URL de base de données).
 3. **Ne JAMAIS écrire de mot de passe ou secret en clair dans `index.html`, `version.json`, `README.md` ou les Releases GitHub** :
    - Conserver le bloc `/*__HUB_LOCK_CFG_START__*/const HUB_LOCK_DEFAULT = { ... };/*__HUB_LOCK_CFG_END__*/` chiffré (PBKDF2-HMAC-SHA256).
-4. **Préserver 100 % du Portail Sécurisé, du Hub BilIbA & des 4 Jeux 3D Online** :
+4. **Préserver 100 % du Portail Sécurisé, du Hub BilIbA & de TOUS les Jeux 3D Online** :
    - **Domaine Officiel & Portail Sécurisé (`#hubDomainGate` / `#hubSecurityGate` / `window.HUB_LOCK` / `#hubPwdModal`)** : exécution en ligne uniquement sur `https://loubafritz.github.io`, `<title>` furtif avant déverrouillage, `<body class="hub-locked">`, PBKDF2-HMAC-SHA256, watchdog anti-DevTools sans boucle infinie (`observer.takeRecords()`), blocage anti-bruteforce persistant, et `#bossOverlay` (`z-index: 250000`) au-dessus du portail pour `F9` Discret.
-   - **Hub BilIbA (`#gameHub`)** (`window.ACTIVE_GAME = 'hub'`), **layout plein écran**, **invitations d'amis 1-clic (`#hubInviteToast`)**, **Défis & Badges (`#hubChallengesSection`)**, **Compte unifié temps réel (`#hubAcctPill` / `#hubAcctModal` / `#hubBannedOverlay`)**, **Salon Multi P2P partagé** (ne pas appeler `NET.reset()` lors des transitions Hub ↔ CS ↔ Fall Guys ↔ Turbo Tacot ↔ Bouée Prout tant que le salon est actif !), pseudo partagé, toast réseau global (`#globalNetToast`) et `F9` Mode Discret global.
+   - **Hub BilIbA (`#gameHub`)** (`window.ACTIVE_GAME = 'hub'`), **layout plein écran**, **invitations d'amis 1-clic (`#hubInviteToast`)**, **Défis & Badges (`#hubChallengesSection`)**, **Compte unifié temps réel (`#hubAcctPill` / `#hubAcctModal` / `#hubBannedOverlay`)**, **Salon Multi P2P partagé** (ne pas appeler `NET.reset()` lors des transitions Hub ↔ CS ↔ Roulé-Boulé ↔ Fall Guys ↔ Turbo Tacot ↔ Bouée Prout tant que le salon est actif !), pseudo partagé, toast réseau global (`#globalNetToast`) et `F9` Mode Discret global.
    - **Counter-Strike: Source** : maps ouvertes d'origine (`de_dust2`, `de_mirage`, `de_inferno`, etc.), rigging hiérarchique 3D des armes (`mat4TRS`), fumée de canon, No-Scope (`⚡NS`) & Wallbang (`🧱WB`), MVP enrichis, **8 modes** (dont `scoutz` & `prophunt` Cache-Cache), auto-perf 2 s respectant `gfxUserPinned`, skin Kofi, couronne de Louis, visualiseur de son Fortnite, `F5` 3e personne, surbrillance rouge ennemis, skin aléatoire par défaut, auto-export de profil, clic droit vendre, `Ctrl+Clic` drop, bouclier `Ctrl+D`, viseur AWP, fumigènes opaques, mécaniques utilitaires CS + Molotov, Ping 3D, Killcam, StatTrak™, Éditeur 3D Forge, Spectateur Pro & Free-Cam (`specCasterMode` + `SPEC_CASTER`).
-   - **Fall Guys 3D XL** : **13 Épreuves XL** (`course`, `whirligig`, `doordash`, `tiptoe`, `slimeclimb`, `jumpclub`, `hexagone`, `mountain`, `fallball`, `tailtag`, `powerpaint`, `hoopdaisy`, `seesaw`) + Grand Show & Tournoi Équipes 2v2/3v3/4v4, choix libre d'équipe en salon P2P (`TEAM_PREF` / `TEAM_ROSTER`), Podium 3D animé, **Boutique Couronnes (`FG_CROWN_SHOP`)**, auto-perf 2 s respectant `fgStats.gfxPinned`, 4 Difficultés (`chill`, `normal`, `pro`, `extreme`), Physique réelle v22 + Client-Authoritative v24.2 + Moteur Ultra HD v20, 11 skins dont Kofi & Louis, Emotes `1/2/3`, Spectateur live, Multi P2P 2–8 joueurs, Bots IA ON/OFF.
+   - **Roulé-Boulé 3D Online (Nouveau Fall Guys)** : `#rbRoot` (`z-index: 7500`), `#rbBundleData` (`type="text/plain"`, Base64 UTF-8 avec `window.__RB_LS__`, 15 cartes, garde-robe, succès, moteur `window.RB_NET` Client-Autoritaire 60 FPS, toggle Bots IA ON/OFF, pause Client `#rbClientPause`, `RB_PROGRESS`), `ROULE_BOULE` + `window.RB_BRIDGE` (`onHostInput`, `onHostEvent`, `onClientEvent`, `onClientState`, `onPeerLeft`), routage `NET` (`_rb`, `RB_EVENT`) et `CS_BRIDGE` (`broadcastRbState`, `sendRbInputToHost`). Ne pas casser la copie source standalone dans `roule-boule/index.html`.
+   - **Fall Guys 3D XL (Ancien — Admin Only)** : conservé dans le menu (`#hubCardFgLegacy`, `#hubPlayFgBtn`) et **strictement réservé aux Administrateurs** (`isSessionAdmin()` dans `refreshAccountUI`, `refreshPartyUI` et `launchFallGuys`). Conserve toutes ses **13 Épreuves XL** (`course`, `whirligig`, `doordash`, `tiptoe`, `slimeclimb`, `jumpclub`, `hexagone`, `mountain`, `fallball`, `tailtag`, `powerpaint`, `hoopdaisy`, `seesaw`), Grand Show & Tournoi Équipes 2v2/3v3/4v4, choix libre d'équipe, Podium 3D animé, Boutique Couronnes (`FG_CROWN_SHOP`), auto-perf 2 s, 4 Difficultés & Multi P2P.
    - **Turbo Tacot 3D Online** : `#ttRoot` (`z-index: 7500`), `#ttBundleData` (`type="text/plain"`, Base64 UTF-8 avec `window.__TT_LS__`, 4e circuit `neonice`, arches néon, Fantôme WR Hub & moteur `window.TT_NET`), `TURBO_TACOT` + `window.TT_BRIDGE` (`onHostInput`, `onHostEvent`, `onClientEvent`, `onClientState`, `onPeerLeft`), routage `NET` (`_tt`, `TT_EVENT`) et `CS_BRIDGE` (`broadcastTtState`, `sendTtInputToHost`).
    - **Bouée Prout 3D Online** : `#bpRoot` (`z-index: 7500`), `#bpBundleData` (`type="text/plain"`, Base64 UTF-8 avec `window.__BP_LS__`, correctif `buildRocks`, badge live WR Hub `#bpWrPill` + moteur `window.BP_NET` 120 Hz + `clientPaused`), `BOUEE_PROUT` + `window.BP_BRIDGE` (`onHostInput`, `onHostEvent`, `onClientEvent`, `onClientState`, `onPeerLeft`), routage `NET` (`_bp`, `BP_EVENT`) et `CS_BRIDGE` (`broadcastBpState`, `sendBpInputToHost`).
-5. **Conserver la structure mono-fichier (`index.html`) déployée sur GitHub Pages (`Loubafritz/BilIbA`)**.
-6. **Maintenir la parité Solo / Hôte / Client P2P** sur **les 4 jeux** (CS:Source, Fall Guys 3D XL, Turbo Tacot 3D Online et Bouée Prout 3D Online) et le lancement Hub (`HUB_LAUNCH` / `HUB_RETURN`).
-7. **Vérifier tous les blocs `<script>` en Node.js** avant de pousser sur `Loubafritz/BilIbA` (syntaxe + bundles Base64 + comportement temps réel des comptes + vérification GitHub Pages `HTTP 200`).
+5. **Conserver la structure mono-fichier (`index.html`) déployée sur GitHub Pages (`Loubafritz/biliba`)**.
+6. **Maintenir la parité Solo / Hôte / Client P2P** sur tous les jeux (CS:Source, Roulé-Boulé 3D Online, Turbo Tacot 3D Online, Bouée Prout 3D Online & Fall Guys Classic Admin) et le lancement Hub (`HUB_LAUNCH` / `HUB_RETURN`).
+7. **Vérifier tous les blocs `<script>` en Node.js** avant de pousser sur `Loubafritz/biliba` (syntaxe + bundles Base64 + garde Admin + vérification GitHub Pages `HTTP 200`).
 
 ---
 
 ## 🔐 Portail Sécurisé & Comptes Temps Réel (`#hubSecurityGate`, `#hubAcctModal`, `#hubBannedOverlay`)
 
-- **Exécution En Ligne Uniquement (`#hubDomainGate`)** : BilIbA fonctionne exclusivement sur `https://loubafritz.github.io/BilIbA/`.
+- **Exécution En Ligne Uniquement (`#hubDomainGate`)** : BilIbA fonctionne exclusivement sur `https://loubafritz.github.io/biliba/`.
 - **Chiffrement PBKDF2-HMAC-SHA256 (10 000 itérations)** : comparaison en temps constant (`ctEqual`), sel aléatoire 128 bits, **zéro mot de passe stocké en clair**.
-- **Anti-Bruteforce & Mode Furtif** : avant déverrouillage, `<title>` affiche `Portail Sécurisé — Authentification` et `<body class="hub-locked">` masque intégralement le Hub et les 4 jeux ; 5 tentatives erronées déclenchent un blocage progressif **30 s → 2 min → 5 min**.
+- **Anti-Bruteforce & Mode Furtif** : avant déverrouillage, `<title>` affiche `Portail Sécurisé — Authentification` et `<body class="hub-locked">` masque intégralement le Hub et les jeux ; 5 tentatives erronées déclenchent un blocage progressif **30 s → 2 min → 5 min**.
 - **Synchronisation Temps Réel (`EventSource` SSE + fallback polling)** : toute modification de statut (suspension, suppression, changement de rôle ou de politique d'accès) est appliquée **immédiatement** sur tous les clients connectés sans recharger la page, avec expulsion instantanée hors partie et affichage de l'écran dédié `#hubBannedOverlay`.
 
 ---
 
 ## 🕹️ Hub BilIbA Unifié (`#gameHub`), Comptes & Salon Multi P2P
 
-- **Compte unifié dans BilIbA (`#hubAcctPill` & `#hubAcctModal`)** : Connexion / Création (Pseudo + Mot de passe sans email) / Profil unifié (ELO CS + Kills + K/D + 👑 Couronnes & 🏅 Qualifications Fall Guys + Records Turbo Tacot & Bouée Prout + Badges débloqués) / Export `.json` / Code `CSSP1` / Import / Auto-Export dossier (`PROFILE_AUTO_SYNC`).
-- **Hub Plein Écran, Invitations 1-Clic & Défis/Badges (`#hubChallengesSection`, `#hubInviteToast`)** : interface plein écran sans marges latérales vides, bouton `📩 Inviter` sur chaque joueur en ligne avec toast temps réel (Rejoindre / Refuser), et 6 Défis du jour communs aux 4 jeux qui débloquent des badges équipables visibles dans le profil, la liste en ligne et le Classement.
-- **Salon Multi P2P partagé (`.hub-party-panel`)** : Créer un Salon (Public ou Code privé 4 chiffres), Rejoindre, Roster connecté avec badges de rang & ping, Chat du groupe, **alertes de départ/déconnexion temps réel (`LEAVE`, `PEER_LEFT`, `HOST_LEFT`, `beforeunload`, `#globalNetToast`)**. L'Hôte lance **Counter-Strike: Source**, **Fall Guys 3D XL**, **Turbo Tacot 3D Online** ou **Bouée Prout 3D Online** et tous les potes suivent automatiquement (`HUB_LAUNCH` / `HUB_RETURN`) et jouent ensemble sans jamais perdre la room !
+- **Compte unifié dans BilIbA (`#hubAcctPill` & `#hubAcctModal`)** : Connexion / Création (Pseudo + Mot de passe sans email) / Profil unifié (ELO CS + Kills + K/D + 👑 Couronnes & 🏅 Qualifications Roulé-Boulé / Fall Guys + Records Turbo Tacot & Bouée Prout + Badges débloqués) / Export `.json` / Code `CSSP1` / Import / Auto-Export dossier (`PROFILE_AUTO_SYNC`).
+- **Hub Plein Écran, Invitations 1-Clic & Défis/Badges (`#hubChallengesSection`, `#hubInviteToast`)** : interface plein écran sans marges latérales vides, bouton `📩 Inviter` sur chaque joueur en ligne avec toast temps réel (Rejoindre / Refuser), et 6 Défis du jour communs aux jeux qui débloquent des badges équipables visibles dans le profil, la liste en ligne et le Classement.
+- **Salon Multi P2P partagé (`.hub-party-panel`)** : Créer un Salon (Public ou Code privé 4 chiffres), Rejoindre, Roster connecté avec badges de rang & ping, Chat du groupe, **alertes de départ/déconnexion temps réel (`LEAVE`, `PEER_LEFT`, `HOST_LEFT`, `beforeunload`, `#globalNetToast`)**. L'Hôte lance **Counter-Strike: Source**, **Roulé-Boulé 3D**, **Turbo Tacot 3D Online**, **Bouée Prout 3D Online** (ou l'ancien Fall Guys pour les Admins) et tous les potes suivent automatiquement (`HUB_LAUNCH` / `HUB_RETURN`) et jouent ensemble sans jamais perdre la room !
 
 ### Bridges inter-jeux exposés sur `window`
 - **`window.HUB_LOCK`** *(gelé)* : `isUnlocked()`, `lockNow()`, `openPwdModal()`, `onPolicyUpdated()`
-- **`window.ACTIVE_GAME`** : `'hub' | 'cs' | 'fallguys' | 'turbotacot' | 'boueeprout'`
-- **`window.ARCADE_HUB`** : `openHub(notifyParty)`, `launchCS()`, `launchFallGuys()`, `launchTurboTacot()`, `launchBoueeProut()`, `onHostLaunchedGame(ev)`, `onHostReturnedHub()`, `refreshAll()`, `refreshStats()`, `refreshAccountUI()`, `refreshPartyUI()`, `bumpChallenge(id, n)`, `refreshChallengesUI()`, `onIncomingInvite(inv)`
-- **`window.CS_BRIDGE`** : Navigation, Comptes unifiés, Invitations 1-clic (`sendInvite`, `clearMyInvite`, `setAccountBadge`, `showToast`), Salon P2P & Transport Multi (`broadcastHubEvent`, `sendToHostEvent`, `sendToPeerEvent`, `broadcastFgState`, `sendFgInputToHost`, `broadcastTtState`, `sendTtInputToHost`, `broadcastBpState`, `sendBpInputToHost`, `getConnectedPeers`).
+- **`window.ACTIVE_GAME`** : `'hub' | 'cs' | 'rouleboule' | 'fallguys' | 'turbotacot' | 'boueeprout'`
+- **`window.ARCADE_HUB`** : `openHub(notifyParty)`, `launchCS()`, `launchRouleBoule()`, `launchFallGuys()` *(Admin-only)*, `launchTurboTacot()`, `launchBoueeProut()`, `onHostLaunchedGame(ev)`, `onHostReturnedHub()`, `refreshAll()`, `refreshStats()`, `refreshAccountUI()`, `refreshPartyUI()`, `bumpChallenge(id, n)`, `refreshChallengesUI()`, `onIncomingInvite(inv)`
+- **`window.CS_BRIDGE`** : Navigation, Comptes unifiés, Invitations 1-clic (`sendInvite`, `clearMyInvite`, `setAccountBadge`, `showToast`), Salon P2P & Transport Multi (`broadcastHubEvent`, `sendToHostEvent`, `sendToPeerEvent`, `broadcastRbState`, `sendRbInputToHost`, `broadcastFgState`, `sendFgInputToHost`, `broadcastTtState`, `sendTtInputToHost`, `broadcastBpState`, `sendBpInputToHost`, `getConnectedPeers`).
+- **`window.RB_BRIDGE`** : `{ ROULE_BOULE, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 - **`window.FG_BRIDGE`** : `{ FG, fgStats, FGSFX, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 - **`window.TT_BRIDGE`** : `{ TURBO_TACOT, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 - **`window.BP_BRIDGE`** : `{ BOUEE_PROUT, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
+
+---
+
+## 👑 Roulé-Boulé 3D Online — Nouveau Fall Guys Multi P2P (`#rbRoot`, `v28.1`)
+
+- **15 Cartes & 6 Modes** :
+  - **Courses** : *La Course des Marteaux*, *Le Tapis Infernal*, *Les Îles Volantes*, *La Banquise*, *Les Ventilateurs*.
+  - **Survie** : *La Marée Montante*, *Les Dalles Fondantes*, *La Toupie*, *Pluie de Boulets*, *La Patate Chaude*.
+  - **Points & Équipes** : *La Zone Dorée*, *Chasse aux Étoiles*.
+  - **Finales** : *Le Gland d'Or*, *Dernière Dalle*, *Toupie Folle*.
+  - **Contre-la-montre (Solo)** : fantôme & records par course.
+- **Physique & Gameplay** : saut avec coyote-time + jump-buffer, plongeon (`Maj`/`E`), agrippe (`F` / clic droit maintenu), rattrapage automatique aux rebords, émotes `1/2/3`, garde-robe (chapeaux + motifs + couleurs), 12 succès, musique & SFX WebAudio procéduraux, qualité auto-adaptative.
+- **100 % Multi P2P Online (`RB_NET`) compatible avec le Salon BilIbA** :
+  - **Physique Client-Autoritaire 60 FPS (Zéro Rollback)** : chaque Client simule sa boule localement à 60 FPS (pose envoyée à l'Hôte à 30 Hz via `_rb: 1`) ; l'Hôte arbitre les bots, dalles friables, boulets, étoiles, zone dorée, patate chaude, marée montante et qualifications (snapshots 25 Hz).
+  - **Toggle `🤖 Bots IA ON/OFF`** directement sur le menu de l'Hôte (partie complète à 24 boules avec bots ou duel 100 % humains entre potes !).
+  - **Pseudos 3D flottants lumineux** pour les amis en ligne (visibles jusqu'à 52 m, couronne `👑` pour Admins / Louis), synchronisation live de la garde-robe (`LOOK` / `SYNC_LOOK`), **pause locale Client indépendante (`#rbClientPause`)** qui ne fige jamais la partie, et remontée automatique des victoires/qualifications (`RB_PROGRESS`) vers le compte & Classement BilIbA !
 
 ---
 
@@ -91,11 +110,12 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ---
 
-## 👑 Fall Guys 3D XL — 13 Grandes Maps, Équipes 2v2, Podium 3D & Boutique (`#fgRoot`, Script 2)
+## 🏛️ Fall Guys 3D XL (Ancien — Réservé Administrateurs) (`#fgRoot`, Script 2)
 
+- **Accès restreint aux Administrateurs** (`#hubCardFgLegacy` + verrouillage UI/JS dans `ARCADE_HUB.launchFallGuys()`).
 - **13 Grandes Épreuves XL (+ Grand Show 5 Manches & Tournoi Équipes 2v2/3v3/4v4)** :
   - *Course Folle XL* (`250 m`), *Tourbillon Géant XL* (`245 m`), *Portes Folles XL* (`225 m`), *Pont de Verre / Tip Toe XL* (`145 m`), *Montée de Slime XL* (`215 m`), *Saut de la Mort XL* (`r = 16,5 m`, 3e poutre en Tryhard/Extrême), *Hex-A-Gone XL* (5 étages = **285 dalles**), *Montagne Couronne XL* (`210 m`), **⚽ Fall Ball** (Foot Géant 2v2+), **🦊 Chasse à la Queue**, **🎨 Guerre des Dalles**, **⭕ Hoop Daisy** (anneaux lumineux 2v2, +1 / Or +5) et **⚖️ See Saw XL** (7 bascules physiques inclinables).
-- **Choix libre d'équipe entre amis en salon P2P** (`🔵 Bleus` / `🩷 Roses` / `🎲 Auto`, aperçu en direct dans `#fgTeamRosterLive`), **Podium 3D animé** (Or / Argent / Bronze + Top 3 qui dansent sous les confettis), **🛍️ Boutique Couronnes** (6 cosmétiques 3D rendus sur ton haricot), **4 Difficultés (`Chill`, `Normal`, `Tryhard`, `💀 Extrême`)**, **détection FPS auto 2 s**, **Physique Vrai Fall Guys (`v22.0`)**, **Moteur Ultra HD (`v20.0`)** & **Multi P2P 2–8 joueurs**.
+- **Choix libre d'équipe entre amis en salon P2P**, **Podium 3D animé**, **🛍️ Boutique Couronnes**, **4 Difficultés**, **détection FPS auto 2 s**, **Physique Vrai Fall Guys (`v22.0`)**, **Moteur Ultra HD (`v20.0`)** & **Multi P2P 2–8 joueurs**.
 
 ---
 
@@ -113,17 +133,22 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 | Contexte / Touche | Action |
 | :--- | :--- |
-| **Global** : `F9` | Mode Discret (Boss Screen) actif partout (Hub BilIbA, CS, Fall Guys, Turbo Tacot & Bouée Prout) |
+| **Global** : `F9` | Mode Discret (Boss Screen) actif partout (Hub BilIbA, CS, Roulé-Boulé, Fall Guys, Turbo Tacot & Bouée Prout) |
+| **Roulé-Boulé 3D Online** : `ZQSD`/`WASD` / `Espace` / `Maj` ou `E` / `F` ou Clic D maintenu / Glisser souris / `1 2 3` / `Tab` / `Échap` | Bouger / Sauter / Plonger / Agripper / Caméra / Émotes / Joueur suivant (spectateur) / Pause |
 | **Bouée Prout 3D Online** : `ZQSD` ou Flèches / `Espace` ou `F` / `Retour arrière` / `Échap` ou `P` / `M` | Se placer autour de la bouée / Prouter (propulsion + Méga Prout coop) / Réapparaître / Pause / Son |
 | **Turbo Tacot 3D Online** : `ZQSD` ou Flèches / `Espace` / `E` ou `Maj` / `C` / `R` / `P` ou `Échap` / `M` / `N` | Conduire / Déraper (Mini-Turbo) / Utiliser Objet (`S` = derrière) / Rétroviseur / Respawn piste / Pause / Son / Musique |
-| **Fall Guys 3D XL** : `ZQSD` / `Espace` / `Shift` ou `Clic D` ou `Ctrl` / **Maintenir `E` ou `Clic G`** / `1 2 3` / `M` / `Échap` | Courir / Sauter (Jump Buffer) / Plonger (Jump-Dive + Glissade ventre) / Attraper (Hold-Grab + POP) & Rebord / Emotes / Musique / Pause |
+| **Fall Guys 3D XL (Ancien)** : `ZQSD` / `Espace` / `Shift` ou `Clic D` ou `Ctrl` / **Maintenir `E` ou `Clic G`** / `1 2 3` / `M` / `Échap` | Courir / Sauter (Jump Buffer) / Plonger (Jump-Dive + Glissade ventre) / Attraper (Hold-Grab + POP) & Rebord / Emotes / Musique / Pause |
 | **CS:Source** : `ZQSD` / `Ctrl` / `Espace` / `B` / `F` / `E` / `F1` / `F2` / `H` / `F5` / `²` | Déplacement / Accroupir (`Ctrl+D` bloqué) / Saut / Achat / Inspecter (ou changer d'objet en Cache-Cache) / Utiliser (ou verrouiller en Cache-Cache) / Autobuy / Rebuy / Ping 3D / 3e personne / Console |
 
 ---
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v28.0` (Actuelle — Hub Plein Écran, Invitations 1-Clic, Défis & Badges, Nouveaux Modes 4 Jeux & Perf Auto 2 s)** :
+- **`v28.1` (Actuelle — Roulé-Boulé 3D Online Nouveau Fall Guys Multi P2P & Ancien Fall Guys Admin-Only)** :
+  - **Nouveau Fall Guys 3D : Roulé-Boulé 3D Online (`#rbRoot`, `ROULE_BOULE`, `RB_NET`, `RB_BRIDGE`)** : intégration complète de `roule-boule` en sandbox isolée Base64 avec pont de stockage `window.__RB_LS__`, 15 cartes (Courses, Survie, Points, Équipes, Finales, Contre-la-montre), garde-robe, 12 succès et **mode Multi P2P Online 2–8 joueurs** compatible avec le Salon BilIbA (physique Client-Autoritaire 60 FPS sans rollback, toggle `🤖 Bots IA ON/OFF`, pseudos 3D flottants, pause Client indépendante, synchronisation victoires/qualifications vers le compte & Classement BilIbA).
+  - **Ancien Fall Guys 3D réservé aux Administrateurs (`#hubCardFgLegacy`)** : l'ancien Fall Guys 3D Classic reste visible dans le menu BilIbA avec badge `👑 ADMIN ONLY`, verrouillé dans l'interface et bloqué en JS pour les comptes non-administrateurs.
+  - **Liens officiels mis à jour** : passage intégral vers `https://loubafritz.github.io/biliba/` et `Loubafritz/biliba` + conservation 100 % des fonctionnalités `v28.0`.
+- **`v28.0` (Hub Plein Écran, Invitations 1-Clic, Défis & Badges, Nouveaux Modes 4 Jeux & Perf Auto 2 s)** :
   - **Hub plein écran & Social** : suppression des marges vides latérales, panneaux CS:Source et Fall Guys élargis, **invitations d'amis en 1 clic (`📩 Inviter`)** avec toast temps réel (`#hubInviteToast`), et **Défis du jour + Badges déblocables** (`#hubChallengesSection`) partagés sur les 4 jeux et affichés dans le profil, la liste en ligne et le Classement.
   - **Counter-Strike: Source** : fumée de canon, limites douilles & impacts augmentées, détection **No-Scope (`⚡NS`)** & **Wallbang (`🧱WB`)**, raisons **MVP** enrichies (Clutch, Ninja Defuse, Headshots, ACE, Cache-Cache), et **2 nouveaux modes** (**🌙 Scoutzknivez** gravité lunaire & **📦 Cache-Cache / Prop Hunt**). *(Les maps ouvertes d'origine sont intégralement conservées.)*
   - **Fall Guys 3D XL** : **2 nouvelles épreuves** (**⭕ Hoop Daisy 2v2** & **⚖️ See Saw XL** — 13 maps au total), **choix libre d'équipe entre amis** en salon P2P (`TEAM_PREF` / `TEAM_ROSTER`), **Podium 3D animé** (Or / Argent / Bronze + Top 3 qui dansent sous les confettis) et **🛍️ Boutique Couronnes** (6 cosmétiques 3D rendus sur ton haricot).
