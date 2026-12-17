@@ -1,8 +1,8 @@
-# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.9`)
+# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.10`)
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon P2P** temps réel, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.9` (*Vignettes SVG animées au survol/sélection, yeux Guimauves corrigés, contour de sélection à la couleur du jeu, grille sans filtres ni badges P2P/joueurs et titre « Biliba » !*)
+- **Version actuelle** : `v28.10` (*Correctif contour unique propre sur la carte de jeu sélectionnée à la couleur du jeu !*)
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de Biliba)** :
@@ -16,7 +16,7 @@
   - **Guimauves en bagarre Online (`GUIMAUVES` / `GM_NET` / `#gmRoot` / `guimauves/hub.html`)** : brawler 3D physique sur 4 arènes avec skin Kofi, désormais jouable en **Solo ou Multi P2P 2–4 joueurs** depuis le Salon Biliba (pseudos 3D flottants, physique Hôte 30 Hz, toggle `🤖 Bots IA ON/OFF`, skins synchronisés). *(La copie solo autonome `guimauves/index.html` reste intacte.)*
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.9` (**Animations au survol/clic, yeux Guimauves corrigés, contour couleur du jeu & grille épurée**).
+- **Dernière mise à jour** : `v28.10` (**Contour unique propre sur la carte sélectionnée**).
 
 ---
 
@@ -159,7 +159,9 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v28.9` (Actuelle — Animations au survol/clic, yeux Guimauves corrigés, contour couleur du jeu & grille épurée)** :
+- **`v28.10` (Actuelle — Contour unique propre sur la carte sélectionnée)** :
+  - **Suppression du double contour** (`outline` + `outline-offset`) sur `.ap-g-card.selected` dans `hub/style.css` : la carte sélectionnée affiche désormais une seule bordure nette à la couleur du jeu.
+- **`v28.9` (Animations au survol/clic, yeux Guimauves corrigés, contour couleur du jeu & grille épurée)** :
   - **Animations SVG au survol ou à la sélection uniquement** : les vignettes de la grille restent calmes au repos et s'animent dès le passage de la souris ou le clic sur un jeu (ainsi que dans la grande vignette du Spotlight).
   - **Yeux & sourire de Guimauves en bagarre corrigés** : suppression de `transform-box: fill-box` global sur `svg *` (qui décalait le corps tourné) et regroupement du corps + yeux + sourire dans le même groupe rotatif pour les deux guimauves.
   - **Contour de sélection assorti à la couleur du jeu (`--card-accent`)** : CS:Source en orange, Roulé-Boulé en bleu, Turbo Tacot en rouge, Bouée Prout en vert turquoise, Breachline en indigo, Guimauves en ambre et Fall Guys en violet.

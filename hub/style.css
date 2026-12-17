@@ -1378,8 +1378,7 @@
   .ap-g-card.selected {
     box-shadow: var(--ap-shadow); background: var(--ap-card-selected);
     border-color: var(--card-accent, var(--ap-accent));
-    outline: 2.5px solid var(--card-accent, var(--ap-accent));
-    outline-offset: 1px;
+    outline: none;
   }
   .ap-g-card.locked-admin { opacity: 0.72; border-style: dashed; }
   .ap-g-thumb { height: 78px; position: relative; border-bottom: 2px solid var(--ap-line); overflow: hidden; }
