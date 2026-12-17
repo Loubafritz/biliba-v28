@@ -1,13 +1,13 @@
-# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.8`)
+# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.9`)
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon P2P** temps réel, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.8` (*Correctif animations continues des vignettes SVG — SMIL natif + CSS sur toutes les cartes et le Spotlight + cache-busting `?v=28.8` sur CSS/JS !*)
+- **Version actuelle** : `v28.9` (*Vignettes SVG animées au survol/sélection, yeux Guimauves corrigés, contour de sélection à la couleur du jeu, grille sans filtres ni badges P2P/joueurs et titre « Biliba » !*)
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de Biliba)** :
   - **Accès Sécurisé & Domaine Officiel (`#hubDomainGate`, `#hubSecurityGate`)** : exécution restreinte exclusivement à `https://loubafritz.github.io`, accès protégé par authentification chiffrée, raccourci discret `F9`.
-  - **Nouveau Menu Arcade Pop (`#gameHub`, `window.HUB_AP`) — Thèmes Clair & Sombre** : design Neo-Brutalist Arcade (polices *Space Grotesk*, *Plus Jakarta Sans*, *JetBrains Mono*, fond tramé, **vignettes vectorielles SVG animées en continu zéro image IA**), 2 vues (`Jeux` + `Classement & Défis`), sélecteur **☀ Clair / ☾ Sombre** (`localStorage['biliba_arcade_theme']`), Spotlight dynamique, filtres (`Tous` / `Multi P2P` / `FPS` / `Fun & Course`), navigation clavier (`←` `→` `Entrée`, double-clic), Salon P2P temps réel, Amis en ligne avec bouton `📩 Inviter`, Comptes Biliba sans email & Panel Admin.
+  - **Nouveau Menu Arcade Pop (`#gameHub`, `window.HUB_AP`) — Thèmes Clair & Sombre** : design Neo-Brutalist Arcade (polices *Space Grotesk*, *Plus Jakarta Sans*, *JetBrains Mono*, fond tramé, **vignettes vectorielles SVG animées au survol/sélection zéro image IA**), 2 vues (`Jeux` + `Classement & Défis`), sélecteur **☀ Clair / ☾ Sombre** (`localStorage['biliba_arcade_theme']`), Spotlight dynamique, contour de carte à la couleur du jeu, navigation clavier (`←` `→` `Entrée`, double-clic), Salon P2P temps réel, Amis en ligne avec bouton `📩 Inviter`, Comptes Biliba sans email & Panel Admin.
   - **Vérificateur de MÀJ (`window.HUB_UPDATER`, `#hubUpdateBanner`)** : vérifie automatiquement `version.json` sur `Loubafritz/biliba` et affiche le bandeau de mise à jour dès qu'une nouvelle version est publiée.
   - **Counter-Strike: Source (`cs-source/cs-engine.js`)** : WebGL 2 (fallback WebGL 1) + Shadow Map 2048×2048 PCF 3×3 + Ciel volumétrique + post-processing HDR/Bloom/FXAA/MSAA/Godrays + rigging hiérarchique 3D des armes + fumée de canon, douilles/impacts augmentés, No-Scope (`⚡NS`) & Wallbang (`🧱WB`), MVP enrichis + **8 Modes** dont **🌙 Scoutzknivez** & **📦 Cache-Cache (Prop Hunt)** + détection Perf auto 2 s + Web Audio API + WebRTC P2P (2–8 humains, bots réglables, Free-Cam Spectateur / Caster).
   - **Roulé-Boulé 3D Online — Nouveau Fall Guys 3D (`ROULE_BOULE` / `RB_NET` / `#rbRoot` / `roule-boule/hub.html`)** : Three.js r128 chargé à la demande en sandbox isolée (`window.__RB_LS__`) + **15 Cartes** + **6 Modes** + agrippe, plonge, rattrapage aux rebords, émotes `1/2/3`, garde-robe (**skin 🟢 Kofi 3D gratuit avec locs + sac rouge + accès rapide 1-clic**), 12 succès, musique & SFX procéduraux + **Multi P2P Online 2–8 humains (`RB_NET`)** avec physique locale Client-Autoritaire 60 FPS (zéro rollback), toggle `🤖 Bots IA ON/OFF` Hôte, pseudos 3D flottants, pause Client indépendante (`#rbClientPause`) et synchronisation des victoires/qualifications vers le compte & Classement Biliba !
@@ -16,7 +16,7 @@
   - **Guimauves en bagarre Online (`GUIMAUVES` / `GM_NET` / `#gmRoot` / `guimauves/hub.html`)** : brawler 3D physique sur 4 arènes avec skin Kofi, désormais jouable en **Solo ou Multi P2P 2–4 joueurs** depuis le Salon Biliba (pseudos 3D flottants, physique Hôte 30 Hz, toggle `🤖 Bots IA ON/OFF`, skins synchronisés). *(La copie solo autonome `guimauves/index.html` reste intacte.)*
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.8` (**Vignettes SVG vraiment animées en continu + anti-cache**).
+- **Dernière mise à jour** : `v28.9` (**Animations au survol/clic, yeux Guimauves corrigés, contour couleur du jeu & grille épurée**).
 
 ---
 
@@ -159,7 +159,12 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v28.8` (Actuelle — Vignettes SVG vraiment animées en continu + anti-cache)** :
+- **`v28.9` (Actuelle — Animations au survol/clic, yeux Guimauves corrigés, contour couleur du jeu & grille épurée)** :
+  - **Animations SVG au survol ou à la sélection uniquement** : les vignettes de la grille restent calmes au repos et s'animent dès le passage de la souris ou le clic sur un jeu (ainsi que dans la grande vignette du Spotlight).
+  - **Yeux & sourire de Guimauves en bagarre corrigés** : suppression de `transform-box: fill-box` global sur `svg *` (qui décalait le corps tourné) et regroupement du corps + yeux + sourire dans le même groupe rotatif pour les deux guimauves.
+  - **Contour de sélection assorti à la couleur du jeu (`--card-accent`)** : CS:Source en orange, Roulé-Boulé en bleu, Turbo Tacot en rouge, Bouée Prout en vert turquoise, Breachline en indigo, Guimauves en ambre et Fall Guys en violet.
+  - **Grille & titre épurés** : suppression de la barre de catégories (`Tous` / `Multi P2P` / `FPS` / `Fun & Course`), des badges `P2P`/`DIRECT`, des pastilles `1–8`/`5v5`, et titre de la page simplifié en **`Biliba`**.
+- **`v28.8` (Vignettes SVG vraiment animées en continu + anti-cache)** :
   - **Animations SVG continues et visibles immédiatement** sur les **7 vignettes de jeux** (grille + Spotlight), sans dépendre du survol ni être bloquées par le cache ou `prefers-reduced-motion` : double moteur **SMIL natif (`<animateTransform>` / `<animate>`) + CSS** (viseur CS rotatif + point pulsant, haricot Roulé-Boulé qui rebondit, kart Turbo Tacot qui fonce sur route défilante, bouée sur vagues en mouvement, bouclier Breachline flottant et guimauves qui sautillent avec éclair).
   - **Cache-busting (`?v=28.8`)** ajouté sur `hub/style.css`, `cs-source/cs-engine.js` et `hub/hub-controller.js` dans `index.html` pour garantir le chargement immédiat des nouvelles versions dans le navigateur.
 - **`v28.7` (Vignettes SVG vivantes + Multi P2P dans Guimauves en bagarre)** :

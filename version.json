@@ -1,10 +1,13 @@
 {
-  "version": "v28.8",
+  "version": "v28.9",
   "date": "2026-12-17",
-  "title": "Vignettes SVG vraiment animées en continu + anti-cache",
+  "title": "Animations au survol/clic, yeux Guimauves corrigés, contour couleur du jeu & grille épurée",
   "notes": [
-    "Animations SVG continues (SMIL natif <animateTransform>/<animate> + CSS renforcé) sur les 7 images de jeux dans la grille ET dans le Spotlight : viseur CS rotatif + point pulsant, haricot Roulé-Boulé qui rebondit, kart Turbo Tacot qui fonce sur route défilante, bouée sur vagues en mouvement, bouclier Breachline flottant et guimauves qui sautillent avec éclair",
-    "Ajout du cache-busting (?v=28.8) sur hub/style.css, cs-source/cs-engine.js et hub/hub-controller.js dans index.html pour forcer le rechargement immédiat des styles et scripts mis à jour"
+    "Vignettes SVG animées uniquement au survol ou à la sélection du jeu (plus d'animation permanente sur les cartes inactives)",
+    "Correction de la position des yeux et du sourire sur la guimauve blanche dans la vignette Guimauves en bagarre",
+    "Contour de la carte sélectionnée automatiquement assorti à la couleur d'accent du jeu et de son bouton Jouer (CS orange, Roulé-Boulé bleu, Turbo Tacot rouge, etc.)",
+    "Suppression de la barre de catégories (Tous / Multi P2P / FPS / Fun & Course), des badges P2P/DIRECT sur les vignettes et des pastilles de joueurs (1-8 / 5v5)",
+    "Titre de la page navigateur simplifié en « Biliba »"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"
