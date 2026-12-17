@@ -1,11 +1,10 @@
 {
-  "version": "v28.6",
+  "version": "v28.7",
   "date": "2026-12-17",
-  "title": "Menu Biliba épuré : moins de texte, barre du haut simplifiée & Spotlight allégé",
+  "title": "Vignettes SVG vivantes + Multi P2P dans Guimauves en bagarre",
   "notes": [
-    "Titre corrigé partout en « Biliba » (finition propre dans la barre du haut et l'onglet navigateur)",
-    "Barre du haut allégée : pilule compte simplifiée (couronne + pseudo + badge ADMIN uniquement, sans #ID / ELO / Kills), suppression de la case Pseudo redondante, du bouton MÀJ (le bandeau reste automatique) et du bouton cadenas",
-    "Carte Spotlight et menu épurés : suppression des tags de modes, de la ligne de stats encombrante et des sous-textes superflus, descriptions raccourcies à 1 phrase"
+    "Vignettes SVG animées 100 % code dans le Spotlight et au survol des cartes (viseur CS qui tourne, haricot Roulé-Boulé qui sautille, kart Turbo Tacot qui fonce, bouée qui tangue sur les vagues, bouclier Breachline pulsant, guimauves qui se battent)",
+    "Multi P2P Online 2–4 joueurs intégré dans Guimauves en bagarre (guimauves/hub.html, GM_NET / GM_BRIDGE) compatible avec le Salon Biliba : pseudos flottants 3D, physique Hôte autoritaire 30 Hz, toggle Bots IA ON/OFF, skins Kofi/Corail synchronisés et retour Biliba"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"
