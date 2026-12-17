@@ -1,22 +1,22 @@
-# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.12`)
+# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.13`)
 
-> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon P2P** temps réel, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
+> **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon Multi P2P / Relais Cloud** temps réel cross-réseau, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.12` (*Panel Admin, Mot de passe du Hub, bandeau MÀJ et tous les sous-menus 100 % harmonisés au style Arcade Pop Clair & Sombre !*)
+- **Version actuelle** : `v28.13` (*Multi cross-réseau fiable via Trickle ICE + Relais Cloud HTTPS/443, lancement direct sans flash, « Personnes connectées », « Invité » sans `#ID` et retrait F9 !*)
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
-- **Modules inclus (tous 100 % compatibles avec le Salon Multi P2P de Biliba)** :
-  - **Accès Sécurisé & Domaine Officiel (`#hubDomainGate`, `#hubSecurityGate`)** : exécution restreinte exclusivement à `https://loubafritz.github.io`, accès protégé par authentification chiffrée, raccourci discret `F9`.
-  - **Nouveau Menu Arcade Pop (`#gameHub`, `window.HUB_AP`) — Thèmes Clair & Sombre** : design Neo-Brutalist Arcade (polices *Space Grotesk*, *Plus Jakarta Sans*, *JetBrains Mono*, fond tramé, **vignettes vectorielles SVG animées au survol/sélection zéro image IA**), 2 vues (`Jeux` + `Classement & Défis`), sélecteur **☀ Clair / ☾ Sombre** (`localStorage['biliba_arcade_theme']`), Spotlight dynamique, contour de carte à la couleur du jeu, navigation clavier (`←` `→` `Entrée`, double-clic), Salon P2P temps réel, Amis en ligne avec bouton `📩 Inviter`, Comptes Biliba sans email & Panel Admin.
+- **Modules inclus (tous 100 % compatibles avec le Salon Multi de Biliba)** :
+  - **Domaine Officiel & Portail Optionnel (`#hubDomainGate`, `#hubSecurityGate`)** : exécution restreinte exclusivement à `https://loubafritz.github.io`, accès direct au Hub par défaut.
+  - **Nouveau Menu Arcade Pop (`#gameHub`, `window.HUB_AP`) — Thèmes Clair & Sombre** : design Neo-Brutalist Arcade (polices *Space Grotesk*, *Plus Jakarta Sans*, *JetBrains Mono*, fond tramé, **vignettes vectorielles SVG animées au survol/sélection zéro image IA**), 2 vues (`Jeux` + `Classement & Défis`), sélecteur **☀ Clair / ☾ Sombre** (`localStorage['biliba_arcade_theme']`), Spotlight dynamique, contour de carte à la couleur du jeu, navigation clavier (`←` `→` `Entrée`, double-clic), Salon Multi P2P + Relais Cloud temps réel, **Personnes connectées** (`Invité` pour les visiteurs sans compte) avec bouton `📩 Inviter`, Comptes Biliba sans email ni `#ID` visible & Panel Admin.
   - **Vérificateur de MÀJ (`window.HUB_UPDATER`, `#hubUpdateBanner`)** : vérifie automatiquement `version.json` sur `Loubafritz/biliba` et affiche le bandeau de mise à jour dès qu'une nouvelle version est publiée.
-  - **Counter-Strike: Source (`cs-source/cs-engine.js`)** : WebGL 2 (fallback WebGL 1) + Shadow Map 2048×2048 PCF 3×3 + Ciel volumétrique + post-processing HDR/Bloom/FXAA/MSAA/Godrays + rigging hiérarchique 3D des armes + fumée de canon, douilles/impacts augmentés, No-Scope (`⚡NS`) & Wallbang (`🧱WB`), MVP enrichis + **8 Modes** dont **🌙 Scoutzknivez** & **📦 Cache-Cache (Prop Hunt)** + détection Perf auto 2 s + Web Audio API + WebRTC P2P (2–8 humains, bots réglables, Free-Cam Spectateur / Caster).
+  - **Counter-Strike: Source (`cs-source/cs-engine.js`)** : WebGL 2 (fallback WebGL 1) + Shadow Map 2048×2048 PCF 3×3 + Ciel volumétrique + post-processing HDR/Bloom/FXAA/MSAA/Godrays + rigging hiérarchique 3D des armes + fumée de canon, douilles/impacts augmentés, No-Scope (`⚡NS`) & Wallbang (`🧱WB`), MVP enrichis + **8 Modes** dont **🌙 Scoutzknivez** & **📦 Cache-Cache (Prop Hunt)** + détection Perf auto 2 s + Web Audio API + WebRTC P2P + Relais Cloud (2–8 humains, bots réglables, Free-Cam Spectateur / Caster).
   - **Roulé-Boulé 3D Online — Nouveau Fall Guys 3D (`ROULE_BOULE` / `RB_NET` / `#rbRoot` / `roule-boule/hub.html`)** : Three.js r128 chargé à la demande en sandbox isolée (`window.__RB_LS__`) + **15 Cartes** + **6 Modes** + agrippe, plonge, rattrapage aux rebords, émotes `1/2/3`, garde-robe (**skin 🟢 Kofi 3D gratuit avec locs + sac rouge + accès rapide 1-clic**), 12 succès, musique & SFX procéduraux + **Multi P2P Online 2–8 humains (`RB_NET`)** avec physique locale Client-Autoritaire 60 FPS (zéro rollback), toggle `🤖 Bots IA ON/OFF` Hôte, pseudos 3D flottants, pause Client indépendante (`#rbClientPause`) et synchronisation des victoires/qualifications vers le compte & Classement Biliba !
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET` / `turbo-tacot/index.html`)** : Three.js + Cannon-es Physique 3D chargé à la demande en sandbox isolée + **4 Circuits** dont **❄️ Glace-Néon Nocturne** + **Fantôme du Record du Hub** & HUD Δ temps réel + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET` / `bouee-prout/index.html`)** : Three.js 3D chargé à la demande et optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + **skin 🟢 Kofi 3D jouable (locs + sac rouge, persistant & synchronisé en Multi P2P)** + **comparaison live au Record du Hub (`#bpWrPill`)** + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
   - **Guimauves en bagarre Online (`GUIMAUVES` / `GM_NET` / `#gmRoot` / `guimauves/hub.html`)** : brawler 3D physique sur 4 arènes avec skin Kofi, désormais jouable en **Solo ou Multi P2P 2–4 joueurs** depuis le Salon Biliba (pseudos 3D flottants, physique Hôte 30 Hz, toggle `🤖 Bots IA ON/OFF`, skins synchronisés). *(La copie solo autonome `guimauves/index.html` reste intacte.)*
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.12` (**Panel Admin & tous les sous-menus en style Arcade Pop Clair & Sombre**).
+- **Dernière mise à jour** : `v28.13` (**Multi cross-réseau fiable Trickle ICE + Relais Cloud, lancement direct sans flash, UI épurée & retrait F9**).
 
 ---
 
@@ -137,7 +137,6 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 | Contexte / Touche | Action |
 | :--- | :--- |
-| **Global** : `F9` | Mode Discret (Boss Screen) actif partout (Hub BilIbA, CS, Roulé-Boulé, Fall Guys, Turbo Tacot & Bouée Prout) |
 | **Roulé-Boulé 3D Online** : `ZQSD`/`WASD` / `Espace` / `Maj` ou `E` / `F` ou Clic D maintenu / Glisser souris / `1 2 3` / `Tab` / `Échap` | Bouger / Sauter / Plonger / Agripper / Caméra / Émotes / Joueur suivant (spectateur) / Pause |
 | **Bouée Prout 3D Online** : `ZQSD` ou Flèches / `Espace` ou `F` / `Retour arrière` / `Échap` ou `P` / `M` | Se placer autour de la bouée / Prouter (propulsion + Méga Prout coop) / Réapparaître / Pause / Son |
 | **Turbo Tacot 3D Online** : `ZQSD` ou Flèches / `Espace` / `E` ou `Maj` / `C` / `R` / `P` ou `Échap` / `M` / `N` | Conduire / Déraper (Mini-Turbo) / Utiliser Objet (`S` = derrière) / Rétroviseur / Respawn piste / Pause / Son / Musique |
@@ -160,7 +159,14 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ## 📜 Journal des versions (Changelog)
 
-- **`v28.12` (Actuelle — Panel Admin & tous les sous-menus au style Arcade Pop Clair & Sombre)** :
+### v28.13 (17/12/2026)
+- **Lancement direct sans flash d'écran** : la fenêtre d'accès sécurisé ne s'affiche plus brièvement au chargement par défaut, ouvrant directement le menu Biliba.
+- **Multijoueur cross-réseau fiable sur tous les jeux** : ajout de **Trickle ICE (`CAND`)**, horodatage serveur pour éliminer le décalage d'horloge en signalisation, pool ICE étendu (`iceCandidatePoolSize: 6` + STUN Google/Cloudflare) et **Relais Cloud HTTPS/443 automatique** si le P2P direct est bloqué par un pare-feu ou NAT strict.
+- **État de connexion réel du salon** : affichage de `⏳ CONNEXION…` / `⏳ Connexion au salon #… en cours…` tant que le tunnel n'est pas relié, puis confirmation de connexion (ou badge `☁️ RELAIS CLIENT`).
+- **Menu en ligne & comptes épurés** : bloc renommé **« Personnes connectées »**, visiteurs sans compte affichés en **« Invité »** (au lieu de « Vous ») et suppression complète des identifiants `#ID` (`#1`, `#2`, etc.) sur les comptes et l'interface d'administration.
+- **Retrait de `F9`** : suppression complète de la touche `F9` et des boutons associés dans le Hub et les jeux.
+
+- **`v28.12` (Panel Admin & tous les sous-menus au style Arcade Pop Clair & Sombre)** :
   - **Panel Admin (`#hubAdminModal`) 100 % Arcade Pop (Clair & Sombre)** : suppression de toutes les couleurs sombres codées en dur (en-tête, onglets, KPIs, filtres, lignes de comptes dynamiques, inspecteur, création manuelle, switches Paramètres et onglet Cloud) pour suivre exactement le thème Clair ou Sombre du menu, sans aucun lag.
   - **Tous les autres sous-menus harmonisés Arcade Pop** : fenêtre **Mot de passe Biliba (`#hubPwdModal`)**, **Bandeau de MÀJ (`#hubUpdateBanner`)**, **Barre Impersonate (`#hubImpersonateBar`)** et **Notification compte banni (`#hubBannedOverlay`, sans blur GPU)**.
 - **`v28.11` (Modales Connexion/Compte/Admin sans lag + style Arcade Pop épuré)** :

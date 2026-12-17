@@ -12,11 +12,17 @@
       document.documentElement.dataset.theme = (_t === 'dark' || _t === 'light') ? _t : 'light';
     } catch (_) { document.documentElement.dataset.theme = 'light'; }
   </script>
-<title>Portail Sécurisé — Authentification</title>
+<title>Biliba</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%23f59e0b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%230b1220' font-family='sans-serif' font-weight='900'%3EB%3C/text%3E%3C/svg%3E" />
-<link rel="stylesheet" href="hub/style.css?v=28.12">
+<link rel="stylesheet" href="hub/style.css?v=28.13">
 </head>
-<body class="hub-locked">
+<body>
+<script>
+  try {
+    const _p = JSON.parse(localStorage.getItem('arcade_hub_policy_v26') || 'null');
+    if (_p && _p.hubPasswordEnabled === true) document.body.classList.add('hub-locked');
+  } catch (_) {}
+</script>
 <div id="hubDomainGate" class="gate-hidden" role="dialog" aria-modal="true" aria-label="Accès en ligne requis">
   <div class="hub-gate-card" style="max-width:460px;text-align:center;">
     <div class="hub-gate-head">
@@ -33,7 +39,7 @@
 <!-- =========================================================================
      HUB SECURITY GATE (v27.4 — PBKDF2-HMAC-SHA256 + Anti-DOM-Tamper Watchdog)
      ========================================================================= -->
-<div id="hubSecurityGate" role="dialog" aria-modal="true" aria-label="Authentification requise">
+<div id="hubSecurityGate" class="gate-hidden" role="dialog" aria-modal="true" aria-label="Authentification requise">
   <form id="hubGateForm" class="hub-gate-card" autocomplete="off">
     <div class="hub-gate-head">
       <div class="hub-gate-ico">🛡️</div>
@@ -52,8 +58,7 @@
     <button id="hubGateSubmit" class="hub-gate-btn" type="submit">🔓 Déverrouiller</button>
     <div class="hub-gate-foot">
       <span>PBKDF2-SHA256 • 10 000 tours</span>
-      <button id="hubGateBossBtn" class="hub-gate-f9" type="button">Discret [F9]</button>
-    </div>
+      </div>
   </form>
 </div>
 <div id="globalNetToast" aria-live="polite"></div>
@@ -269,10 +274,9 @@
       <div style="display:flex;gap:5px;margin-bottom:8px;">
         <button id="menuMuteBtn" class="seg-btn" style="flex:1;padding:6px 4px;">🔊 Son [M]</button>
         <button id="menuFsBtn" class="seg-btn" style="padding:6px 7px;" title="Plein écran">⛶</button>
-        <button id="menuBossBtn" class="seg-btn" style="flex:1;padding:6px 4px;border-color:#72a8ff;color:#b8d8ff;">📘 Discret [F9]</button>
       </div>
       <div><strong>v27.5 BilIbA :</strong> CS:Source + Fall Guys XL + 🏎️ Turbo Tacot + 🛟 Bouée Prout 3D Online !</div>
-      <div style="margin-top:4px;">En jeu : <span class="kbd">F9</span> Faux cours • <span class="kbd">M</span> Muet • <span class="kbd">F5</span> TPS • <span class="kbd">²</span> Console.</div>
+      <div style="margin-top:4px;">En jeu : <span class="kbd">M</span> Muet • <span class="kbd">F5</span> TPS • <span class="kbd">²</span> Console.</div>
     </div>
   </div>
 
@@ -828,7 +832,7 @@
             <div><span class="kbd">F5</span> Caméra 3e personne (TPS) / 1re personne (FPS)</div>
             <div><span class="kbd">Spectateur</span> <span class="kbd">Espace</span> Free-Cam • <span class="kbd">X</span> Rayons X • <span class="kbd">G</span> Trajectoires grenades</div>
             <div><span class="kbd">Éditeur Forge</span> <span class="kbd">Clic D</span> Caméra • <span class="kbd">ZQSD</span> Voler • <span class="kbd">Clic G</span> Placer • <span class="kbd">R</span> Tourner • <span class="kbd">Ctrl+Z</span> Annuler</div>
-            <div><span class="kbd">M</span> Son ON/OFF • <span class="kbd">F9</span> Mode Discret (faux cours Maths/NSI)</div>
+            <div><span class="kbd">M</span> Son ON/OFF</div>
           </div>
         </div>
 
@@ -901,7 +905,7 @@
   <div class="vgui-panel" style="max-width:500px;">
     <div class="vgui-header">
       <div class="vgui-title">Pause — Counter-Strike: Source</div>
-      <div id="pauseMapLabel" class="vgui-subtitle">de_dust2 • v28.12</div>
+      <div id="pauseMapLabel" class="vgui-subtitle">de_dust2 • v28.13</div>
     </div>
     <div class="vgui-body" style="display:flex;flex-direction:column;gap:10px;">
       <div id="pauseQuickChange" class="settings-row" style="margin-bottom:0;gap:8px;">
@@ -973,7 +977,6 @@
         <label style="cursor:pointer;" title="Visualisateur de son style Fortnite"><input id="pauseSoundVisChk" type="checkbox" checked /> Visu Son</label>
         <button id="pauseMuteBtn" class="seg-btn">🔇 Muet [M]</button>
         <button id="pauseFsBtn" class="seg-btn" title="Plein écran">⛶ Écran</button>
-        <button id="pauseBossBtn" class="seg-btn" style="border-color:#72a8ff;color:#b8d8ff;">📘 Discret [F9]</button>
       </div>
       <button id="resumeBtn" class="primary-btn">Reprendre la partie</button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -1009,7 +1012,7 @@
   </div>
 </div>
 
-<!-- Discreet Classroom Boss Screen [F9] -->
+<!-- Secondary Overlay Container -->
 <div id="bossOverlay">
   <div class="boss-top">
     <div><strong>ENT Lycée • Mathématiques &amp; NSI</strong> — Fiche de révision : Dérivation, Suites &amp; Algorithme de Newton</div>
@@ -1141,10 +1144,10 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
   </div>
 </div>
 
-<script src="cs-source/cs-engine.js?v=28.12"></script>
+<script src="cs-source/cs-engine.js?v=28.13"></script>
 
 <!-- =========================================================================
-     BILIBA — MENU ARCADE POP UNIFIÉ (CLAIR & SOMBRE) (v28.12)
+     BILIBA — MENU ARCADE POP UNIFIÉ (CLAIR & SOMBRE) (v28.13)
      ========================================================================= -->
 <div id="gameHub" class="open">
   <div class="ap-wrap">
@@ -1153,7 +1156,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
     <header class="ap-topbar">
       <div class="ap-top-left">
         <a class="ap-brand-badge" href="#" id="apBrandHome" aria-label="Biliba Accueil">
-          <span class="ap-brand-dot"></span> Biliba <span class="ap-ver-tag">v28.12</span>
+          <span class="ap-brand-dot"></span> Biliba <span class="ap-ver-tag">v28.13</span>
         </a>
         <nav class="ap-nav-pills" role="tablist" aria-label="Navigation principale">
           <button type="button" class="ap-nav-pill active" data-apview="games" role="tab" aria-selected="true">Jeux</button>
@@ -1172,7 +1175,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
           <span id="hubAcctRank" class="hub-acct-rank" style="display:none">ADMIN</span>
         </button>
 
-        <input id="hubNickInput" type="hidden" value="Vous" />
+        <input id="hubNickInput" type="hidden" value="Invité" />
 
         <button type="button" id="hubAdminBtn" class="hub-icon-btn" style="display:none;background:var(--ap-yellow);color:#16181D;border-color:#16181D;" title="Panel Administrateur">👑<span class="lbl">Admin</span></button>
         <button type="button" id="hubChangePwdBtn" class="hub-icon-btn" style="display:none" title="Changer le mot de passe du Hub">🔐</button>
@@ -1285,7 +1288,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 
             <div class="hub-roster-hd"><span>👥 Groupe</span><span id="hubPartyCount">1 / 8</span></div>
             <div id="hubPartyRoster" class="hub-roster-list">
-              <div class="hub-roster-row"><span>👤 Vous</span><span style="color:var(--ap-muted);font-size:11px">Prêt</span></div>
+              <div class="hub-roster-row"><span>👤 Invité</span><span style="color:var(--ap-muted);font-size:11px">Prêt</span></div>
             </div>
             <div id="hubPartyChatLog" class="hub-chat-log"></div>
             <div class="hub-row">
@@ -1296,7 +1299,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 
           <div class="ap-box" id="hubOnlineUsersWrap">
             <div class="ap-box-head">
-              <span class="ap-box-title">Amis en ligne</span>
+              <span class="ap-box-title">Personnes connectées</span>
               <span class="ap-chip"><span id="hubOnlineCount">1</span> actif(s)</span>
             </div>
             <div id="hubOnlineUsersList" class="hub-online-list">
@@ -1536,7 +1539,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
       <div id="hubAdminKpis" class="hub-admin-kpis"></div>
 
       <div class="hub-admin-filters">
-        <input id="hubAdminSearch" class="hub-input" type="text" placeholder="🔍 Rechercher par pseudo ou #ID…" style="flex:1;min-width:190px;" />
+        <input id="hubAdminSearch" class="hub-input" type="text" placeholder="🔍 Rechercher par pseudo…" style="flex:1;min-width:190px;" />
         <button class="hub-admin-fbtn active" data-af="all">Tous</button>
         <button class="hub-admin-fbtn" data-af="admin">👑 Admins</button>
         <button class="hub-admin-fbtn" data-af="player">👤 Joueurs</button>
@@ -1579,7 +1582,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
       <div id="hubAdminList" class="hub-admin-list"></div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:2px solid var(--ap-soft-line);">
-        <span style="font-size:11.5px;color:var(--ap-muted);font-weight:600;">🛡️ Le profil ID #1 (Fondateur) est protégé.</span>
+        <span style="font-size:11.5px;color:var(--ap-muted);font-weight:600;">🛡️ Le profil Fondateur est protégé.</span>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <button id="hubAdminExportDbBtn" class="hub-btn-ghost" style="font-size:12px;">💾 Sauvegarder (.json)</button>
           <button id="hubAdminImportDbBtn" class="hub-btn-ghost" style="font-size:12px;">📂 Restaurer DB</button>
@@ -1694,7 +1697,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
     <div class="fg-panel">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
         <div>
-          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL (ANCIEN — ADMIN) • v28.12 (13 MAPS)</span></div>
+          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL (ANCIEN — ADMIN) • v28.13 (13 MAPS)</span></div>
           <div id="fgMenuStats" style="font-size:12.5px;color:#ffe47a;font-weight:800;margin-top:4px;">👑 0 Couronne • 🏅 0 Qualifications • Pseudo : Vous</div>
           <div id="fgMenuPartyInfo" style="display:none;font-size:12px;color:#8ef5c2;font-weight:800;margin-top:3px;"></div>
         </div>
@@ -1875,7 +1878,6 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 <div id="ttRoot">
   <div id="ttTopBar">
     <button id="ttBackHubBtn" style="border-color:#4ee2ff;color:#c8f4ff;">🕹️ Retour BilIbA</button>
-    <button id="ttBossBtn" style="border-color:rgba(114,168,255,0.6);color:#c2dcff;">📘 Discret [F9]</button>
   </div>
   <div id="ttMount"></div>
 </div>
@@ -1886,7 +1888,6 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 <div id="bpRoot">
   <div id="bpTopBar">
     <button id="bpBackHubBtn" style="border-color:#7bd94a;color:#dcffca;">🕹️ Retour BilIbA</button>
-    <button id="bpBossBtn" style="border-color:rgba(114,168,255,0.6);color:#c2dcff;">📘 Discret [F9]</button>
   </div>
   <div id="bpMount"></div>
 </div>
@@ -1898,19 +1899,18 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 <div id="rbRoot">
   <div id="rbTopBar">
     <button id="rbBackHubBtn" style="border-color:#4ee2ff;color:#c8f4ff;">🕹️ Retour BilIbA</button>
-    <button id="rbBossBtn" style="border-color:rgba(114,168,255,0.6);color:#c2dcff;">📘 Discret [F9]</button>
   </div>
   <div id="rbMount"></div>
 </div>
 <!-- Extracted to roule-boule/hub.html -->
 
 <!-- =========================================================================
-     GUIMAUVES EN BAGARRE — MULTI P2P ONLINE ROOT (v28.12)
+     GUIMAUVES EN BAGARRE — MULTI P2P ONLINE ROOT (v28.13)
      ========================================================================= -->
 <div id="gmRoot">
   <div id="gmMount"></div>
 </div>
 
-<script src="hub/hub-controller.js?v=28.12"></script>
+<script src="hub/hub-controller.js?v=28.13"></script>
 </body>
 </html>

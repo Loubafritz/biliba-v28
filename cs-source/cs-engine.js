@@ -2,7 +2,7 @@
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.12';
+const GAME_VERSION = 'v28.13';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -10536,7 +10536,7 @@ window.addEventListener('keydown', (e) => {
   // Always block Ctrl/Cmd + gameplay shortcuts (e.g. Ctrl+D crouch+strafe right!) so browser dialogs NEVER pop up
   if (e.ctrlKey || e.metaKey) {
     const k = (e.key || '').toLowerCase();
-    if (e.code !== 'F12' && e.code !== 'F9' && (BLOCKED_CTRL_CODES.has(e.code) || BLOCKED_CTRL_KEYS.has(k))) {
+    if (e.code !== 'F12' && (BLOCKED_CTRL_CODES.has(e.code) || BLOCKED_CTRL_KEYS.has(k))) {
       e.preventDefault();
     }
   }
@@ -10608,12 +10608,6 @@ function placeTacticalPing() {
 }
 
 window.addEventListener('keydown', (e) => {
-  // Discreet Classroom Boss Key [F9] (always works immediately across ALL games in the Hub!)
-  if (e.code === 'F9') {
-    e.preventDefault();
-    toggleBossMode();
-    return;
-  }
   if (window.HUB_LOCK && !window.HUB_LOCK.isUnlocked()) return;
   if (window.ACTIVE_GAME && window.ACTIVE_GAME !== 'cs') return;
   if (game.bossMode) return;
@@ -10999,18 +10993,28 @@ async function decodeSDP(str) {
   return { type: obj.t, sdp: obj.s };
 }
 
-function waitIceGather(pc, timeoutMs = 2200) {
+function waitIceGather(pc, timeoutMs = 900) {
   return new Promise(resolve => {
-    if (pc.iceGatheringState === 'complete') { resolve(); return; }
+    if (!pc || pc.iceGatheringState === 'complete') { resolve(); return; }
     let done = false;
-    const finish = () => { if (!done) { done = true; resolve(); } };
-    const timer = setTimeout(finish, timeoutMs);
-    pc.onicegatheringstatechange = () => {
-      if (pc.iceGatheringState === 'complete') { clearTimeout(timer); finish(); }
+    let timer = null;
+    const onState = () => {
+      if (pc.iceGatheringState === 'complete') finish();
     };
-    pc.onicecandidate = (e) => {
-      if (!e.candidate) { clearTimeout(timer); finish(); }
+    const onCand = (e) => {
+      if (!e.candidate) finish();
     };
+    const finish = () => {
+      if (done) return;
+      done = true;
+      if (timer) { clearTimeout(timer); timer = null; }
+      try { pc.removeEventListener('icegatheringstatechange', onState); } catch (_) {}
+      try { pc.removeEventListener('icecandidate', onCand); } catch (_) {}
+      resolve();
+    };
+    timer = setTimeout(finish, timeoutMs);
+    pc.addEventListener('icegatheringstatechange', onState);
+    pc.addEventListener('icecandidate', onCand);
   });
 }
 
@@ -11022,14 +11026,14 @@ function getSignalCloudUrl(topic) {
 
 function sigClear(topic) {
   const url = getSignalCloudUrl(topic);
-  if (!url) return;
-  try { fetch(url, { method: 'DELETE', keepalive: true }).catch(() => {}); } catch (_) {}
+  if (!url) return Promise.resolve();
+  try { return fetch(url, { method: 'DELETE', keepalive: true }).catch(() => {}); } catch (_) { return Promise.resolve(); }
 }
 
 async function sigPost(topic, obj) {
   const cloudUrl = getSignalCloudUrl(topic);
   if (cloudUrl) {
-    const body = JSON.stringify({ _t: Date.now(), p: obj });
+    const body = JSON.stringify({ _t: { '.sv': 'timestamp' }, p: obj });
     let lastErr = null;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -11063,7 +11067,6 @@ function sigSubscribe(topic, onMsg, onOpen, onErr) {
     let failCount = 0;
     let pollBusy = false;
     const seen = new Set();
-    const minTs = Date.now() - 8000;
     let es = null;
 
     const markOpen = () => {
@@ -11075,7 +11078,6 @@ function sigSubscribe(topic, onMsg, onOpen, onErr) {
 
     const deliverEntry = (key, val) => {
       if (closed || !key || seen.has(key) || !val || typeof val !== 'object' || !val.p) return;
-      if (typeof val._t === 'number' && val._t < minTs) { seen.add(key); return; }
       seen.add(key);
       try { onMsg(val.p); } catch (_) {}
     };
@@ -11116,7 +11118,7 @@ function sigSubscribe(topic, onMsg, onOpen, onErr) {
       } catch (_) { es = null; }
     }
 
-    // Channel 2: Lightweight polling backup (750 ms) — guarantees delivery even if firewall kills SSE
+    // Channel 2: Lightweight polling backup (700 ms) — guarantees delivery even if firewall kills SSE
     const pollOnce = async () => {
       if (closed || pollBusy) return;
       pollBusy = true;
@@ -11139,7 +11141,7 @@ function sigSubscribe(topic, onMsg, onOpen, onErr) {
       }
     };
     pollOnce();
-    const pollTimer = setInterval(pollOnce, 750);
+    const pollTimer = setInterval(pollOnce, 700);
 
     return {
       close() {
@@ -11165,6 +11167,234 @@ function sigSubscribe(topic, onMsg, onOpen, onErr) {
   return es;
 }
 
+/* --- FIREBASE CLOUD RELAY TRANSPORT (HTTPS/443 FALLBACK WHEN DIRECT WEBRTC IS BLOCKED) --- */
+function getRelayCloudBase(code) {
+  const base = (typeof ACCOUNTS !== 'undefined' && ACCOUNTS.getCloudUrl) ? ACCOUNTS.getCloudUrl() : '';
+  if (!base || !code) return '';
+  return base + '/arcade_hub_v26/relay/' + encodeURIComponent(String(code));
+}
+
+function makeRelayEventSender(url) {
+  let closed = false;
+  let queue = [];
+  let sending = false;
+  const flush = async () => {
+    if (closed || sending || queue.length === 0) return;
+    sending = true;
+    try {
+      while (!closed && queue.length > 0) {
+        const batch = queue.splice(0, 12);
+        const body = JSON.stringify({ _t: { '.sv': 'timestamp' }, b: batch });
+        try {
+          await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: body.length < 60000,
+            body
+          });
+        } catch (_) {}
+      }
+    } finally {
+      sending = false;
+      if (!closed && queue.length > 0) flush();
+    }
+  };
+  return {
+    get readyState() { return closed ? 'closed' : 'open'; },
+    send(raw) {
+      if (closed || raw == null) return;
+      queue.push(String(raw));
+      if (queue.length > 120) queue.splice(0, queue.length - 120);
+      flush();
+    },
+    close() { closed = true; queue.length = 0; }
+  };
+}
+
+function makeRelayStateSender(url, minIntervalMs = 65) {
+  let closed = false;
+  let busy = false;
+  let pending = null;
+  let lastSentAt = 0;
+  let seq = 0;
+  let timer = null;
+  const pump = async () => {
+    if (closed || busy || pending == null) return;
+    const wait = minIntervalMs - (Date.now() - lastSentAt);
+    if (wait > 0) {
+      if (!timer) timer = setTimeout(() => { timer = null; pump(); }, wait);
+      return;
+    }
+    busy = true;
+    const raw = pending;
+    pending = null;
+    lastSentAt = Date.now();
+    seq++;
+    try {
+      await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ s: seq, d: raw })
+      });
+    } catch (_) {}
+    busy = false;
+    if (!closed && pending != null) pump();
+  };
+  return {
+    get readyState() { return closed ? 'closed' : 'open'; },
+    send(raw) {
+      if (closed || raw == null) return;
+      pending = String(raw);
+      pump();
+    },
+    close() {
+      closed = true;
+      pending = null;
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+  };
+}
+
+function relaySubscribeEvents(url, onRaw) {
+  let closed = false;
+  let sseAlive = false;
+  let pollBusy = false;
+  const seen = new Set();
+  let es = null;
+
+  const deliverEntry = (key, val) => {
+    if (closed || !key || seen.has(key) || !val || typeof val !== 'object') return;
+    seen.add(key);
+    if (seen.size > 400) {
+      const it = seen.values();
+      for (let i = 0; i < 150; i++) { const n = it.next(); if (n.done) break; seen.delete(n.value); }
+    }
+    if (Array.isArray(val.b)) {
+      for (const item of val.b) { try { onRaw(item); } catch (_) {} }
+    } else if (typeof val.d === 'string') {
+      try { onRaw(val.d); } catch (_) {}
+    }
+  };
+  const deliverMap = (obj) => {
+    if (!obj || typeof obj !== 'object') return;
+    const entries = Object.entries(obj).sort((a, b) => ((a[1] && a[1]._t) || 0) - ((b[1] && b[1]._t) || 0));
+    for (const [k, v] of entries) deliverEntry(k, v);
+  };
+
+  if (typeof EventSource !== 'undefined') {
+    try {
+      es = new EventSource(url);
+      es.onopen = () => { sseAlive = true; };
+      es.addEventListener('put', (e) => {
+        if (closed) return;
+        sseAlive = true;
+        try {
+          const d = JSON.parse(e.data);
+          if (!d || d.data == null) return;
+          if (d.path === '/') deliverMap(d.data);
+          else if (typeof d.path === 'string' && d.path.startsWith('/')) {
+            const k = d.path.slice(1).split('/')[0];
+            deliverEntry(k, d.data);
+          }
+        } catch (_) {}
+      });
+      es.addEventListener('patch', (e) => {
+        if (closed) return;
+        sseAlive = true;
+        try {
+          const d = JSON.parse(e.data);
+          if (d && d.path === '/' && d.data) deliverMap(d.data);
+        } catch (_) {}
+      });
+      es.onerror = () => { sseAlive = false; };
+    } catch (_) { es = null; }
+  }
+
+  const pollOnce = async () => {
+    if (closed || pollBusy || sseAlive) return;
+    pollBusy = true;
+    try {
+      const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data === 'object') deliverMap(data);
+      }
+    } catch (_) {}
+    finally { pollBusy = false; }
+  };
+  const pollTimer = setInterval(pollOnce, 600);
+
+  return {
+    close() {
+      closed = true;
+      clearInterval(pollTimer);
+      if (es) { try { es.close(); } catch (_) {} es = null; }
+    }
+  };
+}
+
+function relaySubscribeState(url, onRaw) {
+  let closed = false;
+  let sseAlive = false;
+  let pollBusy = false;
+  let lastSeq = -1;
+  let es = null;
+
+  const deliverVal = (val) => {
+    if (closed || !val || typeof val !== 'object' || typeof val.d !== 'string') return;
+    const s = Number(val.s || 0);
+    if (s <= lastSeq) return;
+    lastSeq = s;
+    try { onRaw(val.d); } catch (_) {}
+  };
+
+  if (typeof EventSource !== 'undefined') {
+    try {
+      es = new EventSource(url);
+      es.onopen = () => { sseAlive = true; };
+      es.addEventListener('put', (e) => {
+        if (closed) return;
+        sseAlive = true;
+        try {
+          const d = JSON.parse(e.data);
+          if (d && (d.path === '/' || d.path === '') && d.data) deliverVal(d.data);
+        } catch (_) {}
+      });
+      es.addEventListener('patch', (e) => {
+        if (closed) return;
+        sseAlive = true;
+        try {
+          const d = JSON.parse(e.data);
+          if (d && d.data) deliverVal(d.data);
+        } catch (_) {}
+      });
+      es.onerror = () => { sseAlive = false; };
+    } catch (_) { es = null; }
+  }
+
+  const pollOnce = async () => {
+    if (closed || pollBusy || sseAlive) return;
+    pollBusy = true;
+    try {
+      const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (data) deliverVal(data);
+      }
+    } catch (_) {}
+    finally { pollBusy = false; }
+  };
+  const pollTimer = setInterval(pollOnce, 250);
+
+  return {
+    close() {
+      closed = true;
+      clearInterval(pollTimer);
+      if (es) { try { es.close(); } catch (_) {} es = null; }
+    }
+  };
+}
+
 let _globalNetToastTimer = null;
 function showGlobalNetToast(text, kind = 'warn') {
   const el = document.getElementById('globalNetToast');
@@ -11178,6 +11408,7 @@ window.showGlobalNetToast = showGlobalNetToast;
 
 const NET = {
   role: 'SOLO', // 'SOLO' | 'HOST' | 'CLIENT'
+  transport: 'P2P', // 'P2P' | 'RELAY'
   roomCode: '',
   roomName: 'Salon BilIbA CS:S',
   roomPass: '',
@@ -11186,13 +11417,25 @@ const NET = {
   _publishedCode: '',
   clientReady: false,
   roomES: null,
-  peers: new Map(), // Host: cid -> { cid, name, teamPref, assignedTeam, playerId, pc, dcState, dcEvents, connected, rttMs }
+  _hostRelayEventsES: null,
+  _hostRelayStateES: null,
+  _hostRelayStateSender: null,
+  _keepaliveTimer: null,
+  peers: new Map(), // Host: cid -> { cid, name, teamPref, assignedTeam, playerId, pc, dcState, dcEvents, connected, transport, pendingCands, remoteDescSet, lastSeenAt, leftNotified, rttMs }
   offlinePeerCid: null,
   // Client side:
   clientCid: '',
   pc: null,
   dcState: null,
   dcEvents: null,
+  pendingCands: [],
+  remoteDescSet: false,
+  _relayFallbackTimer: null,
+  _relaySafetyTimer: null,
+  _relayTriggered: false,
+  _clientRelayEventsES: null,
+  _clientRelayStateES: null,
+  lastHostSeenAt: 0,
   connected: false,
   _hostLeftNotified: false,
   rttMs: 2,
@@ -11319,29 +11562,250 @@ const NET = {
     if (window.HUB_UPDATER && window.HUB_UPDATER.check) window.HUB_UPDATER.check(false);
   },
 
+  _ensureKeepalive() {
+    if (this._keepaliveTimer) return;
+    this._keepaliveTimer = setInterval(() => {
+      if (this.role === 'HOST') {
+        const now = Date.now();
+        const nowT = performance.now();
+        for (const peer of [...this.peers.values()]) {
+          if (!peer.connected) continue;
+          if (peer.transport === 'RELAY' && (now - (peer.lastSeenAt || now)) > 20000) {
+            this.handlePeerDisconnected(peer, 'left');
+            continue;
+          }
+          this.sendEventTo(peer.cid, { type: 'PING', t: nowT, rtt: peer.rttMs });
+        }
+      } else if (this.role === 'CLIENT' && this.connected && this.transport === 'RELAY') {
+        if ((Date.now() - (this.lastHostSeenAt || Date.now())) > 22000 && !this._hostLeftNotified) {
+          this.handleHostDisconnected();
+        }
+      }
+    }, 3000);
+  },
+
+  _ensureHostRelay() {
+    const base = getRelayCloudBase(this.roomCode);
+    if (!base) return false;
+    if (!this._hostRelayStateSender) {
+      this._hostRelayStateSender = makeRelayStateSender(base + '/st_h.json', 65);
+    }
+    if (!this._hostRelayEventsES) {
+      const url = base + '/c2h.json';
+      let closed = false;
+      let sseAlive = false;
+      let pollBusy = false;
+      const seen = new Set();
+      let es = null;
+
+      const deliverPeerMsg = (cid, msgKey, val) => {
+        if (closed || !cid || !msgKey || !val || typeof val !== 'object') return;
+        const sk = cid + ':' + msgKey;
+        if (seen.has(sk)) return;
+        seen.add(sk);
+        if (seen.size > 600) {
+          const it = seen.values();
+          for (let i = 0; i < 200; i++) { const n = it.next(); if (n.done) break; seen.delete(n.value); }
+        }
+        const peer = this.peers.get(cid);
+        if (!peer) return;
+        peer.lastSeenAt = Date.now();
+        if (Array.isArray(val.b)) {
+          for (const item of val.b) { try { this.onHostEventMsg(peer, item); } catch (_) {} }
+        } else if (typeof val.d === 'string') {
+          try { this.onHostEventMsg(peer, val.d); } catch (_) {}
+        }
+      };
+      const deliverPeerMap = (cid, obj) => {
+        if (!obj || typeof obj !== 'object') return;
+        const entries = Object.entries(obj).sort((a, b) => ((a[1] && a[1]._t) || 0) - ((b[1] && b[1]._t) || 0));
+        for (const [k, v] of entries) deliverPeerMsg(cid, k, v);
+      };
+      const deliverRootMap = (obj) => {
+        if (!obj || typeof obj !== 'object') return;
+        for (const [cid, msgs] of Object.entries(obj)) deliverPeerMap(cid, msgs);
+      };
+
+      if (typeof EventSource !== 'undefined') {
+        try {
+          es = new EventSource(url);
+          es.onopen = () => { sseAlive = true; };
+          es.addEventListener('put', (e) => {
+            if (closed) return;
+            sseAlive = true;
+            try {
+              const d = JSON.parse(e.data);
+              if (!d || d.data == null) return;
+              if (d.path === '/' || d.path === '') deliverRootMap(d.data);
+              else if (typeof d.path === 'string' && d.path.startsWith('/')) {
+                const parts = d.path.split('/').filter(Boolean);
+                if (parts.length === 1) deliverPeerMap(parts[0], d.data);
+                else if (parts.length >= 2) deliverPeerMsg(parts[0], parts[1], d.data);
+              }
+            } catch (_) {}
+          });
+          es.addEventListener('patch', (e) => {
+            if (closed) return;
+            sseAlive = true;
+            try {
+              const d = JSON.parse(e.data);
+              if (d && d.path === '/' && d.data) deliverRootMap(d.data);
+              else if (d && typeof d.path === 'string' && d.path.startsWith('/')) {
+                const parts = d.path.split('/').filter(Boolean);
+                if (parts.length === 1) deliverPeerMap(parts[0], d.data);
+              }
+            } catch (_) {}
+          });
+          es.onerror = () => { sseAlive = false; };
+        } catch (_) { es = null; }
+      }
+
+      const pollOnce = async () => {
+        if (closed || pollBusy || sseAlive) return;
+        pollBusy = true;
+        try {
+          const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object') deliverRootMap(data);
+          }
+        } catch (_) {}
+        finally { pollBusy = false; }
+      };
+      const pollTimer = setInterval(pollOnce, 600);
+      this._hostRelayEventsES = {
+        close() {
+          closed = true;
+          clearInterval(pollTimer);
+          if (es) { try { es.close(); } catch (_) {} es = null; }
+        }
+      };
+    }
+
+    if (!this._hostRelayStateES) {
+      const url = base + '/st_c.json';
+      let closed = false;
+      let sseAlive = false;
+      let pollBusy = false;
+      let es = null;
+
+      const deliverPeerState = (cid, val) => {
+        if (closed || !cid || !val || typeof val !== 'object' || typeof val.d !== 'string') return;
+        const peer = this.peers.get(cid);
+        if (!peer) return;
+        const s = Number(val.s || 0);
+        if (s <= (peer._lastRelaySeq || 0)) return;
+        peer._lastRelaySeq = s;
+        peer.lastSeenAt = Date.now();
+        try { this.onHostStateMsg(peer, val.d); } catch (_) {}
+      };
+      const deliverRootStates = (obj) => {
+        if (!obj || typeof obj !== 'object') return;
+        for (const [cid, val] of Object.entries(obj)) deliverPeerState(cid, val);
+      };
+
+      if (typeof EventSource !== 'undefined') {
+        try {
+          es = new EventSource(url);
+          es.onopen = () => { sseAlive = true; };
+          es.addEventListener('put', (e) => {
+            if (closed) return;
+            sseAlive = true;
+            try {
+              const d = JSON.parse(e.data);
+              if (!d || d.data == null) return;
+              if (d.path === '/' || d.path === '') deliverRootStates(d.data);
+              else if (typeof d.path === 'string' && d.path.startsWith('/')) {
+                const cid = d.path.slice(1).split('/')[0];
+                if (cid) deliverPeerState(cid, d.data);
+              }
+            } catch (_) {}
+          });
+          es.addEventListener('patch', (e) => {
+            if (closed) return;
+            sseAlive = true;
+            try {
+              const d = JSON.parse(e.data);
+              if (d && d.data && typeof d.data === 'object') deliverRootStates(d.data);
+            } catch (_) {}
+          });
+          es.onerror = () => { sseAlive = false; };
+        } catch (_) { es = null; }
+      }
+
+      const pollOnce = async () => {
+        if (closed || pollBusy || sseAlive) return;
+        pollBusy = true;
+        try {
+          const res = await fetch(url + '?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object') deliverRootStates(data);
+          }
+        } catch (_) {}
+        finally { pollBusy = false; }
+      };
+      const pollTimer = setInterval(pollOnce, 250);
+      this._hostRelayStateES = {
+        close() {
+          closed = true;
+          clearInterval(pollTimer);
+          if (es) { try { es.close(); } catch (_) {} es = null; }
+        }
+      };
+    }
+    return true;
+  },
+
   reset() {
     this.unpublishPublicRoom('', false);
+    if (this._relayFallbackTimer) { clearTimeout(this._relayFallbackTimer); this._relayFallbackTimer = null; }
+    if (this._relaySafetyTimer) { clearTimeout(this._relaySafetyTimer); this._relaySafetyTimer = null; }
+    if (this._keepaliveTimer) { clearInterval(this._keepaliveTimer); this._keepaliveTimer = null; }
+    this._relayTriggered = false;
     if (this.roomCode) {
-      if (this.role === 'HOST') sigClear(`cs2d2_rm_${this.roomCode}`);
-      else if (this.role === 'CLIENT' && this.clientCid) sigClear(`cs2d2_rm_${this.roomCode}_${this.clientCid}`);
+      if (this.role === 'HOST') {
+        sigClear(`cs2d2_rm_${this.roomCode}`);
+        const rb = getRelayCloudBase(this.roomCode);
+        if (rb) { try { fetch(rb + '.json', { method: 'DELETE', keepalive: true }).catch(() => {}); } catch (_) {} }
+      } else if (this.role === 'CLIENT' && this.clientCid) {
+        sigClear(`cs2d2_rm_${this.roomCode}_${this.clientCid}`);
+        const rb = getRelayCloudBase(this.roomCode);
+        if (rb) {
+          ['c2h', 'h2c', 'st_c'].forEach(ch => {
+            try { fetch(`${rb}/${ch}/${encodeURIComponent(this.clientCid)}.json`, { method: 'DELETE', keepalive: true }).catch(() => {}); } catch (_) {}
+          });
+        }
+      }
     }
     if (this.roomES) { try { this.roomES.close(); } catch (_) {} this.roomES = null; }
+    if (this._hostRelayEventsES) { try { this._hostRelayEventsES.close(); } catch (_) {} this._hostRelayEventsES = null; }
+    if (this._hostRelayStateES) { try { this._hostRelayStateES.close(); } catch (_) {} this._hostRelayStateES = null; }
+    if (this._hostRelayStateSender) { try { this._hostRelayStateSender.close(); } catch (_) {} this._hostRelayStateSender = null; }
+    if (this._clientRelayEventsES) { try { this._clientRelayEventsES.close(); } catch (_) {} this._clientRelayEventsES = null; }
+    if (this._clientRelayStateES) { try { this._clientRelayStateES.close(); } catch (_) {} this._clientRelayStateES = null; }
+
     for (const peer of this.peers.values()) {
       peer.leftNotified = true;
-      try { if (peer.dcState) peer.dcState.close(); } catch (_) {}
-      try { if (peer.dcEvents) peer.dcEvents.close(); } catch (_) {}
+      try { if (peer.pc) { peer.pc.onconnectionstatechange = null; peer.pc.oniceconnectionstatechange = null; } } catch (_) {}
+      try { if (peer.dcEvents) { peer.dcEvents.onopen = null; peer.dcEvents.onclose = null; peer.dcEvents.close(); } } catch (_) {}
+      try { if (peer.dcState) { peer.dcState.onclose = null; peer.dcState.close(); } } catch (_) {}
       try { if (peer.pc) peer.pc.close(); } catch (_) {}
     }
     this.peers.clear();
     this.offlinePeerCid = null;
-    try { if (this.dcState) this.dcState.close(); } catch (_) {}
-    try { if (this.dcEvents) this.dcEvents.close(); } catch (_) {}
+    try { if (this.pc) { this.pc.onconnectionstatechange = null; this.pc.oniceconnectionstatechange = null; this.pc.ondatachannel = null; } } catch (_) {}
+    try { if (this.dcEvents) { this.dcEvents.onopen = null; this.dcEvents.onclose = null; this.dcEvents.close(); } } catch (_) {}
+    try { if (this.dcState) { this.dcState.onclose = null; this.dcState.close(); } } catch (_) {}
     try { if (this.pc) this.pc.close(); } catch (_) {}
     this.pc = null; this.dcState = null; this.dcEvents = null;
+    this.pendingCands = [];
+    this.remoteDescSet = false;
     this.connected = false;
     this._hostLeftNotified = false;
     this.roomCode = '';
     this.role = 'SOLO';
+    this.transport = 'P2P';
     this.clientLobbyPlayers = [];
     DOM.netBadge.style.display = 'none';
     if (window.ARCADE_HUB) window.ARCADE_HUB.refreshPartyUI();
@@ -11350,10 +11814,13 @@ const NET = {
   makePC(withStun = true) {
     const cfg = withStun
       ? {
+          iceCandidatePoolSize: 6,
           iceServers: [
             { urls: 'stun:stun.l.google.com:19302' },
             { urls: 'stun:stun1.l.google.com:19302' },
             { urls: 'stun:stun2.l.google.com:19302' },
+            { urls: 'stun:stun3.l.google.com:19302' },
+            { urls: 'stun:stun4.l.google.com:19302' },
             { urls: 'stun:stun.cloudflare.com:3478' }
           ]
         }
@@ -11379,6 +11846,10 @@ const NET = {
     try { peer.dcEvents.send(JSON.stringify(obj)); } catch (_) {}
   },
 
+  sendToPeerEvent(cid, obj) {
+    return this.sendEventTo(cid, obj);
+  },
+
   broadcastEvent(obj, excludeCid = null) {
     const raw = JSON.stringify(obj);
     for (const peer of this.peers.values()) {
@@ -11396,11 +11867,19 @@ const NET = {
 
   broadcastState(obj, excludeCid = null) {
     const raw = JSON.stringify(obj);
+    let hasRelay = false;
     for (const peer of this.peers.values()) {
       if (peer.cid === excludeCid) continue;
+      if (peer.transport === 'RELAY') {
+        if (peer.connected) hasRelay = true;
+        continue;
+      }
       if (peer.dcState && peer.dcState.readyState === 'open') {
         try { peer.dcState.send(raw); } catch (_) {}
       }
+    }
+    if (hasRelay && this._hostRelayStateSender) {
+      this._hostRelayStateSender.send(raw);
     }
   },
 
@@ -11408,12 +11887,12 @@ const NET = {
   hostCreateShortRoom(isPublic = true) {
     this.reset();
     this.role = 'HOST';
+    this.transport = 'P2P';
     this.roomPass = '';
     this.isPublic = !!isPublic;
     const code = String(randInt(1000, 9999));
     this.roomCode = code;
     const topic = `cs2d2_rm_${code}`;
-    sigClear(topic);
     document.getElementById('hostRoomCode').textContent = code;
     document.getElementById('hostCopyCodeBtn').disabled = false;
     document.getElementById('hostLaunchBtn').disabled = false;
@@ -11421,35 +11900,41 @@ const NET = {
     renderHostLobby();
     if (window.ARCADE_HUB) window.ARCADE_HUB.refreshPartyUI();
 
-    this.roomES = sigSubscribe(
-      topic,
-      (msg) => this.onHostSignal(msg),
-      () => {
-        if (this.isPublic) {
-          this.publishPublicRoom();
-          if (!this._pubHeartbeat) {
-            this._pubHeartbeat = setInterval(() => {
-              if (this.role === 'HOST' && this.isPublic && this.roomCode) this.publishPublicRoom();
-            }, 10000);
+    const rb = getRelayCloudBase(code);
+    const clearRelayP = rb ? fetch(rb + '.json', { method: 'DELETE', keepalive: true }).catch(() => {}) : Promise.resolve();
+
+    Promise.all([sigClear(topic), clearRelayP]).finally(() => {
+      if (this.role !== 'HOST' || this.roomCode !== code) return;
+      this.roomES = sigSubscribe(
+        topic,
+        (msg) => this.onHostSignal(msg),
+        () => {
+          if (this.isPublic) {
+            this.publishPublicRoom();
+            if (!this._pubHeartbeat) {
+              this._pubHeartbeat = setInterval(() => {
+                if (this.role === 'HOST' && this.isPublic && this.roomCode) this.publishPublicRoom();
+              }, 10000);
+            }
           }
+          const visTxt = this.isPublic ? ' 🌐 Public (visible dans le menu)' : ' 🔒 Privé (code requis)';
+          setStatus('hostStatus', `Salon #${code}${visTxt} ouvert ! Jusqu'à ${MAX_HUMAN_PLAYERS} joueurs.`, 'ok');
+          const hs = document.getElementById('hubPartyStatus');
+          if (hs) {
+            hs.textContent = this.isPublic
+              ? `🌐 Salon public #${code} ouvert ! Tout le monde peut le rejoindre depuis le menu.`
+              : `🔒 Salon privé #${code} ouvert ! Partage ce code à 4 chiffres à tes potes.`;
+            hs.className = 'hub-status-msg ok';
+          }
+        },
+        () => {
+          const errTxt = `Relais Internet lent ou bloqué — utilisez le mode hors-ligne ci-dessous si vous êtes sans Internet.`;
+          setStatus('hostStatus', errTxt, 'err');
+          const hs = document.getElementById('hubPartyStatus');
+          if (hs) { hs.textContent = errTxt; hs.className = 'hub-status-msg err'; }
         }
-        const visTxt = this.isPublic ? ' 🌐 Public (visible dans le menu)' : ' 🔒 Privé (code requis)';
-        setStatus('hostStatus', `Salon #${code}${visTxt} ouvert ! Jusqu'à ${MAX_HUMAN_PLAYERS} joueurs.`, 'ok');
-        const hs = document.getElementById('hubPartyStatus');
-        if (hs) {
-          hs.textContent = this.isPublic
-            ? `🌐 Salon public #${code} ouvert ! Tout le monde peut le rejoindre depuis le menu.`
-            : `🔒 Salon privé #${code} ouvert ! Partage ce code à 4 chiffres à tes potes.`;
-          hs.className = 'hub-status-msg ok';
-        }
-      },
-      () => {
-        const errTxt = `Relais Internet lent ou bloqué — utilisez le mode hors-ligne ci-dessous si vous êtes sans Internet.`;
-        setStatus('hostStatus', errTxt, 'err');
-        const hs = document.getElementById('hubPartyStatus');
-        if (hs) { hs.textContent = errTxt; hs.className = 'hub-status-msg err'; }
-      }
-    );
+      );
+    });
   },
 
   async onHostSignal(msg) {
@@ -11479,7 +11964,7 @@ const NET = {
       try {
         const offer = await peer.pc.createOffer();
         await peer.pc.setLocalDescription(offer);
-        await waitIceGather(peer.pc, 2200);
+        await waitIceGather(peer.pc, 900);
         const sdpCode = await encodeSDP(peer.pc.localDescription);
         await sigPost(`cs2d2_rm_${this.roomCode}_${msg.cid}`, { type: 'OFFER', sdp: sdpCode, ver: GAME_VERSION });
       } catch (err) {
@@ -11487,11 +11972,95 @@ const NET = {
       }
     } else if (msg.type === 'ANSWER' && msg.cid && msg.sdp) {
       const peer = this.peers.get(msg.cid);
-      if (!peer) return;
+      if (!peer || !peer.pc || peer.transport === 'RELAY') return;
       try {
         const ans = await decodeSDP(msg.sdp);
         await peer.pc.setRemoteDescription(ans);
+        peer.remoteDescSet = true;
+        if (Array.isArray(peer.pendingCands) && peer.pendingCands.length) {
+          const list = peer.pendingCands.splice(0);
+          for (const c of list) {
+            try { await peer.pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {}
+          }
+        }
       } catch (_) {}
+    } else if (msg.type === 'CAND' && msg.cid && msg.c) {
+      const peer = this.peers.get(msg.cid);
+      if (!peer || !peer.pc || peer.transport === 'RELAY') return;
+      if (peer.remoteDescSet) {
+        try { await peer.pc.addIceCandidate(new RTCIceCandidate(msg.c)); } catch (_) {}
+      } else {
+        if (!peer.pendingCands) peer.pendingCands = [];
+        peer.pendingCands.push(msg.c);
+      }
+    } else if (msg.type === 'RELAY_REQ' && msg.cid) {
+      const clientVer = String(msg.ver || '').trim();
+      if (!clientVer || clientVer !== GAME_VERSION) {
+        sigPost(`cs2d2_rm_${this.roomCode}_${msg.cid}`, {
+          type: 'VERSION_MISMATCH',
+          hostVer: GAME_VERSION,
+          clientVer: clientVer || 'ancienne version'
+        }).catch(() => {});
+        return;
+      }
+      let peer = this.peers.get(msg.cid);
+      if (!peer && this.getHumanCount() >= MAX_HUMAN_PLAYERS) {
+        sigPost(`cs2d2_rm_${this.roomCode}_${msg.cid}`, { type: 'FULL' }).catch(() => {});
+        return;
+      }
+      const rb = getRelayCloudBase(this.roomCode);
+      if (!rb) return;
+      if (!peer) {
+        peer = {
+          cid: msg.cid,
+          name: (msg.name || 'Joueur').slice(0, 16),
+          teamPref: msg.team || 'AUTO',
+          assignedTeam: 'CT',
+          playerId: null,
+          ready: false,
+          pc: null,
+          dcState: null,
+          dcEvents: null,
+          connected: false,
+          leftNotified: false,
+          rttMs: 45,
+          pendingCands: [],
+          remoteDescSet: false,
+          transport: 'RELAY',
+          lastSeenAt: Date.now(),
+          _lastRelaySeq: 0
+        };
+        this.peers.set(msg.cid, peer);
+      } else {
+        if (msg.name) peer.name = String(msg.name).slice(0, 16);
+        if (msg.team) peer.teamPref = msg.team;
+        try { if (peer.pc) { peer.pc.onconnectionstatechange = null; peer.pc.oniceconnectionstatechange = null; } } catch (_) {}
+        try { if (peer.dcEvents) { peer.dcEvents.onopen = null; peer.dcEvents.onclose = null; peer.dcEvents.close(); } } catch (_) {}
+        try { if (peer.dcState) { peer.dcState.onclose = null; peer.dcState.close(); } } catch (_) {}
+        try { if (peer.pc) peer.pc.close(); } catch (_) {}
+        peer.pc = null; peer.dcState = null; peer.dcEvents = null;
+      }
+      const wasConnected = !!peer.connected;
+      peer.transport = 'RELAY';
+      peer.dcEvents = makeRelayEventSender(rb + '/h2c/' + encodeURIComponent(msg.cid) + '.json');
+      peer.connected = true;
+      peer.leftNotified = false;
+      peer.lastSeenAt = Date.now();
+      peer._lastRelaySeq = 0;
+      this._ensureHostRelay();
+      this._ensureKeepalive();
+      this.connected = true;
+      DOM.netBadge.style.display = 'block';
+      DOM.netBadge.style.color = '#8ff0a4';
+      this.updateHostNetBadge();
+      renderHostLobby();
+      this.broadcastLobbyState();
+      if (!wasConnected) {
+        setStatus('hostStatus', `${peer.name} a rejoint le salon via Relais Cloud (${this.getHumanCount()}/${MAX_HUMAN_PLAYERS}) ! Cliquez sur « Lancer le Match » quand tout le monde est prêt.`, 'ok');
+        showGlobalNetToast(`☁️ ${peer.name} a rejoint le salon (Relais Cloud) !`, 'ok');
+      }
+      if (window.ARCADE_HUB) window.ARCADE_HUB.refreshPartyUI();
+      sigPost(`cs2d2_rm_${this.roomCode}_${msg.cid}`, { type: 'RELAY_OK', cid: msg.cid, ver: GAME_VERSION }).catch(() => {});
     }
   },
 
@@ -11574,8 +12143,9 @@ const NET = {
       rp.isRemote = false; rp.peerCid = null; rp.specCaster = false;
     }
     this.peers.delete(cid);
-    try { if (peer.dcEvents) peer.dcEvents.close(); } catch (_) {}
-    try { if (peer.dcState) peer.dcState.close(); } catch (_) {}
+    try { if (peer.pc) { peer.pc.onconnectionstatechange = null; peer.pc.oniceconnectionstatechange = null; } } catch (_) {}
+    try { if (peer.dcEvents) { peer.dcEvents.onopen = null; peer.dcEvents.onclose = null; peer.dcEvents.close(); } } catch (_) {}
+    try { if (peer.dcState) { peer.dcState.onclose = null; peer.dcState.close(); } } catch (_) {}
     try { if (peer.pc) peer.pc.close(); } catch (_) {}
 
     if (wasConnected) {
@@ -11627,15 +12197,25 @@ const NET = {
     const dcEvents = pc.createDataChannel('cs_events', { ordered: true });
     const peer = {
       cid, name, teamPref, assignedTeam: 'CT', playerId: null, ready: false,
-      pc, dcState, dcEvents, connected: false, leftNotified: false, rttMs: 2
+      pc, dcState, dcEvents, connected: false, leftNotified: false, rttMs: 2,
+      transport: 'P2P', pendingCands: [], remoteDescSet: false, lastSeenAt: Date.now()
     };
     this.peers.set(cid, peer);
+
+    pc.addEventListener('icecandidate', (e) => {
+      if (e.candidate && this.role === 'HOST' && this.roomCode && peer.transport === 'P2P' && !peer.connected) {
+        sigPost(`cs2d2_rm_${this.roomCode}_${cid}`, { type: 'CAND', c: e.candidate.toJSON() }).catch(() => {});
+      }
+    });
 
     dcState.onmessage = (m) => this.onHostStateMsg(peer, m.data);
     dcEvents.onmessage = (m) => this.onHostEventMsg(peer, m.data);
     dcEvents.onopen = () => {
+      if (peer.transport === 'RELAY') return;
       peer.connected = true;
+      peer.lastSeenAt = Date.now();
       this.connected = true;
+      this._ensureKeepalive();
       DOM.netBadge.style.display = 'block';
       DOM.netBadge.style.color = '#8ff0a4';
       this.updateHostNetBadge();
@@ -11643,13 +12223,14 @@ const NET = {
       this.broadcastLobbyState();
       setStatus('hostStatus', `${peer.name} a rejoint le salon (${this.getHumanCount()}/${MAX_HUMAN_PLAYERS}) ! Cliquez sur « Lancer le Match » quand tout le monde est prêt.`, 'ok');
       showGlobalNetToast(`✅ ${peer.name} a rejoint le salon !`, 'ok');
+      if (window.ARCADE_HUB) window.ARCADE_HUB.refreshPartyUI();
     };
     dcEvents.onclose = () => {
-      if (peer.connected) this.handlePeerDisconnected(peer, 'left');
+      if (peer.connected && peer.transport === 'P2P') this.handlePeerDisconnected(peer, 'left');
     };
     pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'disconnected' || pc.connectionState === 'failed' || pc.connectionState === 'closed') {
-        if (peer.connected) this.handlePeerDisconnected(peer, 'left');
+      if (peer.connected && peer.transport === 'P2P' && (pc.connectionState === 'disconnected' || pc.connectionState === 'failed' || pc.connectionState === 'closed')) {
+        this.handlePeerDisconnected(peer, 'left');
       }
     };
     return peer;
@@ -11658,8 +12239,14 @@ const NET = {
   updateHostNetBadge() {
     const cnt = this.getHumanCount();
     let maxRtt = 1;
-    for (const p of this.peers.values()) if (p.connected && p.rttMs > maxRtt) maxRtt = p.rttMs;
-    DOM.netBadge.textContent = `P2P HÔTE (${cnt}/${MAX_HUMAN_PLAYERS}) • ${maxRtt} ms`;
+    let anyRelay = false;
+    for (const p of this.peers.values()) {
+      if (p.connected) {
+        if (p.rttMs > maxRtt) maxRtt = p.rttMs;
+        if (p.transport === 'RELAY') anyRelay = true;
+      }
+    }
+    DOM.netBadge.textContent = `${anyRelay ? '☁️ ' : ''}P2P HÔTE (${cnt}/${MAX_HUMAN_PLAYERS}) • ${maxRtt} ms`;
   },
 
   broadcastLobbyState() {
@@ -11716,6 +12303,83 @@ const NET = {
     await peer.pc.setRemoteDescription(ans);
   },
 
+  _onClientConnected(isRelay = false) {
+    if (this._relayFallbackTimer) { clearTimeout(this._relayFallbackTimer); this._relayFallbackTimer = null; }
+    if (this._relaySafetyTimer) { clearTimeout(this._relaySafetyTimer); this._relaySafetyTimer = null; }
+    this.connected = true;
+    this.transport = isRelay ? 'RELAY' : 'P2P';
+    this._hostLeftNotified = false;
+    this.lastHostSeenAt = Date.now();
+    if (this.roomCode && this.clientCid) sigClear(`cs2d2_rm_${this.roomCode}_${this.clientCid}`);
+    if (this.roomES) { try { this.roomES.close(); } catch (_) {} this.roomES = null; }
+    DOM.netBadge.style.display = 'block';
+    DOM.netBadge.style.color = '#8ff0a4';
+    DOM.netBadge.textContent = isRelay ? '☁️ RELAIS CLIENT • Connecté' : 'P2P CLIENT • Connecté';
+    setStatus('joinStatus', `Connecté au salon${isRelay ? ' (Relais Cloud)' : ''} ! En attente que l'hôte lance le match...`, 'ok');
+    const hs = document.getElementById('hubPartyStatus');
+    if (hs) {
+      hs.textContent = `✅ Connecté au salon #${this.roomCode}${isRelay ? ' (Relais Cloud)' : ''} !`;
+      hs.className = 'hub-status-msg ok';
+    }
+    this._ensureKeepalive();
+    this.sendEvent({ type: 'HELLO', ver: GAME_VERSION, name: game.playerName || 'Invité', team: game.joinTeamPref || 'AUTO', profile: ACCOUNTS.getPublicProfile() });
+    if (window.ARCADE_HUB) window.ARCADE_HUB.refreshPartyUI();
+  },
+
+  triggerRelayFallback() {
+    if (this._relayTriggered || this.connected || this.role !== 'CLIENT' || !this.roomCode) return;
+    this._relayTriggered = true;
+    if (this._relayFallbackTimer) { clearTimeout(this._relayFallbackTimer); this._relayFallbackTimer = null; }
+    try {
+      if (this.dcEvents) { this.dcEvents.onopen = null; this.dcEvents.onclose = null; this.dcEvents.close(); }
+    } catch (_) {}
+    try { if (this.dcState) { this.dcState.onclose = null; this.dcState.close(); } } catch (_) {}
+    try {
+      if (this.pc) {
+        this.pc.ondatachannel = null;
+        this.pc.onconnectionstatechange = null;
+        this.pc.oniceconnectionstatechange = null;
+        this.pc.close();
+      }
+    } catch (_) {}
+    this.pc = null; this.dcState = null; this.dcEvents = null;
+
+    const code = this.roomCode;
+    const rb = getRelayCloudBase(code);
+    if (!rb) {
+      const errTxt = `Connexion directe impossible entre vos deux réseaux (aucun Relais Cloud configuré).`;
+      this.reset();
+      setStatus('joinStatus', errTxt, 'err');
+      const hs = document.getElementById('hubPartyStatus');
+      if (hs) { hs.textContent = errTxt; hs.className = 'hub-status-msg err'; }
+      return;
+    }
+
+    const msgTxt = `☁️ P2P direct bloqué par le réseau — passage en Relais Cloud…`;
+    setStatus('joinStatus', msgTxt);
+    const hs = document.getElementById('hubPartyStatus');
+    if (hs) { hs.textContent = msgTxt; hs.className = 'hub-status-msg'; }
+
+    const hostTopic = `cs2d2_rm_${code}`;
+    sigPost(hostTopic, {
+      type: 'RELAY_REQ',
+      cid: this.clientCid,
+      name: (game.playerName || 'Invité').slice(0, 16),
+      team: game.joinTeamPref || 'AUTO',
+      ver: GAME_VERSION
+    }).catch(() => {});
+
+    this._relaySafetyTimer = setTimeout(() => {
+      if (!this.connected && this.role === 'CLIENT') {
+        const failMsg = `❌ Impossible de se connecter au salon #${code} (vérifie le code et réessaie).`;
+        this.reset();
+        setStatus('joinStatus', failMsg, 'err');
+        const hs2 = document.getElementById('hubPartyStatus');
+        if (hs2) { hs2.textContent = failMsg; hs2.className = 'hub-status-msg err'; }
+      }
+    }, 7000);
+  },
+
   // --- CLIENT: JOIN BY 4-DIGIT SHORT CODE (+ OPTIONAL PRIVATE PASSWORD) ---
   joinShortRoom(rawCode, rawPass = '') {
     const code = (rawCode || '').trim().replace(/[^0-9A-Za-z]/g, '');
@@ -11725,6 +12389,7 @@ const NET = {
     }
     this.reset();
     this.role = 'CLIENT';
+    this.transport = 'P2P';
     this.roomCode = code;
     this.clientReady = false;
     this.clientCid = 'c' + Math.random().toString(36).slice(2, 8);
@@ -11736,79 +12401,116 @@ const NET = {
       if (hs) { hs.textContent = txt; hs.className = kind ? ('hub-status-msg ' + kind) : 'hub-status-msg'; }
     };
     setJoinMsg(`Recherche du salon #${code}...`);
+    if (window.ARCADE_HUB) window.ARCADE_HUB.refreshPartyUI();
 
     let answered = false;
     const timeout = setTimeout(() => {
-      if (!this.connected && !answered) {
+      if (!this.connected && !answered && this.role === 'CLIENT') {
+        this.reset();
         setJoinMsg(`Aucune réponse du salon #${code}. Vérifiez le code ou que votre ami a bien ouvert le salon.`, 'err');
       }
     }, 10000);
 
-    this.roomES = sigSubscribe(
-      myTopic,
-      async (msg) => {
-        if (msg.type === 'WRONG_PASS') {
-          clearTimeout(timeout);
-          setJoinMsg('🔒 Mot de passe incorrect pour ce salon privé !', 'err');
-          this.reset();
-          return;
-        }
-        if (msg.type === 'VERSION_MISMATCH') {
-          clearTimeout(timeout);
-          this.reset();
-          this.showVersionMismatchError(msg.hostVer, "l'hôte du salon");
-          return;
-        }
-        if (msg.type === 'FULL') {
-          clearTimeout(timeout);
-          setJoinMsg(`Le salon est plein (${MAX_HUMAN_PLAYERS}/${MAX_HUMAN_PLAYERS} joueurs max) !`, 'err');
-          this.reset();
-          return;
-        }
-        if (msg.type === 'OFFER' && msg.sdp && !answered) {
-          const hostVer = String(msg.ver || '').trim();
-          if (!hostVer || hostVer !== GAME_VERSION) {
-            answered = true;
+    sigClear(myTopic).catch(() => {}).finally(() => {
+      if (this.role !== 'CLIENT' || this.roomCode !== code) return;
+      this.roomES = sigSubscribe(
+        myTopic,
+        async (msg) => {
+          if (msg.type === 'WRONG_PASS') {
             clearTimeout(timeout);
             this.reset();
-            this.showVersionMismatchError(hostVer || 'une ancienne version', "l'hôte du salon");
+            setJoinMsg('🔒 Mot de passe incorrect pour ce salon privé !', 'err');
             return;
           }
-          answered = true;
-          clearTimeout(timeout);
-          setJoinMsg(`Salon #${code} trouvé ! Établissement du tunnel P2P direct...`);
-          try {
-            const ansCode = await this.clientSetupFromOffer(msg.sdp, true);
-            await sigPost(hostTopic, { type: 'ANSWER', cid: this.clientCid, sdp: ansCode });
-          } catch (err) {
-            setJoinMsg('Erreur P2P : ' + err.message, 'err');
+          if (msg.type === 'VERSION_MISMATCH') {
+            clearTimeout(timeout);
+            this.reset();
+            this.showVersionMismatchError(msg.hostVer, "l'hôte du salon");
+            return;
+          }
+          if (msg.type === 'FULL') {
+            clearTimeout(timeout);
+            this.reset();
+            setJoinMsg(`Le salon est plein (${MAX_HUMAN_PLAYERS}/${MAX_HUMAN_PLAYERS} joueurs max) !`, 'err');
+            return;
+          }
+          if (msg.type === 'OFFER' && msg.sdp && !answered && !this._relayTriggered) {
+            const hostVer = String(msg.ver || '').trim();
+            if (!hostVer || hostVer !== GAME_VERSION) {
+              answered = true;
+              clearTimeout(timeout);
+              this.reset();
+              this.showVersionMismatchError(hostVer || 'une ancienne version', "l'hôte du salon");
+              return;
+            }
+            answered = true;
+            clearTimeout(timeout);
+            setJoinMsg(`Salon #${code} trouvé ! Établissement de la connexion...`);
+            this._relayFallbackTimer = setTimeout(() => this.triggerRelayFallback(), 5000);
+            try {
+              const ansCode = await this.clientSetupFromOffer(msg.sdp, true, hostTopic);
+              await sigPost(hostTopic, { type: 'ANSWER', cid: this.clientCid, sdp: ansCode });
+            } catch (err) {
+              this.triggerRelayFallback();
+            }
+          } else if (msg.type === 'CAND' && msg.c && !this._relayTriggered) {
+            if (this.pc && this.remoteDescSet) {
+              try { await this.pc.addIceCandidate(new RTCIceCandidate(msg.c)); } catch (_) {}
+            } else {
+              this.pendingCands.push(msg.c);
+            }
+          } else if (msg.type === 'RELAY_OK' && !this.connected) {
+            clearTimeout(timeout);
+            const rb = getRelayCloudBase(code);
+            if (!rb) return;
+            const eCid = encodeURIComponent(this.clientCid);
+            this.dcEvents = makeRelayEventSender(`${rb}/c2h/${eCid}.json`);
+            this.dcState = makeRelayStateSender(`${rb}/st_c/${eCid}.json`, 65);
+            this._clientRelayEventsES = relaySubscribeEvents(`${rb}/h2c/${eCid}.json`, (raw) => {
+              this.lastHostSeenAt = Date.now();
+              this.onClientEventMsg(raw);
+            });
+            this._clientRelayStateES = relaySubscribeState(`${rb}/st_h.json`, (raw) => {
+              this.lastHostSeenAt = Date.now();
+              this.onClientStateMsg(raw);
+            });
+            this._onClientConnected(true);
+          }
+        },
+        () => {
+          // Subscription open -> send JOIN request (+ version check) to host!
+          sigPost(hostTopic, {
+            type: 'JOIN',
+            cid: this.clientCid,
+            name: (game.playerName || 'Invité').slice(0, 16),
+            team: game.joinTeamPref || 'AUTO',
+            pass: (rawPass || '').trim(),
+            ver: GAME_VERSION
+          }).catch(() => {
+            clearTimeout(timeout);
+            this.reset();
+            setJoinMsg('Impossible de joindre le relais BilIbA (vérifiez votre connexion Internet).', 'err');
+          });
+        },
+        () => {
+          if (!this.connected) {
+            setJoinMsg('Connexion au relais BilIbA interrompue — vérifiez votre connexion Internet.', 'err');
           }
         }
-      },
-      () => {
-        // Subscription open -> send JOIN request (+ version check) to host!
-        sigPost(hostTopic, {
-          type: 'JOIN',
-          cid: this.clientCid,
-          name: (game.playerName || 'Joueur').slice(0, 16),
-          team: game.joinTeamPref || 'AUTO',
-          pass: (rawPass || '').trim(),
-          ver: GAME_VERSION
-        }).catch(() => {
-          clearTimeout(timeout);
-          setJoinMsg('Impossible de joindre le relais BilIbA (vérifiez votre connexion Internet).', 'err');
-        });
-      },
-      () => {
-        if (!this.connected) {
-          setJoinMsg('Connexion au relais BilIbA interrompue — vérifiez votre connexion Internet.', 'err');
-        }
-      }
-    );
+      );
+    });
   },
 
-  async clientSetupFromOffer(code, withStun) {
+  async clientSetupFromOffer(code, withStun, hostTopic = '') {
+    this.remoteDescSet = false;
     this.pc = this.makePC(withStun);
+    if (hostTopic) {
+      this.pc.addEventListener('icecandidate', (e) => {
+        if (e.candidate && this.role === 'CLIENT' && this.transport === 'P2P' && !this.connected && !this._relayTriggered) {
+          sigPost(hostTopic, { type: 'CAND', cid: this.clientCid, c: e.candidate.toJSON() }).catch(() => {});
+        }
+      });
+    }
     this.pc.ondatachannel = (ev) => {
       const ch = ev.channel;
       if (ch.label === 'cs_state') {
@@ -11817,34 +12519,42 @@ const NET = {
       } else if (ch.label === 'cs_events') {
         this.dcEvents = ch;
         ch.onopen = () => {
-          this.connected = true;
-          this._hostLeftNotified = false;
-          if (this.roomCode && this.clientCid) sigClear(`cs2d2_rm_${this.roomCode}_${this.clientCid}`);
-          if (this.roomES) { try { this.roomES.close(); } catch (_) {} this.roomES = null; }
-          DOM.netBadge.style.display = 'block';
-          DOM.netBadge.style.color = '#8ff0a4';
-          DOM.netBadge.textContent = 'P2P CLIENT • Connecté';
-          setStatus('joinStatus', 'Connecté au salon ! En attente que l\'hôte lance le match...', 'ok');
-          const hs = document.getElementById('hubPartyStatus');
-          if (hs) { hs.textContent = `✅ Connecté au salon #${this.roomCode} !`; hs.className = 'hub-status-msg ok'; }
-          this.sendEvent({ type: 'HELLO', ver: GAME_VERSION, name: game.playerName || 'Joueur', team: game.joinTeamPref || 'AUTO', profile: ACCOUNTS.getPublicProfile() });
+          if (this._relayTriggered || this.transport === 'RELAY') return;
+          this._onClientConnected(false);
         };
         ch.onclose = () => {
-          if (this.connected && !this._hostLeftNotified) this.handleHostDisconnected();
+          if (this.connected && this.transport === 'P2P' && !this._hostLeftNotified) this.handleHostDisconnected();
         };
         ch.onmessage = (m) => this.onClientEventMsg(m.data);
       }
     };
+    this.pc.oniceconnectionstatechange = () => {
+      if (!this.pc || this.transport === 'RELAY') return;
+      if (this.pc.iceConnectionState === 'failed' && !this.connected && !this._relayTriggered && this.role === 'CLIENT') {
+        this.triggerRelayFallback();
+      }
+    };
     this.pc.onconnectionstatechange = () => {
-      if (this.pc && (this.pc.connectionState === 'disconnected' || this.pc.connectionState === 'failed' || this.pc.connectionState === 'closed')) {
-        if (this.connected && !this._hostLeftNotified) this.handleHostDisconnected();
+      if (!this.pc || this.transport === 'RELAY') return;
+      const st = this.pc.connectionState;
+      if (st === 'failed' && !this.connected && !this._relayTriggered && this.role === 'CLIENT') {
+        this.triggerRelayFallback();
+      } else if (this.connected && (st === 'disconnected' || st === 'failed' || st === 'closed')) {
+        if (!this._hostLeftNotified) this.handleHostDisconnected();
       }
     };
     const offer = await decodeSDP(code);
     await this.pc.setRemoteDescription(offer);
+    this.remoteDescSet = true;
+    if (this.pendingCands.length) {
+      const list = this.pendingCands.splice(0);
+      for (const c of list) {
+        try { await this.pc.addIceCandidate(new RTCIceCandidate(c)); } catch (_) {}
+      }
+    }
     const ans = await this.pc.createAnswer();
     await this.pc.setLocalDescription(ans);
-    await waitIceGather(this.pc, 2200);
+    await waitIceGather(this.pc, withStun ? 900 : 2000);
     return encodeSDP(this.pc.localDescription);
   },
 
@@ -11856,10 +12566,10 @@ const NET = {
     this.notifyLeaveEverywhere(hName, 'host_left');
     DOM.netBadge.textContent = 'P2P DÉCONNECTÉ';
     DOM.netBadge.style.color = '#ff8080';
+    this.reset();
     setStatus('joinStatus', `L'hôte (${hName}) a fermé le salon ou perdu la connexion.`, 'err');
     const jlw = document.getElementById('joinLobbyWrap');
     if (jlw) jlw.style.display = 'none';
-    this.reset();
   },
 
   // --- HOST MESSAGE HANDLERS ---
@@ -12155,10 +12865,11 @@ const NET = {
       return;
     }
     if (ev.type === 'PING') {
+      this.lastHostSeenAt = Date.now();
       this.sendEvent({ type: 'PONG', t: ev.t });
       if (ev.rtt) {
         this.rttMs = ev.rtt;
-        DOM.netBadge.textContent = `P2P CLIENT • ${ev.rtt} ms`;
+        DOM.netBadge.textContent = `${this.transport === 'RELAY' ? '☁️ RELAIS CLIENT' : 'P2P CLIENT'} • ${ev.rtt} ms`;
       }
       return;
     }
@@ -12562,10 +13273,18 @@ const NET = {
       fr: (game.fires || []).map(f => ({ x: +f.x.toFixed(2), y: +f.y.toFixed(2), z: +f.z.toFixed(2), r: +f.radius.toFixed(2), l: +f.life.toFixed(1) })),
       dw: game.droppedWeapons.map(d => ({ i: d.id, w: d.wId, x: +d.x.toFixed(2), y: +d.y.toFixed(2), z: +d.z.toFixed(2), y2: +d.yaw.toFixed(2), a: d.ammo, r: d.reserve }))
     });
+    let hasRelay = false;
     for (const peer of this.peers.values()) {
+      if (peer.transport === 'RELAY') {
+        if (peer.connected) hasRelay = true;
+        continue;
+      }
       if (peer.dcState && peer.dcState.readyState === 'open') {
         try { peer.dcState.send(payload); } catch (_) {}
       }
+    }
+    if (hasRelay && this._hostRelayStateSender) {
+      this._hostRelayStateSender.send(payload);
     }
   },
 
@@ -12998,7 +13717,7 @@ const PROFILE_AUTO_SYNC = {
 };
 
 /*__HUB_CLOUD_CFG_START__*/const HUB_CLOUD_DEFAULT_URL = "https://biliba-default-rtdb.europe-west1.firebasedatabase.app";/*__HUB_CLOUD_CFG_END__*/
-/*__HUB_POLICY_CFG_START__*/const HUB_POLICY_DEFAULT = { hubPasswordEnabled: true, requireAccountToPlay: false, allowRegistration: true };/*__HUB_POLICY_CFG_END__*/
+/*__HUB_POLICY_CFG_START__*/const HUB_POLICY_DEFAULT = { hubPasswordEnabled: false, requireAccountToPlay: false, allowRegistration: true };/*__HUB_POLICY_CFG_END__*/
 const ACCOUNTS_CLOUD_LS_KEY = 'arcade_hub_cloud_url_v26';
 const ACCOUNTS_POLICY_LS_KEY = 'arcade_hub_policy_v26';
 
@@ -13201,7 +13920,7 @@ const ACCOUNTS = {
     this.saveDB();
     if (this.getCloudUrl()) this.syncCloud(true);
     this.renderAll();
-    return { ok: true, msg: `✅ Compte #${assignedId} "${name}" créé (${acc.role === 'admin' ? 'Admin 👑' : 'Joueur'}) !` };
+    return { ok: true, msg: `✅ Compte "${name}" créé (${acc.role === 'admin' ? 'Admin 👑' : 'Joueur'}) !` };
   },
 
   getCloudUrl() {
@@ -13306,7 +14025,7 @@ const ACCOUNTS = {
     if (!window.HUB_LOCK || !window.HUB_LOCK.isUnlocked()) return;
     if (!this.onlineUsers || typeof this.onlineUsers !== 'object') this.onlineUsers = {};
     const act = this.getActive();
-    const name = ((act && act.name) || (typeof game !== 'undefined' && game.playerName) || 'Invité').trim().slice(0, 18) || 'Invité';
+    const name = (act && act.name) ? String(act.name).trim().slice(0, 18) : 'Invité';
     const isAdmin = !!(act && this.isAdmin(act)) || /louis/i.test(name);
     let badge = '';
     try { badge = String(localStorage.getItem('biliba_active_badge_v28') || '').slice(0, 24); } catch (_) {}
@@ -13858,8 +14577,8 @@ const ACCOUNTS = {
     const pi = document.getElementById('authPinInput'); if (pi) pi.value = '';
     this.setAuthMsg(
       isFirst
-        ? `👑 Compte Fondateur #1 "${name}" créé ! Tu es Administrateur avec la Couronne.`
-        : `✅ Compte #${assignedId} "${name}" créé et connecté !`,
+        ? `👑 Compte Fondateur "${name}" créé ! Tu es Administrateur avec la Couronne.`
+        : `✅ Compte "${name}" créé et connecté !`,
       'ok'
     );
     this.renderAll();
@@ -13894,7 +14613,7 @@ const ACCOUNTS = {
     this.upsertLeaderboard(this.makePublicCard(acc), 'LOCAL');
     this.saveDB();
     const pi = document.getElementById('authPinInput'); if (pi) pi.value = '';
-    this.setAuthMsg(this.isAdmin(acc) ? `👑 Connecté en tant qu'Administrateur #${acc.id} (${acc.name}) !` : `✅ Connecté : ${acc.name} (#${acc.id})`, 'ok');
+    this.setAuthMsg(this.isAdmin(acc) ? `👑 Connecté en tant qu'Administrateur (${acc.name}) !` : `✅ Connecté : ${acc.name}`, 'ok');
     this.renderAll();
     this.publishPresence(true);
     if (typeof NET !== 'undefined' && NET.connected) NET.syncMyProfile();
@@ -13905,6 +14624,9 @@ const ACCOUNTS = {
   logout() {
     this.impersonatorKey = null;
     this.db.activeKey = null;
+    game.playerName = 'Invité';
+    const ni = document.getElementById('nickInput'); if (ni) ni.value = 'Invité';
+    const hni = document.getElementById('hubNickInput'); if (hni) hni.value = 'Invité';
     this.saveDB();
     this.setAuthMsg('Déconnecté. Vous jouez en mode Invité.', '');
     this.renderAll();
@@ -14012,7 +14734,7 @@ const ACCOUNTS = {
     this.renderAll();
     this.publishPresence(true);
     if (typeof NET !== 'undefined' && NET.connected) NET.syncMyProfile();
-    return { ok: true, msg: `🕵️ Accès Admin ouvert sur le compte #${target.id} "${target.name}".` };
+    return { ok: true, msg: `🕵️ Accès Admin ouvert sur le compte "${target.name}".` };
   },
 
   adminStopImpersonate() {
@@ -14038,7 +14760,7 @@ const ACCOUNTS = {
     const target = this.db.accounts[targetKey];
     if (!target) return { ok: false, msg: '❌ Compte introuvable.' };
     if (target.id === 1 && newRole !== 'admin') {
-      return { ok: false, msg: '👑 Impossible de retirer le rôle Admin au Fondateur (ID #1) !' };
+      return { ok: false, msg: '👑 Impossible de retirer le rôle Admin au Fondateur !' };
     }
     target.role = (newRole === 'admin') ? 'admin' : 'player';
     target.updatedAt = Date.now();
@@ -14047,7 +14769,7 @@ const ACCOUNTS = {
     this._broadcastAdminAction({ action: 'SET_ROLE', targetKey: target.key, role: target.role });
     if (this.getCloudUrl()) this.syncCloud(true);
     this.renderAll();
-    return { ok: true, msg: target.role === 'admin' ? `👑 ${target.name} (#${target.id}) est maintenant Administrateur !` : `👤 ${target.name} (#${target.id}) est repassé Joueur.` };
+    return { ok: true, msg: target.role === 'admin' ? `👑 ${target.name} est maintenant Administrateur !` : `👤 ${target.name} est repassé Joueur.` };
   },
 
   adminSetBan(targetKey, banned, reason = '') {
@@ -14055,7 +14777,7 @@ const ACCOUNTS = {
     const target = this.db.accounts[targetKey];
     if (!target) return { ok: false, msg: '❌ Compte introuvable.' };
     if (target.id === 1) {
-      return { ok: false, msg: '👑 Impossible de bannir le Fondateur (ID #1) !' };
+      return { ok: false, msg: '👑 Impossible de bannir le Fondateur !' };
     }
     const actor = this.getImpersonator() || this.getActive();
     target.banned = !!banned;
@@ -14077,7 +14799,7 @@ const ACCOUNTS = {
     }
     if (this.getCloudUrl()) this.syncCloud(true);
     this.renderAll();
-    return { ok: true, msg: banned ? `🚫 Compte #${target.id} "${target.name}" banni.` : `✅ Compte #${target.id} "${target.name}" débanni.` };
+    return { ok: true, msg: banned ? `🚫 Compte "${target.name}" banni.` : `✅ Compte "${target.name}" débanni.` };
   },
 
   adminDeleteAccount(targetKey) {
@@ -14085,9 +14807,9 @@ const ACCOUNTS = {
     const target = this.db.accounts[targetKey];
     if (!target) return { ok: false, msg: '❌ Compte introuvable.' };
     if (target.id === 1) {
-      return { ok: false, msg: '👑 Impossible de supprimer le Fondateur (ID #1) !' };
+      return { ok: false, msg: '👑 Impossible de supprimer le Fondateur !' };
     }
-    const nm = target.name, tid = target.id;
+    const nm = target.name;
     if (this.db.activeKey === targetKey) {
       if (this.impersonatorKey) this.adminStopImpersonate();
       else this.db.activeKey = null;
@@ -14107,7 +14829,7 @@ const ACCOUNTS = {
     }
     if (this.getCloudUrl()) this.syncCloud(true);
     this.renderAll();
-    return { ok: true, msg: `🗑️ Compte #${tid} "${nm}" supprimé définitivement.` };
+    return { ok: true, msg: `🗑️ Compte "${nm}" supprimé définitivement.` };
   },
 
   adminUpdateAccount(targetKey, patch = {}) {
@@ -14132,7 +14854,7 @@ const ACCOUNTS = {
     this._broadcastAdminAction({ action: 'EDIT_STATS', targetKey: target.key, elo: target.elo, fgCrowns: target.fgCrowns });
     if (this.getCloudUrl()) this.syncCloud(true);
     this.renderAll();
-    return { ok: true, msg: `✅ Modifications enregistrées sur #${target.id} "${target.name}".` };
+    return { ok: true, msg: `✅ Modifications enregistrées sur "${target.name}".` };
   },
 
   applyRemoteAdminAction(ev, isHostRelaying = false) {
@@ -14760,7 +15482,7 @@ function switchStartTab(tab) {
     join:     ['Rejoindre un Salon Privé (P2P / LAN)', 'Tape le code à 4 chiffres (+ MDP si privé), choisis ton équipe & clique Prêt !'],
     profile:  ['Profil, Compte & Classement Ranked', 'Rangs ELO (Silver → Légende CS:S), stats, réglages sauvegardés & synchro P2P'],
     options:  ['Skins 3D Live, Couteaux, Viseur & Options', 'Admire ton skin & couteau en 3D en direct derrière le menu !'],
-    controls: ['Touches & Raccourcis CS:Source', 'AZERTY (ZQSD) / QWERTY • Spectateur [Espace/X/G] • Éditeur Forge • [F9] Mode Discret'],
+    controls: ['Touches & Raccourcis CS:Source', 'AZERTY (ZQSD) / QWERTY • Spectateur [Espace/X/G] • Éditeur Forge'],
   };
   document.getElementById('menuPanelTitle').textContent = titles[tab][0];
   document.getElementById('menuPanelSub').textContent = titles[tab][1];
@@ -14933,9 +15655,7 @@ document.getElementById('menuMuteBtn').onclick = () => { SFX.init(); toggleMute(
 document.getElementById('pauseMuteBtn').onclick = () => { SFX.init(); toggleMute(); };
 document.getElementById('menuFsBtn').onclick = () => toggleFullscreen();
 document.getElementById('pauseFsBtn').onclick = () => toggleFullscreen();
-document.getElementById('menuBossBtn').onclick = () => toggleBossMode();
-document.getElementById('pauseBossBtn').onclick = () => toggleBossMode();
-document.getElementById('bossCloseBtn').onclick = () => toggleBossMode(false);
+const _bcb = document.getElementById('bossCloseBtn'); if (_bcb) _bcb.onclick = () => toggleBossMode(false);
 document.querySelectorAll('#agentSkinGroup .seg-btn').forEach(btn => {
   btn.onclick = () => {
     SFX.playUIClick();
@@ -16263,11 +16983,13 @@ window.CS_BRIDGE = {
       if (upd > 0 && (now - upd) > 35000) continue;
       const sid = String(u.sid || k);
       const isMe = (sid === mySid) || !!(actKey && u.key && u.key === actKey);
+      const isGuest = !!u.isGuest || !u.key;
+      const rawName = String(u.name || 'Invité').slice(0, 18);
       const entry = {
         sid,
-        name: String(u.name || 'Joueur').slice(0, 18),
+        name: isGuest ? 'Invité' : rawName,
         key: u.key || null,
-        isGuest: !!u.isGuest || !u.key,
+        isGuest,
         isAdmin: !!u.isAdmin,
         badge: String(u.badge || '').slice(0, 24),
         isMe,
@@ -16297,7 +17019,7 @@ window.CS_BRIDGE = {
   },
   getNick() {
     const act = ACCOUNTS.getActive();
-    return (act && act.name) || game.playerName || 'Vous';
+    return (act && act.name) || (game.playerName && game.playerName !== 'Vous' ? game.playerName : 'Invité');
   },
   getSummary() {
     const act = ACCOUNTS.getActive();
@@ -16500,6 +17222,7 @@ window.CS_BRIDGE = {
       roomCode: NET.roomCode || '',
       isPublic: !!NET.isPublic,
       connected: NET.connected,
+      transport: NET.transport || 'P2P',
       clientCid: NET.clientCid || '',
       maxPlayers: MAX_HUMAN_PLAYERS,
       players

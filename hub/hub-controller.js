@@ -381,7 +381,6 @@ const HUB_LOCK = (() => {
     const inp  = document.getElementById('hubGateInput');
     const eye  = document.getElementById('hubGateEye');
     const rem  = document.getElementById('hubGateRemember');
-    const f9   = document.getElementById('hubGateBossBtn');
     if (form && !form._hubBound) {
       form._hubBound = true;
       form.addEventListener('submit', (e) => {
@@ -396,12 +395,6 @@ const HUB_LOCK = (() => {
         inp.type = show ? 'text' : 'password';
         eye.textContent = show ? '🙈' : '👁️';
         inp.focus();
-      });
-    }
-    if (f9 && !f9._hubBound) {
-      f9._hubBound = true;
-      f9.addEventListener('click', () => {
-        if (window.CS_BRIDGE && window.CS_BRIDGE.toggleBoss) window.CS_BRIDGE.toggleBoss();
       });
     }
     updateLockoutUI();
@@ -623,6 +616,9 @@ const HUB_LOCK = (() => {
     if (pol.hubPasswordEnabled === false && !_unlocked) {
       applyUnlockedUI();
       if (typeof ARCADE_HUB !== 'undefined' && ARCADE_HUB.refreshAll) ARCADE_HUB.refreshAll();
+    } else if (pol.hubPasswordEnabled === true && _unlocked && !checkRememberedSession()) {
+      _unlocked = false;
+      enforceLockedState();
     }
   }
   const api = Object.freeze({
@@ -2013,7 +2009,7 @@ const FG = {
 
   getNick() {
     const inp = document.getElementById('hubNickInput');
-    return (inp && inp.value.trim()) || (window.CS_BRIDGE ? window.CS_BRIDGE.getNick() : 'Vous');
+    return (inp && inp.value.trim()) || (window.CS_BRIDGE ? window.CS_BRIDGE.getNick() : 'Invité');
   },
 
   getMySkinKey() {
@@ -5671,7 +5667,6 @@ const FG = {
 const fgCanvas = document.getElementById('fgCanvas');
 window.addEventListener('keydown', (e) => {
   if (window.ACTIVE_GAME !== 'fallguys') return;
-  if (e.code === 'F9') return;
   if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyD' || (e.key && e.key.toLowerCase() === 'd'))) e.preventDefault();
   FG.keys[e.code] = true;
   if (e.code === 'Escape' || e.code === 'KeyP') {
@@ -5824,7 +5819,7 @@ const TURBO_TACOT = {
       + `removeItem:function(k){delete S[k];try{window.parent.postMessage({type:'TT_STORAGE_REMOVE',key:String(k)},'*');}catch(_){}}`
       + `};`
       + `window.addEventListener('keydown',function(e){`
-      + `if(e.code==='F9'){e.preventDefault();e.stopImmediatePropagation();try{window.parent.postMessage({type:'TT_BOSS'},'*');}catch(_){}}`
+      
       + `if((e.ctrlKey||e.metaKey)&&(e.code==='KeyD'||(e.key&&e.key.toLowerCase()==='d'))){e.preventDefault();}`
       + `},true);`
       + `function injectHubBtn(){`
@@ -5973,7 +5968,7 @@ const BOUEE_PROUT = {
       + 'removeItem:function(k){delete S[k];try{window.parent.postMessage({type:"BP_STORAGE_REMOVE",key:String(k)},"*");}catch(_){}}'
       + '};'
       + 'window.addEventListener("keydown",function(e){'
-      + 'if(e.code==="F9"){e.preventDefault();e.stopImmediatePropagation();try{window.parent.postMessage({type:"BP_BOSS"},"*");}catch(_){}}'
+      
       + 'if((e.ctrlKey||e.metaKey)&&(e.code==="KeyD"||(e.key&&e.key.toLowerCase()==="d"))){e.preventDefault();}'
       + '},true);'
       + '})();<' + '/script>';
@@ -6084,7 +6079,7 @@ const ROULE_BOULE = {
       + 'removeItem:function(k){delete S[k];try{window.parent.postMessage({type:"RB_STORAGE_REMOVE",key:String(k)},"*");}catch(_){}}'
       + '};'
       + 'window.addEventListener("keydown",function(e){'
-      + 'if(e.code==="F9"){e.preventDefault();e.stopImmediatePropagation();try{window.parent.postMessage({type:"RB_BOSS"},"*");}catch(_){}}'
+      
       + 'if((e.ctrlKey||e.metaKey)&&(e.code==="KeyD"||(e.key&&e.key.toLowerCase()==="d"))){e.preventDefault();}'
       + '},true);'
       + '})();<' + '/script>';
@@ -6245,8 +6240,6 @@ window.addEventListener('message', (ev) => {
       window.ARCADE_HUB.refreshStats();
       window.ARCADE_HUB.refreshLeaderboardUI();
     }
-  } else if (d.type === 'RB_BOSS') {
-    if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss();
   } else if (d.type === 'RB_RETURN_HUB') {
     if (window.ARCADE_HUB) window.ARCADE_HUB.openHub(true);
   } else if (d.type === 'RB_NET_READY') {
@@ -6282,8 +6275,6 @@ window.addEventListener('message', (ev) => {
   } else if (d.type === 'BP_STORAGE_REMOVE' && typeof d.key === 'string' && d.key.startsWith('boueeprout_')) {
     try { localStorage.removeItem(d.key); } catch (_) {}
     if (window.ARCADE_HUB) window.ARCADE_HUB.refreshStats();
-  } else if (d.type === 'BP_BOSS') {
-    if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss();
   } else if (d.type === 'BP_RETURN_HUB') {
     if (window.ARCADE_HUB) window.ARCADE_HUB.openHub(true);
   } else if (d.type === 'BP_NET_READY') {
@@ -6312,8 +6303,6 @@ window.addEventListener('message', (ev) => {
   } else if (d.type === 'TT_STORAGE_REMOVE' && typeof d.key === 'string' && d.key.startsWith('turbo-tacot-')) {
     try { localStorage.removeItem(d.key); } catch (_) {}
     if (window.ARCADE_HUB) window.ARCADE_HUB.refreshStats();
-  } else if (d.type === 'TT_BOSS') {
-    if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss();
   } else if (d.type === 'TT_RETURN_HUB') {
     if (window.ARCADE_HUB) window.ARCADE_HUB.openHub(true);
   } else if (d.type === 'TT_NET_READY') {
@@ -6389,7 +6378,8 @@ const ARCADE_HUB = {
     window.ACTIVE_GAME = 'cs';
     if (window.CS_BRIDGE && window.CS_BRIDGE.refreshPublicRoom) window.CS_BRIDGE.refreshPublicRoom();
     if (window.CS_BRIDGE && window.CS_BRIDGE.publishPresence) window.CS_BRIDGE.publishPresence(true);
-    const nick = document.getElementById('hubNickInput').value.trim() || 'Vous';
+    const _ni = document.getElementById('hubNickInput');
+    const nick = (_ni && _ni.value.trim()) || 'Invité';
     if (window.CS_BRIDGE) window.CS_BRIDGE.enter(nick);
   },
   launchRouleBoule(fromHostSignal = false) {
@@ -6595,7 +6585,7 @@ const ARCADE_HUB = {
     if (impBar) {
       if (imp && acc) {
         impBar.classList.add('open');
-        if (impTxt) impTxt.textContent = `🕵️ Accès Admin (${imp.name}) connecté sur le compte #${acc.id} "${acc.name}"`;
+        if (impTxt) impTxt.textContent = `🕵️ Accès Admin (${imp.name}) connecté sur le compte "${acc.name}"`;
       } else {
         impBar.classList.remove('open');
       }
@@ -6624,7 +6614,7 @@ const ARCADE_HUB = {
 
       const pr = document.getElementById('hubProfRank');
       if (pr) { pr.textContent = acc.rank.tag; pr.style.background = acc.rank.bg; pr.style.color = acc.rank.fg; }
-      const pid = document.getElementById('hubProfId'); if (pid) pid.textContent = '#' + acc.id;
+      const pid = document.getElementById('hubProfId'); if (pid) pid.textContent = '';
       const pn = document.getElementById('hubProfName'); if (pn) pn.textContent = (acc.isAdmin ? '👑 ' : '') + acc.name;
       const prb = document.getElementById('hubProfRoleBadge');
       if (prb) {
@@ -6641,7 +6631,6 @@ const ARCADE_HUB = {
       if (sr) {
         const kd = ((acc.stats.kills || 0) / Math.max(1, acc.stats.deaths || 0)).toFixed(2);
         sr.innerHTML = [
-          ['#' + acc.id, 'ID Profil'],
           [acc.elo, 'ELO CS:GO'],
           [acc.stats.kills || 0, 'Kills CS'],
           [kd, 'Ratio K/D'],
@@ -6660,9 +6649,9 @@ const ARCADE_HUB = {
         qw.style.display = locals.length ? 'flex' : 'none';
         ql.innerHTML = locals.map(a => {
           const safe = String(a.name).replace(/</g, '&lt;');
-          const tag = a.isFounder ? '👑 #1' : (a.isAdmin ? `👑 #${a.id}` : `#${a.id}`);
+          const tag = a.isAdmin ? '👑 ' : '';
           const banTxt = a.banned ? ' 🚫' : '';
-          return `<button class="hub-btn-ghost" data-hqa="${safe}" style="padding:4px 9px;font-size:11.5px;${a.banned ? 'opacity:0.55;border-color:#ff6b7c;' : ''}">${tag} ${safe}${banTxt}</button>`;
+          return `<button class="hub-btn-ghost" data-hqa="${safe}" style="padding:4px 9px;font-size:11.5px;${a.banned ? 'opacity:0.55;border-color:#ff6b7c;' : ''}">${tag}${safe}${banTxt}</button>`;
         }).join('');
         ql.querySelectorAll('[data-hqa]').forEach(btn => {
           btn.onclick = () => {
@@ -6722,7 +6711,7 @@ const ARCADE_HUB = {
       if (f === 'player' && a.isAdmin) return false;
       if (f === 'online' && !a.isOnline) return false;
       if (f === 'banned' && !a.banned) return false;
-      if (q && !a.name.toLowerCase().includes(q) && !('#' + a.id).includes(q) && String(a.id) !== q) return false;
+      if (q && !a.name.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -6746,7 +6735,6 @@ const ARCADE_HUB = {
       return `<div class="${rowCls}" data-ak="${a.key}">
         <div style="display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-            <span class="hub-id-pill">#${a.id}</span>
             <strong style="font-size:15px;color:var(--ap-ink);">${a.isAdmin ? '👑 ' : ''}${safeName}</strong>
             ${roleBadge}${banBadge}${onBadge}${actTag}
           </div>
@@ -6757,9 +6745,9 @@ const ARCADE_HUB = {
         </div>
         <div class="hub-admin-acts">
           <button class="hub-mini-act cyan" data-act="inspect" data-k="${a.key}">🔑 Accéder</button>
-          <button class="hub-mini-act gold" data-act="role" data-k="${a.key}" ${a.isFounder ? 'disabled title="Le Fondateur #1 reste toujours Admin"' : ''}>${a.isAdmin ? '⬇️ Retirer Admin' : '👑 +Admin'}</button>
-          <button class="hub-mini-act ${a.banned ? 'ok' : 'warn'}" data-act="ban" data-k="${a.key}" ${a.isFounder ? 'disabled title="Impossible de bannir ID #1"' : ''}>${a.banned ? '✅ Débannir' : '🚫 Bannir'}</button>
-          <button class="hub-mini-act red" data-act="del" data-k="${a.key}" ${a.isFounder ? 'disabled title="Impossible de supprimer ID #1"' : ''}>🗑️ Supprimer</button>
+          <button class="hub-mini-act gold" data-act="role" data-k="${a.key}" ${a.isFounder ? 'disabled title="Le Fondateur reste toujours Admin"' : ''}>${a.isAdmin ? '⬇️ Retirer Admin' : '👑 +Admin'}</button>
+          <button class="hub-mini-act ${a.banned ? 'ok' : 'warn'}" data-act="ban" data-k="${a.key}" ${a.isFounder ? 'disabled title="Impossible de bannir le Fondateur"' : ''}>${a.banned ? '✅ Débannir' : '🚫 Bannir'}</button>
+          <button class="hub-mini-act red" data-act="del" data-k="${a.key}" ${a.isFounder ? 'disabled title="Impossible de supprimer le Fondateur"' : ''}>🗑️ Supprimer</button>
         </div>
       </div>`;
     }).join('');
@@ -6781,14 +6769,14 @@ const ARCADE_HUB = {
             const res = window.CS_BRIDGE.adminSetBan(k, false, '');
             this.setAdminStatus(res.msg, res.ok ? 'ok' : 'err');
           } else {
-            const reason = prompt(`Motif du bannissement pour #${target.id} "${target.name}" :`, 'Non-respect des règles');
+            const reason = prompt(`Motif du bannissement pour "${target.name}" :`, 'Non-respect des règles');
             if (reason === null) return;
             const res = window.CS_BRIDGE.adminSetBan(k, true, reason);
             this.setAdminStatus(res.msg, res.ok ? 'ok' : 'err');
           }
           this.refreshAll();
         } else if (act === 'del') {
-          if (!confirm(`Supprimer définitivement le compte #${target.id} "${target.name}" ?`)) return;
+          if (!confirm(`Supprimer définitivement le compte "${target.name}" ?`)) return;
           const res = window.CS_BRIDGE.adminDeleteAccount(k);
           if (this._adminInspectKey === k) {
             this._adminInspectKey = null;
@@ -6803,7 +6791,7 @@ const ARCADE_HUB = {
 
     const cloudInp = document.getElementById('hubCloudUrlInput');
     if (cloudInp && document.activeElement !== cloudInp) cloudInp.value = cloudUrl;
-    const pol = window.CS_BRIDGE.getPolicy ? window.CS_BRIDGE.getPolicy() : { hubPasswordEnabled: true, requireAccountToPlay: false, allowRegistration: true };
+    const pol = window.CS_BRIDGE.getPolicy ? window.CS_BRIDGE.getPolicy() : { hubPasswordEnabled: false, requireAccountToPlay: false, allowRegistration: true };
     const tPwd = document.getElementById('hubPolHubPwdToggle'), lPwd = document.getElementById('hubPolHubPwdLbl');
     const tReq = document.getElementById('hubPolReqAcctToggle'), lReq = document.getElementById('hubPolReqAcctLbl');
     const tReg = document.getElementById('hubPolAllowRegToggle'), lReg = document.getElementById('hubPolAllowRegLbl');
@@ -6818,9 +6806,9 @@ const ARCADE_HUB = {
     this._adminInspectKey = target.key;
     const box = document.getElementById('hubAdminInspectBox');
     if (!box) return;
-    document.getElementById('hubAdminInspectTitle').textContent = `🔑 Accès & Contrôle du compte #${target.id} — ${target.name}`;
+    document.getElementById('hubAdminInspectTitle').textContent = `🔑 Accès & Contrôle du compte — ${target.name}`;
     document.getElementById('hubAdminInspectMeta').innerHTML =
-      `Rôle : <strong>${target.isFounder ? '👑 Administrateur Fondateur (#1)' : (target.isAdmin ? '👑 Administrateur' : '👤 Joueur')}</strong> • Statut : <strong>${target.banned ? '🚫 Banni (' + (target.banReason || '—').replace(/</g, '&lt;') + ')' : (target.isOnline ? '🟢 En ligne' : '⚪ Hors ligne')}</strong><br/>` +
+      `Rôle : <strong>${target.isFounder ? '👑 Administrateur Fondateur' : (target.isAdmin ? '👑 Administrateur' : '👤 Joueur')}</strong> • Statut : <strong>${target.banned ? '🚫 Banni (' + (target.banReason || '—').replace(/</g, '&lt;') + ')' : (target.isOnline ? '🟢 En ligne' : '⚪ Hors ligne')}</strong><br/>` +
       `Stats CS : ${target.stats.kills || 0} Kills / ${target.stats.deaths || 0} Morts / ${target.stats.wins || 0} Victoires • Fall Guys : 👑 ${target.fgCrowns || 0} Couronnes / 🏅 ${target.fgQuals || 0} Qualifs`;
     document.getElementById('hubAdminEditElo').value = target.elo;
     document.getElementById('hubAdminEditCrowns').value = target.fgCrowns || 0;
@@ -6864,10 +6852,15 @@ const ARCADE_HUB = {
       if (bpBtn) { bpBtn.disabled = false; bpBtn.textContent = '▶ Jouer'; }
     } else {
       const isHost = (p.role === 'HOST');
+      const isConnectingClient = (!isHost && !p.connected);
       const count = Math.max(1, p.players.length);
       if (badge) {
-        badge.textContent = isHost ? `👑 HÔTE #${p.roomCode}` : `🔗 CLIENT #${p.roomCode}`;
-        badge.style.background = isHost ? 'rgba(255,198,64,0.28)' : 'rgba(54,202,255,0.28)';
+        badge.textContent = isHost
+          ? `👑 HÔTE #${p.roomCode}`
+          : (isConnectingClient ? '⏳ CONNEXION…' : (p.transport === 'RELAY' ? `☁️ CLIENT #${p.roomCode}` : `🔗 CLIENT #${p.roomCode}`));
+        badge.style.background = isHost
+          ? 'rgba(255,198,64,0.28)'
+          : (isConnectingClient ? 'rgba(245,158,11,0.22)' : 'rgba(54,202,255,0.28)');
       }
       if (idleBox) idleBox.style.display = 'none';
       if (actBox) actBox.style.display = 'flex';
@@ -6881,27 +6874,33 @@ const ARCADE_HUB = {
       }
       if (hintEl) hintEl.textContent = isHost
         ? `👑 Tu es l'Hôte (${count} joueur${count > 1 ? 's' : ''}) — lance CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D ou Bouée Prout 3D ci-dessous !`
-        : `🔗 Connecté au salon #${p.roomCode} — en attente que l'Hôte lance un jeu...`;
-      if (cntEl) cntEl.textContent = `${count} / ${p.maxPlayers}`;
+        : (isConnectingClient
+          ? `⏳ Connexion au salon #${p.roomCode} en cours…`
+          : `✅ Connecté au salon #${p.roomCode}${p.transport === 'RELAY' ? ' (Relais Cloud)' : ''} — en attente que l'Hôte lance un jeu...`);
+      if (cntEl) cntEl.textContent = isConnectingClient ? `… / ${p.maxPlayers}` : `${count} / ${p.maxPlayers}`;
       if (rosEl) {
-        rosEl.innerHTML = p.players.map(pl => {
-          const rTag = pl.rank ? `<span class="hub-acct-rank" style="background:${pl.rank.bg};color:${pl.rank.fg};margin-right:6px;">${pl.rank.tag}</span>` : '';
-          const crown = (/louis/i.test(pl.name) || (window.CS_BRIDGE && window.CS_BRIDGE.isAdminName && window.CS_BRIDGE.isAdminName(pl.name))) ? '👑 ' : '';
-          const kick = (isHost && !pl.isHost) ? `<button class="hub-btn-danger" data-hkick="${pl.cid}" style="padding:1px 7px;font-size:10.5px;margin-left:6px;">✕</button>` : '';
-          const rtt = pl.isHost ? 'Hôte' : `${pl.rttMs || 2} ms`;
-          return `<div class="hub-roster-row"><span>${rTag}${crown}${pl.name.replace(/</g, '&lt;')}</span><span><span style="color:#96e6b3;font-size:11px;">${rtt}</span>${kick}</span></div>`;
-        }).join('');
-        rosEl.querySelectorAll('[data-hkick]').forEach(btn => {
-          btn.onclick = () => window.CS_BRIDGE.kickPeer(btn.dataset.hkick);
-        });
+        if (isConnectingClient) {
+          rosEl.innerHTML = '<div class="hub-roster-row"><span>⏳ Connexion au salon en cours…</span><span style="color:var(--ap-muted);font-size:11px;">Patientez</span></div>';
+        } else {
+          rosEl.innerHTML = p.players.map(pl => {
+            const rTag = pl.rank ? `<span class="hub-acct-rank" style="background:${pl.rank.bg};color:${pl.rank.fg};margin-right:6px;">${pl.rank.tag}</span>` : '';
+            const crown = (/louis/i.test(pl.name) || (window.CS_BRIDGE && window.CS_BRIDGE.isAdminName && window.CS_BRIDGE.isAdminName(pl.name))) ? '👑 ' : '';
+            const kick = (isHost && !pl.isHost) ? `<button class="hub-btn-danger" data-hkick="${pl.cid}" style="padding:1px 7px;font-size:10.5px;margin-left:6px;">✕</button>` : '';
+            const rtt = pl.isHost ? 'Hôte' : `${pl.rttMs || 2} ms`;
+            return `<div class="hub-roster-row"><span>${rTag}${crown}${pl.name.replace(/</g, '&lt;')}</span><span><span style="color:#96e6b3;font-size:11px;">${rtt}</span>${kick}</span></div>`;
+          }).join('');
+          rosEl.querySelectorAll('[data-hkick]').forEach(btn => {
+            btn.onclick = () => window.CS_BRIDGE.kickPeer(btn.dataset.hkick);
+          });
+        }
       }
       if (csBtn) {
         csBtn.disabled = !isHost;
-        csBtn.textContent = isHost ? `▶ Lancer (${count})` : '⏳ Hôte';
+        csBtn.textContent = isHost ? `▶ Lancer (${count})` : (isConnectingClient ? '⏳ Connexion…' : '⏳ Hôte');
       }
       if (rbBtn) {
         rbBtn.disabled = !isHost;
-        rbBtn.textContent = isHost ? `▶ Lancer (${count})` : '⏳ Hôte';
+        rbBtn.textContent = isHost ? `▶ Lancer (${count})` : (isConnectingClient ? '⏳ Connexion…' : '⏳ Hôte');
       }
       if (fgBtn) {
         if (!isAdminSess) {
@@ -6910,17 +6909,17 @@ const ARCADE_HUB = {
           fgBtn.title = 'Réservé aux Administrateurs — joue à Roulé-Boulé !';
         } else {
           fgBtn.disabled = !isHost;
-          fgBtn.textContent = isHost ? `▶ Lancer (${count})` : '⏳ Hôte';
+          fgBtn.textContent = isHost ? `▶ Lancer (${count})` : (isConnectingClient ? '⏳ Connexion…' : '⏳ Hôte');
           fgBtn.title = 'Fall Guys 3D (Ancien — Accès Admin)';
         }
       }
       if (ttBtn) {
         ttBtn.disabled = !isHost;
-        ttBtn.textContent = isHost ? `▶ Lancer (${count})` : '⏳ Hôte';
+        ttBtn.textContent = isHost ? `▶ Lancer (${count})` : (isConnectingClient ? '⏳ Connexion…' : '⏳ Hôte');
       }
       if (bpBtn) {
         bpBtn.disabled = !isHost;
-        bpBtn.textContent = isHost ? `▶ Lancer (${count})` : '⏳ Hôte';
+        bpBtn.textContent = isHost ? `▶ Lancer (${count})` : (isConnectingClient ? '⏳ Connexion…' : '⏳ Hôte');
       }
     }
     const fgCardLeg2 = document.getElementById('hubCardFgLegacy');
@@ -7181,7 +7180,7 @@ const ARCADE_HUB = {
     };
     if (cntEl) cntEl.textContent = String(users.length);
     if (!users.length) {
-      listEl.innerHTML = '<div class="hub-pub-empty">Personne d\'autre en ligne pour le moment.</div>';
+      listEl.innerHTML = '<div class="hub-pub-empty">Aucune autre personne connectée.</div>';
       return;
     }
     const myLocalBadge = this.getActiveBadge();
@@ -7417,15 +7416,11 @@ window.FG_BRIDGE = {
 // Hub Game & Utility Buttons (guarded for Arcade Pop dynamic menu)
 const _bindClick = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
 _bindClick('rbBackHubBtn', () => ARCADE_HUB.openHub(true));
-_bindClick('rbBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); });
 _bindClick('ttBackHubBtn', () => ARCADE_HUB.openHub(true));
-_bindClick('ttBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); });
 _bindClick('bpBackHubBtn', () => ARCADE_HUB.openHub(true));
-_bindClick('bpBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); });
 _bindClick('fgBackToHubBtn', () => ARCADE_HUB.openHub(true));
 _bindClick('fgPauseHubBtn', () => ARCADE_HUB.openHub(true));
 _bindClick('fgResHubBtn', () => ARCADE_HUB.openHub(true));
-_bindClick('hubBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBoss(); });
 
 /* -------------------- ARCADE POP MENU CONTROLLER (CLAIR & SOMBRE) (v28.4) -------------------- */
 const HUB_AP = (() => {
@@ -7519,11 +7514,16 @@ const HUB_AP = (() => {
     title.textContent = g.name;
     if (desc) desc.textContent = g.desc;
 
+    const isClientConnecting = isClient && !p.connected;
     playBtn.style.background = g.accent;
     if (g.adminOnly && !adm) {
       playBtn.disabled = true;
       if (playTxt) playTxt.textContent = '🔒 Réservé Admin';
       playBtn.title = "Réservé aux Administrateurs";
+    } else if (g.isP2P && isClientConnecting) {
+      playBtn.disabled = true;
+      if (playTxt) playTxt.textContent = "⏳ Connexion…";
+      playBtn.title = "Connexion au salon en cours…";
     } else if (g.isP2P && isClient) {
       playBtn.disabled = true;
       if (playTxt) playTxt.textContent = "⏳ Attente Hôte";
@@ -7544,6 +7544,8 @@ const HUB_AP = (() => {
         hostBtn.textContent = '+ Salon';
       } else if (isHost) {
         hostBtn.textContent = 'Salon #' + p.roomCode + ' (' + cnt + 'J)';
+      } else if (!p.connected) {
+        hostBtn.textContent = '⏳ Connexion…';
       } else {
         hostBtn.textContent = 'Salon #' + p.roomCode;
       }
@@ -8050,10 +8052,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.12) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.13) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.12';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.13';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';

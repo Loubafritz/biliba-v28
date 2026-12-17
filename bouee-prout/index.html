@@ -834,7 +834,6 @@ function updateParticles(dt) {
 // =============================================================== input
 const keys = new Set();
 window.addEventListener('keydown', e => {
-  if (e.code === 'F9') { e.preventDefault(); try { window.parent.postMessage({ type: 'BP_BOSS' }, '*'); } catch (_) {} return; }
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Backspace'].includes(e.code)) e.preventDefault();
   initAudio();
   if (e.repeat) return;
