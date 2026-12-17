@@ -1,197 +1,162 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BilIbA — Comparateur de 4 Prototypes de Menu</title>
+  <title>BilIbA — Arcade Pop (Clair & Sombre)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; background: #111318; color: #F4F5F7; font-family: 'Inter', system-ui, sans-serif; }
-
-    .shell {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-    }
-
-    .bar {
-      height: 46px;
-      padding: 0 14px;
-      background: #111318;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-shrink: 0;
-    }
-
-    .bar.hidden { display: none; }
-
-    .bar-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      overflow-x: auto;
-    }
-
-    .label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #8B93A1;
-      margin-right: 4px;
-      white-space: nowrap;
-    }
-
-    .tab {
-      height: 30px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #B6BDC9;
-      font: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.14s ease;
-    }
-
-    .tab:hover { background: rgba(255, 255, 255, 0.07); color: #FFFFFF; }
-    .tab.active {
-      background: #FFFFFF;
-      color: #111318;
-      font-weight: 700;
-    }
-
-    .bar-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .util {
-      height: 28px;
-      padding: 0 10px;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.05);
-      color: #D5DBE5;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-    }
-
-    .util:hover { background: rgba(255, 255, 255, 0.12); color: #FFFFFF; }
-
-    .frame {
-      flex: 1;
-      width: 100%;
-      border: none;
-      display: block;
-      background: #111318;
-    }
-
-    .restore-btn {
-      position: fixed;
-      bottom: 14px;
-      left: 14px;
-      z-index: 99;
-      height: 32px;
-      padding: 0 12px;
-      border-radius: 99px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(17, 19, 24, 0.88);
-      color: #FFFFFF;
-      font: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: none;
-      backdrop-filter: blur(8px);
-    }
-
-    .restore-btn.show { display: inline-flex; align-items: center; gap: 6px; }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const t = localStorage.getItem('biliba_arcade_theme');
+      if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+    } catch (_) {}
+  </script>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="shell">
-    <header class="bar" id="switchBar">
-      <div class="bar-left" role="tablist" aria-label="Prototypes de menu BilIbA">
-        <span class="label">Prototypes :</span>
-        <button class="tab active" data-key="arcade" role="tab" aria-selected="true">1 · Arcade Pop (Clair)</button>
-        <button class="tab" data-key="studio" role="tab" aria-selected="false">2 · Studio Bento (Rail)</button>
-        <button class="tab" data-key="console" role="tab" aria-selected="false">3 · Console 3D (PS5)</button>
-        <button class="tab" data-key="editorial" role="tab" aria-selected="false">4 · Éditorial (Sombre)</button>
+  <div class="wrap">
+    <!-- ==================== TOP BAR ==================== -->
+    <header class="topbar">
+      <div class="top-left">
+        <a class="brand-badge" href="#" id="brandHome" aria-label="BilIbA Accueil">
+          <span class="brand-dot"></span> BilIbA
+        </a>
+        <nav class="nav-pills" role="tablist" aria-label="Navigation principale">
+          <button class="nav-pill active" data-view="games" role="tab" aria-selected="true">Jeux</button>
+          <button class="nav-pill" data-view="ranks" role="tab" aria-selected="false">Classement &amp; Défis</button>
+        </nav>
       </div>
-      <div class="bar-right">
-        <a class="util" id="openDirect" href="proto-arcade.html">Ouvrir seul ↗</a>
-        <button class="util" id="hideBar">Masquer barre</button>
+
+      <div class="top-right">
+        <div class="theme-switch" role="group" aria-label="Choisir le thème">
+          <button class="theme-opt active" id="themeLight" data-theme-set="light" aria-pressed="true">☀ Clair</button>
+          <button class="theme-opt" id="themeDark" data-theme-set="dark" aria-pressed="false">☾ Sombre</button>
+        </div>
+
+        <label class="nick-pill">
+          <span>Pseudo</span>
+          <input id="nickInput" maxlength="16" value="Vous" aria-label="Votre pseudo">
+        </label>
+
+        <button class="btn-mini" id="btnBoss" title="Mode discret (F9)">F9</button>
+        <a class="btn-mini" href="../">Hub officiel ↗</a>
       </div>
     </header>
 
-    <iframe class="frame" id="protoFrame" src="proto-arcade.html" title="Aperçu du prototype BilIbA"></iframe>
+    <!-- ==================== VIEW 1: JEUX + SALON EXPRESS ==================== -->
+    <main class="view active" id="view-games">
+      <div class="bento">
+        <section class="left-col">
+          <article class="spotlight" id="spotlight">
+            <div class="spot-copy">
+              <div>
+                <div class="spot-kicker" id="spotKicker"></div>
+                <h1 class="spot-title" id="spotTitle"></h1>
+                <p class="spot-desc" id="spotDesc"></p>
+                <div class="mode-pills" id="spotModes" aria-label="Modes de jeu"></div>
+              </div>
+              <div class="spot-actions">
+                <button class="btn-play" id="btnPlay">▶ <span id="btnPlayText">Jouer</span></button>
+                <button class="btn-sec" id="btnQuickHost">+ Créer un salon</button>
+              </div>
+            </div>
+            <div class="spot-art" id="spotArt"></div>
+          </article>
+
+          <div>
+            <div class="shelf-head">
+              <div class="shelf-left">
+                <span class="grid-label">Choisir un jeu</span>
+                <div class="filter-row" id="filterRow">
+                  <button class="filter-chip active" data-filter="all">Tous (6)</button>
+                  <button class="filter-chip" data-filter="p2p">Multi P2P</button>
+                  <button class="filter-chip" data-filter="fps">FPS</button>
+                  <button class="filter-chip" data-filter="fun">Fun &amp; Course</button>
+                </div>
+              </div>
+              <span class="grid-hint">← → naviguer · Double-clic lancer</span>
+            </div>
+            <div class="games-grid" id="gamesGrid"></div>
+          </div>
+        </section>
+
+        <aside class="right-col">
+          <div class="box box--salon">
+            <div class="box-head">
+              <span class="box-title">Salon Express</span>
+              <span class="chip" id="salonBadge">Solo</span>
+            </div>
+            <div id="salonBody"></div>
+          </div>
+
+          <div class="box">
+            <div class="box-head">
+              <span class="box-title">Amis en ligne</span>
+              <span class="chip">4 actifs</span>
+            </div>
+            <div class="friends-list" id="friendsList"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ==================== VIEW 2: CLASSEMENT & DÉFIS ==================== -->
+    <section class="view" id="view-ranks" aria-label="Classement et défis">
+      <div class="ranks-grid">
+        <div class="box">
+          <div class="box-head">
+            <span class="box-title">Classement BilIbA</span>
+            <div class="filter-row" id="rankTabs">
+              <button class="filter-chip active" data-rk="global">Global</button>
+              <button class="filter-chip" data-rk="cs">CS:Source</button>
+              <button class="filter-chip" data-rk="rb">Roulé-Boulé</button>
+              <button class="filter-chip" data-rk="tt">Turbo Tacot</button>
+              <button class="filter-chip" data-rk="bp">Bouée Prout</button>
+            </div>
+          </div>
+          <table class="rank-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Joueur</th>
+                <th>Badge</th>
+                <th>Victoires</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="rankBody"></tbody>
+          </table>
+        </div>
+
+        <div class="box">
+          <div class="box-head">
+            <span class="box-title">Défis du jour</span>
+            <span class="chip">2 / 4</span>
+          </div>
+          <div class="quest-list" id="questList"></div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <button class="restore-btn" id="restoreBar">⇄ Changer de prototype</button>
+  <!-- ==================== BOSS SCREEN (F9 MODE DISCRET) ==================== -->
+  <div class="boss-screen" id="bossScreen" role="dialog" aria-modal="true" aria-label="Mode discret">
+    <div class="boss-bar">
+      <span>Notes_Synthese_Semestre.docx — Enregistré</span>
+      <button class="f-act" id="btnBossClose" style="background:#fff;color:#111;border-color:#d1d5db;">Fermer (F9 / Échap)</button>
+    </div>
+    <div class="boss-doc">
+      <h2>Synthèse — Architecture Web &amp; Performances Réseau</h2>
+      <p>L’optimisation des applications temps réel dans le navigateur repose sur la séparation claire entre la boucle de rendu et la couche de synchronisation pair-à-pair.</p>
+      <p>Les résultats obtenus confirment qu’un protocole léger par salle temporaire réduit la latence perçue tout en simplifiant la reprise de session sur poste client.</p>
+    </div>
+  </div>
 
-  <script>
-    (() => {
-      const MAP = {
-        arcade: 'proto-arcade.html',
-        studio: 'proto-studio.html',
-        console: 'proto-console.html',
-        editorial: 'proto-editorial.html'
-      };
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-      const frame = document.getElementById('protoFrame');
-      const openDirect = document.getElementById('openDirect');
-      const bar = document.getElementById('switchBar');
-      const restore = document.getElementById('restoreBar');
-
-      function selectProto(key, updateHash = true) {
-        const k = MAP[key] ? key : 'arcade';
-        frame.src = MAP[k];
-        openDirect.href = MAP[k];
-        document.querySelectorAll('.tab').forEach(btn => {
-          const on = btn.dataset.key === k;
-          btn.classList.toggle('active', on);
-          btn.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        if (updateHash) history.replaceState(null, '', '#' + k);
-      }
-
-      document.querySelectorAll('.tab').forEach(btn => {
-        btn.onclick = () => selectProto(btn.dataset.key, true);
-      });
-
-      document.getElementById('hideBar').onclick = () => {
-        bar.classList.add('hidden');
-        restore.classList.add('show');
-      };
-
-      restore.onclick = () => {
-        bar.classList.remove('hidden');
-        restore.classList.remove('show');
-      };
-
-      const initial = (location.hash || '#arcade').replace('#', '');
-      selectProto(initial, false);
-    })();
-  </script>
+  <script src="games-data.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
