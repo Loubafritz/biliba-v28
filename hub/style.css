@@ -1641,17 +1641,9 @@
     border: 2.5px solid var(--ap-line); box-shadow: var(--ap-shadow);
     display: flex; flex-direction: column; gap: 13px; contain: layout style;
   }
-  #hubPwdModal .hub-modal-box {
-    background: #141926; color: #f3f6ff; border-color: #343B4D;
-  }
-  #hubPwdModal .hub-party-box {
-    background: #1c2233; border-color: #2e374d; color: #eef3ff;
-  }
-  #hubPwdModal .hub-input {
-    background: #0e121b; color: #eef3ff; border-color: #343B4D;
-  }
-  #hubPwdModal .hub-btn-ghost {
-    background: #232a3d; color: #eef3ff; border-color: #3a445e;
+  .hub-pwd-mode-badge {
+    font-size: 12px; font-weight: 700; padding: 8px 11px; border-radius: 10px;
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line); color: var(--ap-ink);
   }
   .hub-party-box {
     background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
@@ -2030,13 +2022,14 @@
 
 
   /* =========================================================================
-     GITHUB AUTO-UPDATE BANNER & CHECKER (v27.4)
+     GITHUB AUTO-UPDATE BANNER & CHECKER (Arcade Pop Light & Dark)
      ========================================================================= */
   #hubUpdateBanner {
     display: none;
-    border: 1px solid rgba(79,214,255,.4);
-    background: linear-gradient(90deg, rgba(79,214,255,.13), rgba(79,214,255,.04));
-    border-radius: 12px; padding: 8px 12px; color: #eaf6ff;
+    border: 2px solid var(--ap-line);
+    background: var(--ap-card);
+    box-shadow: var(--ap-shadow-sm);
+    border-radius: 14px; padding: 9px 14px; color: var(--ap-ink);
     animation: hubUpdFadeIn 0.22s ease;
   }
   #hubUpdateBanner.open, #hubUpdateBanner.show { display: flex; align-items: center; gap: 12px; }
@@ -2045,29 +2038,18 @@
     to   { opacity: 1; transform: translateY(0); }
   }
   .hub-upd-left { display: flex; align-items: center; gap: 9px; min-width: 0; flex: 1; }
-  .hub-upd-title { font-weight: 800; color: #bfefff; white-space: nowrap; }
+  .hub-upd-title { font-weight: 800; color: var(--ap-ink); white-space: nowrap; }
   .hub-upd-pill {
-    font: 800 10.5px ui-monospace, SFMono-Regular, Menlo, monospace; padding: 2px 7px; border-radius: 999px;
-    background: rgba(111,240,160,.15); color: #6ff0a0; white-space: nowrap;
+    font: 800 10.5px var(--ap-font-mono); padding: 2px 8px; border-radius: 999px;
+    background: var(--ap-yellow); color: var(--ap-yellow-ink); border: 1.5px solid #16181D; white-space: nowrap;
   }
-  #hubUpdSub { color: #93a4c4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #hubUpdSub { color: var(--ap-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hub-upd-notes { display: none; }
   .hub-upd-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
-  #hubCheckUpdBtn.has-update {
-    border-color: rgba(96, 246, 176, 0.85) !important;
-    color: #9effcc !important;
-    background: rgba(34, 150, 96, 0.25) !important;
-    box-shadow: 0 0 14px rgba(72, 240, 160, 0.35);
-    animation: hubUpdPulse 1.8s infinite;
-  }
-  @keyframes hubUpdPulse {
-    0%, 100% { box-shadow: 0 0 10px rgba(72, 240, 160, 0.25); }
-    50%      { box-shadow: 0 0 20px rgba(72, 240, 160, 0.6); }
-  }
 
 
   /* =========================================================================
-     UPGRADED ACCOUNTS (ID #1 FOUNDER ADMIN + CROWN) & ADMIN PANEL (v28.11 Arcade Pop)
+     UPGRADED ACCOUNTS (ID #1 FOUNDER ADMIN + CROWN) & ADMIN PANEL (Arcade Pop)
      ========================================================================= */
   .hub-role-badge {
     display: inline-flex; align-items: center; gap: 4px;
@@ -2077,12 +2059,14 @@
   .hub-role-badge.founder { background: var(--ap-yellow); color: var(--ap-yellow-ink); border: 1.8px solid #16181D; }
   .hub-role-badge.admin   { background: var(--ap-yellow); color: var(--ap-yellow-ink); border: 1.8px solid #16181D; }
   .hub-role-badge.player  { background: var(--ap-card); border: 1.8px solid var(--ap-soft-line); color: var(--ap-muted); }
-  .hub-role-badge.banned  { background: rgba(240,62,88,0.18); border: 1.5px solid rgba(255,96,118,0.55); color: #ef4444; }
-  .hub-role-badge.online  { background: rgba(46,214,124,0.18); border: 1.5px solid rgba(76,240,152,0.5); color: #16a34a; }
+  .hub-role-badge.banned  { background: rgba(220,38,38,0.14); border: 1.5px solid #DC2626; color: #DC2626; }
+  html[data-theme="dark"] .hub-role-badge.banned { color: #FCA5A5; border-color: #F87171; }
+  .hub-role-badge.online  { background: rgba(22,163,74,0.14); border: 1.5px solid #16A34A; color: #15803D; }
+  html[data-theme="dark"] .hub-role-badge.online { color: #86EFAC; border-color: #4ADE80; }
   .hub-id-pill {
     font-family: var(--ap-font-mono);
-    font-size: 11px; font-weight: 900; padding: 2px 7px; border-radius: 6px;
-    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18); color: #dce8ff;
+    font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 6px;
+    background: var(--ap-card); border: 1.8px solid var(--ap-soft-line); color: var(--ap-ink);
   }
   .hub-auth-tabs {
     display: flex; gap: 6px; background: var(--ap-card); padding: 4px; border-radius: 11px;
@@ -2105,70 +2089,73 @@
   .hub-pass-eye:hover { color: var(--ap-ink); }
   #hubImpersonateBar {
     display: none; align-items: center; gap: 12px;
-    border: 1px solid rgba(255,210,74,.5); background: rgba(255,210,74,.1);
-    border-radius: 12px; padding: 8px 12px; color: #fff6d6; font-size: 12.5px; font-weight: 700;
+    border: 2px solid var(--ap-line); background: var(--ap-yellow);
+    border-radius: 12px; padding: 8px 12px; color: var(--ap-yellow-ink); font-size: 12.5px; font-weight: 800;
   }
   #hubImpersonateBar.open, #hubImpersonateBar.show { display: flex; }
 
-  /* Full Admin Panel Modal (zero-lag, no backdrop blur) */
+  /* Full Admin Panel Modal — Arcade Pop Light & Dark (zero-lag, no backdrop blur) */
   #hubAdminModal {
     position: fixed; inset: 0; z-index: 9400;
-    background: rgba(10, 12, 16, 0.72);
+    background: rgba(10, 12, 16, 0.62);
     display: none; align-items: center; justify-content: center; padding: 16px;
-    font-family: var(--ap-font-sans);
+    font-family: var(--ap-font-sans); color: var(--ap-ink);
   }
   #hubAdminModal.open { display: flex; }
   .hub-admin-box {
     width: 100%; max-width: 960px; max-height: 92vh; overflow-y: auto;
-    background: #141926; border: 2.5px solid #343B4D; border-radius: 18px; padding: 20px 22px;
-    box-shadow: 6px 6px 0 #06070A; contain: layout style;
-    display: flex; flex-direction: column; gap: 14px; color: #ebf2ff;
+    background: var(--ap-card); border: 2.5px solid var(--ap-line); border-radius: 18px; padding: 20px 22px;
+    box-shadow: var(--ap-shadow); contain: layout style;
+    display: flex; flex-direction: column; gap: 14px; color: var(--ap-ink);
   }
-  #hubAdminModal .hub-auth-tabs { background: #0e121b; border-color: #343B4D; }
-  #hubAdminModal .hub-auth-tab { color: #9ab0d4; }
-  #hubAdminModal .hub-auth-tab.active { background: var(--ap-yellow); color: #16181D; }
-  #hubAdminModal .hub-party-box { background: #1c2233; border-color: #2e374d; color: #eef3ff; }
-  #hubAdminModal .hub-input { background: #0e121b; color: #eef3ff; border-color: #343B4D; }
-  #hubAdminModal .hub-btn-ghost { background: #232a3d; color: #eef3ff; border-color: #3a445e; }
+  .hub-admin-details {
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
+    border-radius: 12px; padding: 9px 12px;
+  }
   .hub-admin-kpis {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 8px;
   }
   .hub-admin-kpi {
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
     border-radius: 12px; padding: 10px 12px; text-align: center;
   }
-  .hub-admin-kpi b { display: block; font-size: 20px; color: #ffe27a; }
-  .hub-admin-kpi span { font-size: 11px; color: #9bb2d4; font-weight: 700; }
+  .hub-admin-kpi b { display: block; font-family: var(--ap-font-display); font-size: 20px; color: var(--ap-ink); }
+  .hub-admin-kpi span { font-size: 11px; color: var(--ap-muted); font-weight: 700; }
   .hub-admin-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .hub-admin-fbtn {
-    padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
-    background: rgba(255,255,255,0.06); color: #bdd0ee; font-size: 12px; font-weight: 800; cursor: pointer;
+    padding: 6px 11px; border-radius: 999px; border: 1.8px solid var(--ap-line);
+    background: var(--ap-card); color: var(--ap-muted); font-size: 12px; font-weight: 800; cursor: pointer;
   }
-  .hub-admin-fbtn.active { background: #3b82f6; border-color: #7cc0ff; color: #fff; }
+  .hub-admin-fbtn:hover { color: var(--ap-ink); }
+  .hub-admin-fbtn.active { background: var(--ap-pill-active-bg); border-color: var(--ap-pill-active-bg); color: var(--ap-pill-active-fg); }
   .hub-admin-list { display: flex; flex-direction: column; gap: 8px; max-height: 44vh; overflow-y: auto; padding-right: 4px; }
   .hub-admin-row {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 13px; padding: 10px 13px; transition: border-color 0.15s;
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
+    border-radius: 13px; padding: 10px 13px;
   }
-  .hub-admin-row:hover { border-color: rgba(120,178,255,0.42); }
-  .hub-admin-row.is-banned { border-color: rgba(255,86,108,0.45); background: rgba(180,24,46,0.12); }
-  .hub-admin-row.is-founder { border-color: rgba(255,210,74,0.52); background: rgba(190,136,12,0.1); }
+  .hub-admin-row:hover { border-color: var(--ap-line); }
+  .hub-admin-row.is-banned { border-color: #DC2626; background: rgba(220, 38, 38, 0.08); }
+  .hub-admin-row.is-founder { border-color: var(--ap-line); }
   .hub-admin-acts { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .hub-mini-act {
-    padding: 5px 9px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18);
-    background: rgba(255,255,255,0.08); color: #eef5ff; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    padding: 5px 9px; border-radius: 8px; border: 1.8px solid var(--ap-line);
+    background: var(--ap-card); color: var(--ap-ink); font-size: 11.5px; font-weight: 800; cursor: pointer;
   }
-  .hub-mini-act:hover:not(:disabled) { filter: brightness(1.16); }
-  .hub-mini-act:disabled { opacity: 0.35; cursor: not-allowed; }
-  .hub-mini-act.gold { background: rgba(255,204,54,0.2); border-color: rgba(255,214,82,0.55); color: #ffe68c; }
-  .hub-mini-act.cyan { background: rgba(56,178,255,0.2); border-color: rgba(94,202,255,0.55); color: #bfe8ff; }
-  .hub-mini-act.warn { background: rgba(255,134,54,0.2); border-color: rgba(255,156,82,0.55); color: #ffd0aa; }
-  .hub-mini-act.red  { background: rgba(235,58,78,0.22); border-color: rgba(255,96,118,0.55); color: #ffadb8; }
-  .hub-mini-act.ok   { background: rgba(46,204,118,0.22); border-color: rgba(78,236,148,0.55); color: #a8ffd0; }
+  .hub-mini-act:hover:not(:disabled) { background: var(--ap-yellow); color: var(--ap-yellow-ink); border-color: #16181D; }
+  .hub-mini-act:disabled { opacity: 0.38; cursor: not-allowed; }
+  .hub-mini-act.gold { background: var(--ap-yellow); border-color: #16181D; color: var(--ap-yellow-ink); }
+  .hub-mini-act.cyan { background: var(--ap-card); border-color: var(--ap-line); color: var(--ap-ink); }
+  .hub-mini-act.warn { background: transparent; border-color: #D97706; color: #B45309; }
+  html[data-theme="dark"] .hub-mini-act.warn { color: #FCD34D; border-color: #F59E0B; }
+  .hub-mini-act.red  { background: transparent; border-color: #DC2626; color: #DC2626; }
+  html[data-theme="dark"] .hub-mini-act.red { color: #FCA5A5; border-color: #F87171; }
+  .hub-mini-act.red:hover:not(:disabled) { background: #DC2626; color: #FFFFFF; border-color: #DC2626; }
+  .hub-mini-act.ok   { background: transparent; border-color: #16A34A; color: #15803D; }
+  html[data-theme="dark"] .hub-mini-act.ok { color: #86EFAC; border-color: #4ADE80; }
   #hubAdminInspectBox {
     display: none; flex-direction: column; gap: 10px;
-    background: rgba(12, 22, 46, 0.92); border: 1.5px solid rgba(114, 196, 255, 0.45);
+    background: var(--ap-card-alt); border: 2px solid var(--ap-line);
     border-radius: 14px; padding: 14px 16px;
   }
   #hubAdminInspectBox.open { display: flex; }
@@ -2192,7 +2179,7 @@
 
 
   /* =========================================================================
-     ADMIN HUB POLICY SWITCHES & MANDATORY LOGIN BANNER (v27.4)
+     ADMIN HUB POLICY SWITCHES & MANDATORY LOGIN BANNER (Arcade Pop)
      ========================================================================= */
   #hubRequireAcctBanner {
     display: none; align-items: center; gap: 12px;
@@ -2205,56 +2192,54 @@
   #hubRequireAcctBanner.open, #hubRequireAcctBanner.show { display: flex; }
   .hub-policy-row {
     display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.11);
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
     border-radius: 13px; padding: 13px 15px;
   }
   .hub-policy-info { display: flex; flex-direction: column; gap: 3px; flex: 1; }
-  .hub-policy-info strong { font-size: 14px; color: #f2f7ff; }
-  .hub-policy-info span { font-size: 12px; color: #9ab2d6; line-height: 1.4; }
+  .hub-policy-info strong { font-size: 14px; color: var(--ap-ink); }
+  .hub-policy-info span { font-size: 12px; color: var(--ap-muted); line-height: 1.4; }
   .hub-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; flex-shrink: 0; }
   .hub-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
   .hub-switch-track {
-    width: 48px; height: 26px; border-radius: 999px; background: rgba(255,255,255,0.16);
-    border: 1px solid rgba(255,255,255,0.22); position: relative; transition: background 0.18s, border-color 0.18s;
+    width: 48px; height: 26px; border-radius: 999px; background: var(--ap-card);
+    border: 2px solid var(--ap-line); position: relative; transition: background 0.18s, border-color 0.18s;
   }
   .hub-switch-track::after {
-    content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
-    border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.4); transition: transform 0.18s;
+    content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--ap-ink); transition: transform 0.18s;
   }
   .hub-switch input:checked + .hub-switch-track {
-    background: linear-gradient(135deg, #27c97a, #17a368); border-color: #6df2b0;
+    background: #16A34A; border-color: #16181D;
   }
-  .hub-switch input:checked + .hub-switch-track::after { transform: translateX(22px); }
-  .hub-switch-lbl { font-size: 11.5px; font-weight: 900; min-width: 34px; text-align: center; color: #cbd8ee; }
+  .hub-switch input:checked + .hub-switch-track::after { transform: translateX(22px); background: #FFFFFF; }
+  .hub-switch-lbl { font-size: 11.5px; font-weight: 900; min-width: 34px; text-align: center; color: var(--ap-ink); }
 
 
   /* =========================================================================
-     INSTANT REAL-TIME BAN / DELETE OVERLAY (v27.4 BilIbA)
+     INSTANT REAL-TIME BAN / DELETE OVERLAY (Arcade Pop, zero-lag)
      ========================================================================= */
   #hubBannedOverlay {
     position: fixed; inset: 0; z-index: 190000;
     display: none; align-items: center; justify-content: center; padding: 20px;
-    background: rgba(14, 4, 8, 0.9); backdrop-filter: blur(10px);
-    color: #fff0f2; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: rgba(10, 12, 16, 0.72);
+    color: var(--ap-ink); font-family: var(--ap-font-sans);
   }
   #hubBannedOverlay.open { display: flex; }
   .hub-ban-card {
-    width: 100%; max-width: 460px; text-align: center;
-    background: linear-gradient(165deg, rgba(46, 12, 22, 0.98), rgba(22, 6, 12, 0.98));
-    border: 2px solid rgba(255, 86, 110, 0.72); border-radius: 20px; padding: 30px 26px;
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8), 0 0 40px rgba(255, 48, 82, 0.25);
+    width: 100%; max-width: 440px; text-align: center;
+    background: var(--ap-card); border: 2.5px solid #DC2626; border-radius: 18px; padding: 26px 24px;
+    box-shadow: var(--ap-shadow);
     display: flex; flex-direction: column; align-items: center; gap: 14px;
-    animation: hubGateShake 0.36s ease;
   }
   .hub-ban-ico {
-    width: 68px; height: 68px; border-radius: 18px; font-size: 36px;
+    width: 64px; height: 64px; border-radius: 16px; font-size: 32px;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(255, 62, 92, 0.2); border: 1.5px solid rgba(255, 102, 124, 0.55);
+    background: rgba(220, 38, 38, 0.14); border: 2px solid #DC2626;
   }
   .hub-ban-reason {
     width: 100%; padding: 11px 14px; border-radius: 11px;
-    background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 110, 130, 0.32);
-    color: #ffc8d0; font-size: 13.5px; line-height: 1.45;
+    background: var(--ap-card-alt); border: 2px solid var(--ap-soft-line);
+    color: var(--ap-ink); font-size: 13px; font-weight: 600; line-height: 1.45;
   }
 
   /* =========================================================================

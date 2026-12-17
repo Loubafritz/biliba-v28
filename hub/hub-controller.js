@@ -6729,7 +6729,7 @@ const ARCADE_HUB = {
     const listEl = document.getElementById('hubAdminList');
     if (!listEl) return;
     if (!filtered.length) {
-      listEl.innerHTML = '<div style="text-align:center;padding:24px;color:#8fa6c8;font-size:13px;">Aucun compte ne correspond à ce filtre.</div>';
+      listEl.innerHTML = '<div style="text-align:center;padding:24px;color:var(--ap-muted);font-size:13px;font-weight:600;">Aucun compte ne correspond à ce filtre.</div>';
       return;
     }
     listEl.innerHTML = filtered.map(a => {
@@ -6741,18 +6741,18 @@ const ARCADE_HUB = {
         : (a.isAdmin ? '<span class="hub-role-badge admin">👑 ADMIN</span>' : '<span class="hub-role-badge player">👤 JOUEUR</span>');
       const banBadge = a.banned ? `<span class="hub-role-badge banned">🚫 BANNI</span>` : '';
       const onBadge = a.isOnline ? '<span class="hub-role-badge online">🟢 EN LIGNE</span>' : '';
-      const actTag = a.isActive ? '<span style="font-size:11px;color:#7ef2ff;font-weight:900;">(Actif)</span>' : '';
+      const actTag = a.isActive ? '<span style="font-size:11px;color:var(--ap-accent);font-weight:800;">(Actif)</span>' : '';
       const created = a.createdAt ? new Date(a.createdAt).toLocaleDateString('fr-FR') : '—';
       return `<div class="${rowCls}" data-ak="${a.key}">
         <div style="display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="hub-id-pill">#${a.id}</span>
-            <strong style="font-size:15px;color:#fff;">${a.isAdmin ? '👑 ' : ''}${safeName}</strong>
+            <strong style="font-size:15px;color:var(--ap-ink);">${a.isAdmin ? '👑 ' : ''}${safeName}</strong>
             ${roleBadge}${banBadge}${onBadge}${actTag}
           </div>
-          <div style="font-size:11.5px;color:#9eb6da;">
+          <div style="font-size:11.5px;color:var(--ap-muted);font-weight:600;">
             [${a.rank.tag}] ${a.elo} ELO • ${a.stats.kills || 0} Kills • 👑 ${a.fgCrowns || 0} FG • Créé le ${created} • Source: ${a.source}
-            ${a.banned && safeReason ? ` • <span style="color:#ff9ba8;">Motif : ${safeReason}</span>` : ''}
+            ${a.banned && safeReason ? ` • <span style="color:#DC2626;font-weight:700;">Motif : ${safeReason}</span>` : ''}
           </div>
         </div>
         <div class="hub-admin-acts">
@@ -8050,10 +8050,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.11) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.12) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.11';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.12';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';

@@ -1,12 +1,10 @@
 {
-  "version": "v28.11",
+  "version": "v28.12",
   "date": "2026-12-17",
-  "title": "Modales Connexion/Compte/Admin sans lag + style Arcade Pop épuré",
+  "title": "Panel Admin et tous les sous-menus harmonisés au style Arcade Pop (Clair & Sombre)",
   "notes": [
-    "Suppression du lag sur le Panel Admin et la fenêtre Connexion/Compte (retrait de backdrop-filter: blur plein écran, pause auto des animations en arrière-plan et contain: layout style)",
-    "Fenêtre Se connecter / Compte entièrement harmonisée au style graphique Arcade Pop (Clair & Sombre)",
-    "Suppression du sous-titre technique, de la liste des comptes enregistrés et de la section Transférer son compte",
-    "Menu Compte connecté épuré : suppression des statistiques, ne garde que Panel Admin (si admin), Déconnexion et Modifier le mot de passe du compte"
+    "Panel Admin entièrement refondu au style graphique Arcade Pop (thèmes Clair & Sombre, zéro lag, KPIs, filtres, lignes de comptes, inspecteur, switches Paramètres et onglet Cloud)",
+    "Sous-menus Mot de passe du Hub (#hubPwdModal), Bandeau MÀJ (#hubUpdateBanner), Barre Impersonate et Notification compte banni (#hubBannedOverlay) harmonisés en Arcade Pop Clair & Sombre"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"
