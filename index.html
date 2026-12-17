@@ -901,7 +901,7 @@
   <div class="vgui-panel" style="max-width:500px;">
     <div class="vgui-header">
       <div class="vgui-title">Pause — Counter-Strike: Source</div>
-      <div id="pauseMapLabel" class="vgui-subtitle">de_dust2 • v28.5</div>
+      <div id="pauseMapLabel" class="vgui-subtitle">de_dust2 • v28.6</div>
     </div>
     <div class="vgui-body" style="display:flex;flex-direction:column;gap:10px;">
       <div id="pauseQuickChange" class="settings-row" style="margin-bottom:0;gap:8px;">
@@ -1144,7 +1144,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
 <script src="cs-source/cs-engine.js"></script>
 
 <!-- =========================================================================
-     BILIBA — MENU ARCADE POP UNIFIÉ (CLAIR & SOMBRE) (v28.5)
+     BILIBA — MENU ARCADE POP UNIFIÉ (CLAIR & SOMBRE) (v28.6)
      ========================================================================= -->
 <div id="gameHub" class="open">
   <div class="ap-wrap">
@@ -1152,8 +1152,8 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
     <!-- ================= TOP BAR ================= -->
     <header class="ap-topbar">
       <div class="ap-top-left">
-        <a class="ap-brand-badge" href="#" id="apBrandHome" aria-label="BilIbA Accueil">
-          <span class="ap-brand-dot"></span> BilIbA <span class="ap-ver-tag">v28.5</span>
+        <a class="ap-brand-badge" href="#" id="apBrandHome" aria-label="Biliba Accueil">
+          <span class="ap-brand-dot"></span> Biliba <span class="ap-ver-tag">v28.6</span>
         </a>
         <nav class="ap-nav-pills" role="tablist" aria-label="Navigation principale">
           <button type="button" class="ap-nav-pill active" data-apview="games" role="tab" aria-selected="true">Jeux</button>
@@ -1167,23 +1167,15 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
           <button type="button" class="ap-theme-opt" id="hubThemeDark" data-theme-set="dark" aria-pressed="false">☾ Sombre</button>
         </div>
 
-        <button type="button" id="hubAcctPill" class="hub-acct-pill" title="Mon compte BilIbA : connexion, inscription, profil, export">
-          <span id="hubAcctRank" class="hub-acct-rank">INVITÉ</span>
-          <div class="hub-acct-meta">
-            <span id="hubAcctName" class="hub-acct-name">Créer un compte / Connexion</span>
-            <span id="hubAcctSub" class="hub-acct-sub">Compte BilIbA unifié</span>
-          </div>
+        <button type="button" id="hubAcctPill" class="hub-acct-pill" title="Mon compte Biliba">
+          <span id="hubAcctName" class="hub-acct-name">Connexion</span>
+          <span id="hubAcctRank" class="hub-acct-rank" style="display:none">ADMIN</span>
         </button>
 
-        <label class="hub-nick-wrap" title="Pseudo rapide">
-          <span>👤</span>
-          <input id="hubNickInput" type="text" maxlength="16" value="Vous" placeholder="Pseudo" />
-        </label>
+        <input id="hubNickInput" type="hidden" value="Vous" />
 
-        <button type="button" id="hubCheckUpdBtn" class="hub-icon-btn" title="Vérifier les mises à jour">🔄<span class="lbl">MÀJ</span></button>
         <button type="button" id="hubAdminBtn" class="hub-icon-btn" style="display:none;background:var(--ap-yellow);color:#16181D;border-color:#16181D;" title="Panel Administrateur">👑<span class="lbl">Admin</span></button>
         <button type="button" id="hubChangePwdBtn" class="hub-icon-btn" style="display:none" title="Changer le mot de passe du Hub">🔐</button>
-        <button type="button" id="hubLockNowBtn" class="hub-icon-btn" title="Verrouiller BilIbA">🔒</button>
         <button type="button" id="hubFsBtn" class="hub-icon-btn" title="Plein écran">⛶</button>
       </div>
     </header>
@@ -1220,15 +1212,12 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
           <article class="ap-spotlight" id="hubSpotlight">
             <div class="ap-spot-copy">
               <div>
-                <div class="ap-spot-kicker" id="hubSpotKicker"></div>
                 <h1 class="ap-spot-title" id="hubSpotTitle">Roulé-Boulé 3D</h1>
                 <p class="ap-spot-desc" id="hubSpotDesc"></p>
-                <div class="ap-spot-stat" id="hubSpotStat"></div>
-                <div class="ap-mode-pills" id="hubSpotModes" aria-label="Modes de jeu"></div>
               </div>
               <div class="ap-spot-actions">
                 <button type="button" class="ap-btn-play" id="hubSpotPlayBtn">▶ <span id="hubSpotPlayText">Jouer</span></button>
-                <button type="button" class="ap-btn-sec" id="hubSpotQuickHostBtn">+ Créer un salon</button>
+                <button type="button" class="ap-btn-sec" id="hubSpotQuickHostBtn">+ Salon</button>
               </div>
             </div>
             <div class="ap-spot-art" id="hubSpotArt"></div>
@@ -1237,7 +1226,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
           <div>
             <div class="ap-shelf-head">
               <div class="ap-shelf-left">
-                <span class="ap-grid-label">Choisir un jeu</span>
+                <span class="ap-grid-label">Jeux</span>
                 <div class="ap-filter-row" id="hubFilterRow">
                   <button type="button" class="ap-filter-chip active" data-apfilter="all">Tous</button>
                   <button type="button" class="ap-filter-chip" data-apfilter="p2p">Multi P2P</button>
@@ -1245,7 +1234,6 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
                   <button type="button" class="ap-filter-chip" data-apfilter="fun">Fun &amp; Course</button>
                 </div>
               </div>
-              <span class="ap-grid-hint">← → naviguer · Double-clic lancer</span>
             </div>
             <div class="ap-games-grid" id="hubGamesGrid"></div>
           </div>
@@ -1255,23 +1243,21 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
         <aside class="ap-right-col">
           <div class="ap-box ap-box--salon">
             <div class="ap-box-head">
-              <span class="ap-box-title">Salon Express</span>
+              <span class="ap-box-title">Salon</span>
               <span id="hubPartyBadge" class="ap-chip">SOLO</span>
             </div>
-            <div class="hub-party-hint">L'hôte choisit le jeu, tout le groupe le suit en P2P.</div>
 
             <div id="hubPartyIdleControls" style="display:flex;flex-direction:column;gap:8px">
               <div class="hub-tabs">
                 <button type="button" class="hub-tab active" data-tab="create">👑 Créer</button>
-                <button type="button" class="hub-tab" data-tab="join">🔗 Code privé</button>
+                <button type="button" class="hub-tab" data-tab="join">🔗 Code</button>
               </div>
               <div class="hub-form" data-pane="create">
                 <div class="hub-vis-toggle" role="radiogroup" aria-label="Visibilité du salon">
                   <button type="button" id="hubVisPublicBtn" class="hub-vis-btn active" data-vis="public">🌐 Public</button>
                   <button type="button" id="hubVisPrivateBtn" class="hub-vis-btn" data-vis="private">🔒 Privé</button>
                 </div>
-                <div id="hubVisNote" class="hub-vis-note">Visible par tous dans le menu (1 clic pour rejoindre).</div>
-                <button type="button" id="hubCreateRoomBtn" class="hub-btn-primary" style="width:100%;height:38px;">👑 Créer un salon public</button>
+                <button type="button" id="hubCreateRoomBtn" class="hub-btn-primary" style="width:100%;height:38px;">👑 Créer un salon</button>
               </div>
               <div class="hub-form" data-pane="join" style="display:none">
                 <div class="hub-row">
@@ -1762,7 +1748,7 @@ print(round(dichotomie(lambda x: x**3 + x - 3, 1.0, 2.0), 5))</div>
     <div class="fg-panel">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
         <div>
-          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL (ANCIEN — ADMIN) • v28.5 (13 MAPS)</span></div>
+          <div class="fg-logo">FALL GUYS 3D<br><span style="font-size:15px;letter-spacing:0.08em;">🔥 GRAND SHOW XL (ANCIEN — ADMIN) • v28.6 (13 MAPS)</span></div>
           <div id="fgMenuStats" style="font-size:12.5px;color:#ffe47a;font-weight:800;margin-top:4px;">👑 0 Couronne • 🏅 0 Qualifications • Pseudo : Vous</div>
           <div id="fgMenuPartyInfo" style="display:none;font-size:12px;color:#8ef5c2;font-weight:800;margin-top:3px;"></div>
         </div>

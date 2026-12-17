@@ -7,7 +7,7 @@ window.ACTIVE_GAME = 'hub';
 const HUB_LOCK = (() => {
   const BOOT_SNAPSHOT_HTML = '';
   const LOCK_TITLE = 'Portail Sécurisé — Authentification';
-  const UNLOCKED_TITLE = 'BilIbA — Arcade Pop (Clair & Sombre) • CS:S, Roulé-Boulé, Turbo Tacot & Bouée Prout (v28.5)';
+  const UNLOCKED_TITLE = 'Biliba — Jeux 3D en ligne (v28.6)';
   const LS_CFG_KEY  = 'arcade_hub_lock_v1';
   const LS_SESS_KEY = 'arcade_hub_sess_v1';
   const LS_BF_KEY   = 'arcade_hub_bf_v1';
@@ -6497,25 +6497,21 @@ const ARCADE_HUB = {
     const acctPill = document.getElementById('hubAcctPill');
     const pillRank = document.getElementById('hubAcctRank');
     const pillName = document.getElementById('hubAcctName');
-    const pillSub  = document.getElementById('hubAcctSub');
     const authBox  = document.getElementById('hubAcctAuthBox');
     const logBox   = document.getElementById('hubAcctLoggedBox');
     if (acctPill) acctPill.classList.toggle('logged', !!acc);
     if (acc) {
+      if (pillName) pillName.textContent = (acc.isAdmin ? '👑 ' : '') + acc.name;
       if (pillRank) {
         if (acc.isAdmin) {
-          pillRank.textContent = acc.isFounder ? '👑 #1' : `👑 #${acc.id}`;
+          pillRank.style.display = 'inline-flex';
+          pillRank.textContent = 'ADMIN';
           pillRank.style.background = 'linear-gradient(135deg,#ffd54a,#ff9800)';
           pillRank.style.color = '#2b1600';
         } else {
-          pillRank.textContent = acc.rank.tag;
-          pillRank.style.background = acc.rank.bg;
-          pillRank.style.color = acc.rank.fg;
+          pillRank.style.display = 'none';
         }
       }
-      const myBdg = this.getActiveBadge();
-      if (pillName) pillName.textContent = (acc.isAdmin ? '👑 ' : '') + acc.name + ` (#${acc.id})` + (myBdg ? ` • ${myBdg}` : '');
-      if (pillSub) pillSub.textContent = (acc.isFounder ? 'ADMIN FONDATEUR • ' : (acc.isAdmin ? 'ADMIN • ' : '')) + `${acc.elo} ELO • ${acc.stats.kills || 0} Kills • 👑 ${Math.max(fgStats.crowns, acc.fgCrowns || 0)}`;
       if (authBox) authBox.style.display = 'none';
       if (logBox) logBox.style.display = 'flex';
 
@@ -6546,9 +6542,8 @@ const ARCADE_HUB = {
         ].map(([v, l]) => `<div style="background:rgba(255,255,255,0.06);border-radius:9px;padding:7px 9px;text-align:center;"><div style="font-size:15px;font-weight:900;color:#ffe47a;">${v}</div><div style="font-size:10.5px;color:#9eb2d4;">${l}</div></div>`).join('');
       }
     } else {
-      if (pillRank) { pillRank.textContent = 'INVITÉ'; pillRank.style.background = '#3a4248'; pillRank.style.color = '#d6dce2'; }
-      if (pillName) pillName.textContent = 'Invité';
-      if (pillSub) pillSub.textContent = 'Connexion / Créer compte (sans email)';
+      if (pillName) pillName.textContent = 'Connexion';
+      if (pillRank) pillRank.style.display = 'none';
       if (authBox) authBox.style.display = 'flex';
       if (logBox) logBox.style.display = 'none';
       const locals = window.CS_BRIDGE.listLocalAccounts();
@@ -7318,12 +7313,11 @@ _bindClick('hubBossBtn', () => { if (window.CS_BRIDGE) window.CS_BRIDGE.toggleBo
 const HUB_AP = (() => {
   const THEME_KEY = 'biliba_arcade_theme';
   const SEL_KEY = 'biliba_arcade_selected_v1';
-  const GAMES = [{"id":"cs","short":"CS:Source","name":"Counter-Strike: Source","genre":"FPS Tactique","eyebrow":"FPS TACTIQUE · 5V5 & SOLO","desc":"9 cartes emblématiques dont Dust 2, Inferno et Mirage, 8 modes de jeu, Forge de maps intégrée et multi P2P jusqu’à 8 joueurs.","categories":["p2p","fps"],"players":"1–8","modes":["Bombe 5v5","Deathmatch","Course à l’armement","Forge"],"accent":"#E07A2E","accentSoft":"#FFF0E3","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#F3E5D2\"/>\n        <path d=\"M0 118 L280 118 L280 160 L0 160 Z\" fill=\"#D9B991\"/>\n        <rect x=\"26\" y=\"64\" width=\"64\" height=\"58\" rx=\"4\" fill=\"#C49A6C\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <line x1=\"26\" y1=\"84\" x2=\"90\" y2=\"84\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <line x1=\"26\" y1=\"102\" x2=\"90\" y2=\"102\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <rect x=\"44\" y=\"34\" width=\"38\" height=\"30\" rx=\"4\" fill=\"#E07A2E\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M188 122 L208 42 L248 42 L264 122 Z\" fill=\"#E6C9A2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"218\" y=\"68\" width=\"20\" height=\"54\" rx=\"10\" fill=\"#181A1F\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"34\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-dasharray=\"6 5\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"16\" stroke=\"#E07A2E\" stroke-width=\"3\"/>\n        <line x1=\"148\" y1=\"30\" x2=\"148\" y2=\"54\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"148\" y1=\"98\" x2=\"148\" y2=\"122\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"102\" y1=\"76\" x2=\"126\" y2=\"76\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"170\" y1=\"76\" x2=\"194\" y2=\"76\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"3.5\" fill=\"#E07A2E\"/>\n      <\/svg>"},{"id":"rb","short":"Roulé-Boulé","name":"Roulé-Boulé 3D","genre":"Course d’obstacles","eyebrow":"COURSE D’OBSTACLES · FALL GUYS","desc":"15 cartes variées, agrippe, plonge, garde-robe gratuite avec skin Kofi 3D et parties jusqu’à 8 amis en ligne.","categories":["p2p","fun"],"players":"1–8 + Bots","modes":["Course Royale","Survie","Équipe 2v2","Finale Couronne"],"accent":"#2B8AE2","accentSoft":"#E3F2FF","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#DDF1FF\"/>\n        <circle cx=\"228\" cy=\"36\" r=\"22\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M16 132 L106 94 L264 132 L264 160 L16 160 Z\" fill=\"#5BB4FF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"44\" y=\"74\" width=\"46\" height=\"22\" rx=\"11\" fill=\"#FF6B9D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"190\" y=\"72\" width=\"46\" height=\"22\" rx=\"11\" fill=\"#FF6B9D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"114\" y=\"54\" width=\"52\" height=\"66\" rx=\"26\" fill=\"#2B8AE2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"125\" y=\"70\" width=\"30\" height=\"18\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <circle cx=\"134\" cy=\"79\" r=\"3\" fill=\"#181A1F\"/>\n        <circle cx=\"146\" cy=\"79\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M124 46 L130 28 L140 38 L150 28 L156 46 Z\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"tt","short":"Turbo Tacot","name":"Turbo Tacot 3D","genre":"Course Arcade","eyebrow":"COURSE ARCADE · DRIFT & NITRO","desc":"4 circuits nerveux dont Glace-Néon, dérapages turbo, objets pièges et affrontements jusqu’à 8 pilotes en P2P.","categories":["p2p","fun"],"players":"1–8","modes":["Grand Prix","Contre-la-montre","Duel P2P"],"accent":"#E64833","accentSoft":"#FFE8E5","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#FFE8E2\"/>\n        <path d=\"M0 112 L280 76 L280 160 L0 160 Z\" fill=\"#2A2F3A\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <line x1=\"20\" y1=\"136\" x2=\"260\" y2=\"104\" stroke=\"#FFD166\" stroke-width=\"4\" stroke-dasharray=\"18 14\" stroke-linecap=\"round\"/>\n        <line x1=\"24\" y1=\"54\" x2=\"82\" y2=\"54\" stroke=\"#E64833\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"40\" y1=\"68\" x2=\"78\" y2=\"68\" stroke=\"#E64833\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <g transform=\"translate(94, 48) rotate(-7)\">\n          <rect x=\"0\" y=\"24\" width=\"118\" height=\"32\" rx=\"10\" fill=\"#E64833\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n          <path d=\"M26 24 L42 6 L84 6 L96 24 Z\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n          <circle cx=\"28\" cy=\"56\" r=\"14\" fill=\"#181A1F\"/>\n          <circle cx=\"28\" cy=\"56\" r=\"6\" fill=\"#FFD166\"/>\n          <circle cx=\"92\" cy=\"56\" r=\"14\" fill=\"#181A1F\"/>\n          <circle cx=\"92\" cy=\"56\" r=\"6\" fill=\"#FFD166\"/>\n        <\/g>\n      <\/svg>"},{"id":"bp","short":"Bouée Prout","name":"Bouée Prout 3D","genre":"Descente Rapides","eyebrow":"DESCENTE RAPIDES · FUN & KOFI 3D","desc":"7 zones de rapides, courants boost, sauts de cascade et personnage Kofi 3D jouable en solo ou entre amis.","categories":["p2p","fun"],"players":"1–8","modes":["Descente Libre","Chrono Rapides","Multi Amis"],"accent":"#0FA38A","accentSoft":"#DFF8F3","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#D9F7F0\"/>\n        <path d=\"M0 98 Q45 80 90 98 T180 98 T280 98 L280 160 L0 160 Z\" fill=\"#2EC4B6\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M0 124 Q55 110 110 124 T220 124 T280 124 L280 160 L0 160 Z\" fill=\"#0FA38A\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"140\" cy=\"78\" r=\"36\" fill=\"#FF7B54\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"140\" cy=\"78\" r=\"15\" fill=\"#D9F7F0\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M140 42 V63 M140 93 V114 M104 78 H125 M155 78 H176\" stroke=\"#FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n        <circle cx=\"66\" cy=\"52\" r=\"8\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <circle cx=\"216\" cy=\"56\" r=\"11\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n      <\/svg>"},{"id":"bl","short":"Breachline","name":"Breachline","genre":"FPS Autonome","eyebrow":"FPS AUTONOME · 5V5 & 2V2","desc":"FPS tactique indépendant pensé pour des manches rapides en 5v5 ou 2v2, avec visée nette et lancement instantané.","categories":["fps"],"players":"2v2 / 5v5","modes":["Assaut 5v5","Duo 2v2","Entraînement"],"accent":"#5B6CE2","accentSoft":"#EAEFFF","launchUrl":"./breachline/","isDirect":true,"isP2P":false,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#E8EEFF\"/>\n        <rect x=\"28\" y=\"24\" width=\"224\" height=\"112\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M28 80 H112 M168 80 H252 M140 24 V56 M140 104 V136\" stroke=\"#C7D2FE\" stroke-width=\"2.5\"/>\n        <rect x=\"52\" y=\"42\" width=\"54\" height=\"24\" rx=\"4\" fill=\"#5B6CE2\" opacity=\"0.22\" stroke=\"#5B6CE2\" stroke-width=\"2\"/>\n        <rect x=\"174\" y=\"94\" width=\"54\" height=\"24\" rx=\"4\" fill=\"#5B6CE2\" opacity=\"0.22\" stroke=\"#5B6CE2\" stroke-width=\"2\"/>\n        <polygon points=\"140,42 174,60 174,98 140,118 106,98 106,60\" fill=\"#5B6CE2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M128 80 L137 89 L155 70\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"gm","short":"Guimauves","name":"Guimauves en bagarre","genre":"Arène Brawl","eyebrow":"ARÈNE BRAWL · PHYSIQUE DÉJANTÉE","desc":"Combats d’arène tout en physique : éjecte tes adversaires sur 4 arènes avec skin Kofi débloqué d’office.","categories":["fun"],"players":"1–4","modes":["Bagarre Libre","Roi de l’arène","Duel 1v1"],"accent":"#E09B12","accentSoft":"#FFF5DB","launchUrl":"./guimauves/","isDirect":true,"isP2P":false,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#FFF3D6\"/>\n        <ellipse cx=\"140\" cy=\"126\" rx=\"108\" ry=\"20\" fill=\"#F4C95D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"64\" y=\"54\" width=\"54\" height=\"62\" rx=\"22\" transform=\"rotate(-10 91 85)\" fill=\"#FF92A5\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"82\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/><circle cx=\"98\" cy=\"76\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M84 90 Q92 96 99 88\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <rect x=\"160\" y=\"52\" width=\"54\" height=\"62\" rx=\"22\" transform=\"rotate(10 187 83)\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"179\" cy=\"76\" r=\"3\" fill=\"#181A1F\"/><circle cx=\"195\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M181 88 Q188 95 196 89\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <path d=\"M134 36 L146 52 L134 52 L144 68\" stroke=\"#E09B12\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"fg","short":"Fall Guys (Ancien)","name":"Fall Guys 3D (Ancien)","genre":"Classique · Admin","eyebrow":"LEGACY · 👑 ADMIN UNIQUEMENT","desc":"Ancienne version classique (13 épreuves XL, 2v2, Hoop Daisy, See Saw XL, Podium 3D & Boutique Couronnes). Réservé aux Administrateurs.","categories":["p2p","fun"],"players":"2–8 + Bots","modes":["Grand Show XL","Tournoi 2v2","Hoop Daisy","See Saw XL"],"accent":"#7C3AED","accentSoft":"#EFE7FF","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":true,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n  <rect width=\"280\" height=\"160\" fill=\"#EAE2FF\"/>\n  <path d=\"M0 124 L280 124 L280 160 L0 160 Z\" fill=\"#9A7BFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"34\" y=\"84\" width=\"44\" height=\"40\" rx=\"6\" fill=\"#C4B5FD\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"202\" y=\"74\" width=\"44\" height=\"50\" rx=\"6\" fill=\"#C4B5FD\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"108\" y=\"48\" width=\"64\" height=\"76\" rx=\"30\" fill=\"#7C3AED\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"122\" y=\"68\" width=\"36\" height=\"20\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n  <circle cx=\"133\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n  <circle cx=\"147\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n  <path d=\"M120 42 L128 22 L140 34 L152 22 L160 42 Z\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<\/svg>"}];
+  const GAMES = [{"id":"cs","short":"CS:Source","name":"Counter-Strike: Source","genre":"FPS","desc":"FPS tactique sur 9 cartes et 8 modes.","categories":["p2p","fps"],"players":"1–8","accent":"#E07A2E","accentSoft":"#FFF0E3","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#F3E5D2\"/>\n        <path d=\"M0 118 L280 118 L280 160 L0 160 Z\" fill=\"#D9B991\"/>\n        <rect x=\"26\" y=\"64\" width=\"64\" height=\"58\" rx=\"4\" fill=\"#C49A6C\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <line x1=\"26\" y1=\"84\" x2=\"90\" y2=\"84\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <line x1=\"26\" y1=\"102\" x2=\"90\" y2=\"102\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <rect x=\"44\" y=\"34\" width=\"38\" height=\"30\" rx=\"4\" fill=\"#E07A2E\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M188 122 L208 42 L248 42 L264 122 Z\" fill=\"#E6C9A2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"218\" y=\"68\" width=\"20\" height=\"54\" rx=\"10\" fill=\"#181A1F\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"34\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-dasharray=\"6 5\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"16\" stroke=\"#E07A2E\" stroke-width=\"3\"/>\n        <line x1=\"148\" y1=\"30\" x2=\"148\" y2=\"54\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"148\" y1=\"98\" x2=\"148\" y2=\"122\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"102\" y1=\"76\" x2=\"126\" y2=\"76\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <line x1=\"170\" y1=\"76\" x2=\"194\" y2=\"76\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <circle cx=\"148\" cy=\"76\" r=\"3.5\" fill=\"#E07A2E\"/>\n      <\/svg>"},{"id":"rb","short":"Roulé-Boulé","name":"Roulé-Boulé 3D","genre":"Course d’obstacles","desc":"Course d’obstacles sur 15 cartes avec skin Kofi 3D.","categories":["p2p","fun"],"players":"1–8","accent":"#2B8AE2","accentSoft":"#E3F2FF","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#DDF1FF\"/>\n        <circle cx=\"228\" cy=\"36\" r=\"22\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M16 132 L106 94 L264 132 L264 160 L16 160 Z\" fill=\"#5BB4FF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"44\" y=\"74\" width=\"46\" height=\"22\" rx=\"11\" fill=\"#FF6B9D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"190\" y=\"72\" width=\"46\" height=\"22\" rx=\"11\" fill=\"#FF6B9D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"114\" y=\"54\" width=\"52\" height=\"66\" rx=\"26\" fill=\"#2B8AE2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"125\" y=\"70\" width=\"30\" height=\"18\" rx=\"9\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <circle cx=\"134\" cy=\"79\" r=\"3\" fill=\"#181A1F\"/>\n        <circle cx=\"146\" cy=\"79\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M124 46 L130 28 L140 38 L150 28 L156 46 Z\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"tt","short":"Turbo Tacot","name":"Turbo Tacot 3D","genre":"Course","desc":"Course de karts sur 4 circuits avec drift turbo.","categories":["p2p","fun"],"players":"1–8","accent":"#E64833","accentSoft":"#FFE8E5","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#FFE8E2\"/>\n        <path d=\"M0 112 L280 76 L280 160 L0 160 Z\" fill=\"#2A2F3A\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <line x1=\"20\" y1=\"136\" x2=\"260\" y2=\"104\" stroke=\"#FFD166\" stroke-width=\"4\" stroke-dasharray=\"18 14\" stroke-linecap=\"round\"/>\n        <line x1=\"24\" y1=\"54\" x2=\"82\" y2=\"54\" stroke=\"#E64833\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <line x1=\"40\" y1=\"68\" x2=\"78\" y2=\"68\" stroke=\"#E64833\" stroke-width=\"3.5\" stroke-linecap=\"round\"/>\n        <g transform=\"translate(94, 48) rotate(-7)\">\n          <rect x=\"0\" y=\"24\" width=\"118\" height=\"32\" rx=\"10\" fill=\"#E64833\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n          <path d=\"M26 24 L42 6 L84 6 L96 24 Z\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n          <circle cx=\"28\" cy=\"56\" r=\"14\" fill=\"#181A1F\"/>\n          <circle cx=\"28\" cy=\"56\" r=\"6\" fill=\"#FFD166\"/>\n          <circle cx=\"92\" cy=\"56\" r=\"14\" fill=\"#181A1F\"/>\n          <circle cx=\"92\" cy=\"56\" r=\"6\" fill=\"#FFD166\"/>\n        <\/g>\n      <\/svg>"},{"id":"bp","short":"Bouée Prout","name":"Bouée Prout 3D","genre":"Rapides","desc":"Descente de rapides en bouée avec skin Kofi 3D.","categories":["p2p","fun"],"players":"1–8","accent":"#0FA38A","accentSoft":"#DFF8F3","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#D9F7F0\"/>\n        <path d=\"M0 98 Q45 80 90 98 T180 98 T280 98 L280 160 L0 160 Z\" fill=\"#2EC4B6\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M0 124 Q55 110 110 124 T220 124 T280 124 L280 160 L0 160 Z\" fill=\"#0FA38A\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"140\" cy=\"78\" r=\"36\" fill=\"#FF7B54\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"140\" cy=\"78\" r=\"15\" fill=\"#D9F7F0\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M140 42 V63 M140 93 V114 M104 78 H125 M155 78 H176\" stroke=\"#FFFFFF\" stroke-width=\"5\" stroke-linecap=\"round\"/>\n        <circle cx=\"66\" cy=\"52\" r=\"8\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n        <circle cx=\"216\" cy=\"56\" r=\"11\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n      <\/svg>"},{"id":"bl","short":"Breachline","name":"Breachline","genre":"FPS","desc":"FPS rapide en 5v5 ou 2v2.","categories":["fps"],"players":"5v5","accent":"#5B6CE2","accentSoft":"#EAEFFF","launchUrl":"./breachline/","isDirect":true,"isP2P":false,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#E8EEFF\"/>\n        <rect x=\"28\" y=\"24\" width=\"224\" height=\"112\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M28 80 H112 M168 80 H252 M140 24 V56 M140 104 V136\" stroke=\"#C7D2FE\" stroke-width=\"2.5\"/>\n        <rect x=\"52\" y=\"42\" width=\"54\" height=\"24\" rx=\"4\" fill=\"#5B6CE2\" opacity=\"0.22\" stroke=\"#5B6CE2\" stroke-width=\"2\"/>\n        <rect x=\"174\" y=\"94\" width=\"54\" height=\"24\" rx=\"4\" fill=\"#5B6CE2\" opacity=\"0.22\" stroke=\"#5B6CE2\" stroke-width=\"2\"/>\n        <polygon points=\"140,42 174,60 174,98 140,118 106,98 106,60\" fill=\"#5B6CE2\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <path d=\"M128 80 L137 89 L155 70\" stroke=\"#FFFFFF\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"gm","short":"Guimauves","name":"Guimauves en bagarre","genre":"Arène","desc":"Bagarre physique sur 4 arènes avec skin Kofi.","categories":["fun"],"players":"Solo","accent":"#E09B12","accentSoft":"#FFF5DB","launchUrl":"./guimauves/","isDirect":true,"isP2P":false,"adminOnly":false,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n        <rect width=\"280\" height=\"160\" fill=\"#FFF3D6\"/>\n        <ellipse cx=\"140\" cy=\"126\" rx=\"108\" ry=\"20\" fill=\"#F4C95D\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <rect x=\"64\" y=\"54\" width=\"54\" height=\"62\" rx=\"22\" transform=\"rotate(-10 91 85)\" fill=\"#FF92A5\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"82\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/><circle cx=\"98\" cy=\"76\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M84 90 Q92 96 99 88\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <rect x=\"160\" y=\"52\" width=\"54\" height=\"62\" rx=\"22\" transform=\"rotate(10 187 83)\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n        <circle cx=\"179\" cy=\"76\" r=\"3\" fill=\"#181A1F\"/><circle cx=\"195\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n        <path d=\"M181 88 Q188 95 196 89\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>\n        <path d=\"M134 36 L146 52 L134 52 L144 68\" stroke=\"#E09B12\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n      <\/svg>"},{"id":"fg","short":"Fall Guys (Ancien)","name":"Fall Guys 3D (Ancien)","genre":"Admin","desc":"Ancienne version classique (13 épreuves, Admin).","categories":["p2p","fun"],"players":"Admin","accent":"#7C3AED","accentSoft":"#EFE7FF","launchUrl":"","isDirect":false,"isP2P":true,"adminOnly":true,"artSvg":"<svg viewBox=\"0 0 280 160\" preserveAspectRatio=\"xMidYMid slice\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\">\n  <rect width=\"280\" height=\"160\" fill=\"#EAE2FF\"/>\n  <path d=\"M0 124 L280 124 L280 160 L0 160 Z\" fill=\"#9A7BFF\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"34\" y=\"84\" width=\"44\" height=\"40\" rx=\"6\" fill=\"#C4B5FD\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"202\" y=\"74\" width=\"44\" height=\"50\" rx=\"6\" fill=\"#C4B5FD\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"108\" y=\"48\" width=\"64\" height=\"76\" rx=\"30\" fill=\"#7C3AED\" stroke=\"#181A1F\" stroke-width=\"2.5\"/>\n  <rect x=\"122\" y=\"68\" width=\"36\" height=\"20\" rx=\"10\" fill=\"#FFFFFF\" stroke=\"#181A1F\" stroke-width=\"2\"/>\n  <circle cx=\"133\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n  <circle cx=\"147\" cy=\"78\" r=\"3\" fill=\"#181A1F\"/>\n  <path d=\"M120 42 L128 22 L140 34 L152 22 L160 42 Z\" fill=\"#FFD166\" stroke=\"#181A1F\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/>\n<\/svg>"}];
 
   let curView = 'games';
   let curFilter = 'all';
   let selectedId = 'rb';
-  let selectedMode = 0;
   try {
     const saved = localStorage.getItem(SEL_KEY);
     if (saved && GAMES.some(g => g.id === saved)) selectedId = saved;
@@ -7333,22 +7327,6 @@ const HUB_AP = (() => {
   const getGame = id => GAMES.find(g => g.id === id) || GAMES[0];
   const isAdmin = () => !!(window.CS_BRIDGE && window.CS_BRIDGE.isSessionAdmin && window.CS_BRIDGE.isSessionAdmin());
   const getParty = () => (window.CS_BRIDGE && window.CS_BRIDGE.getPartyState) ? window.CS_BRIDGE.getPartyState() : { role: 'SOLO', players: [] };
-
-  function getLiveStatFor(id) {
-    if (id === 'cs') return (window.CS_BRIDGE && window.CS_BRIDGE.getSummary) ? window.CS_BRIDGE.getSummary() : 'StatTrak™ : 0 kill';
-    if (id === 'rb') return ROULE_BOULE.getSummary();
-    if (id === 'tt') return TURBO_TACOT.getSummary();
-    if (id === 'bp') return BOUEE_PROUT.getSummary();
-    if (id === 'fg') {
-      const acc = window.CS_BRIDGE ? window.CS_BRIDGE.getActiveAccount() : null;
-      const cr = Math.max(fgStats.crowns, acc ? (acc.fgCrowns || 0) : 0);
-      const ql = Math.max(fgStats.quals, acc ? (acc.fgQuals || 0) : 0);
-      return '👑 ' + cr + ' Couronne' + (cr > 1 ? 's' : '') + ' • 🏅 ' + ql + ' Qualif. • 13 Épreuves XL (Admin)';
-    }
-    if (id === 'bl') return '🎯 FPS tactique autonome 5v5 / 2v2 • Lancement direct';
-    if (id === 'gm') return '🥊 4 arènes physiques • Skin Kofi inclus • Solo IA';
-    return '';
-  }
 
   function setTheme(t, silent = false) {
     const mode = (t === 'dark') ? 'dark' : 'light';
@@ -7411,30 +7389,25 @@ const HUB_AP = (() => {
     const isHost = p.role === 'HOST';
     const cnt = Math.max(1, (p.players && p.players.length) || 1);
 
-    const kicker = document.getElementById('hubSpotKicker');
     const title = document.getElementById('hubSpotTitle');
     const desc = document.getElementById('hubSpotDesc');
-    const stat = document.getElementById('hubSpotStat');
-    const modesEl = document.getElementById('hubSpotModes');
     const playBtn = document.getElementById('hubSpotPlayBtn');
     const playTxt = document.getElementById('hubSpotPlayText');
     const hostBtn = document.getElementById('hubSpotQuickHostBtn');
     const artEl = document.getElementById('hubSpotArt');
     if (!title || !playBtn) return;
 
-    if (kicker) { kicker.textContent = g.eyebrow; kicker.style.background = g.accentSoft; }
     title.textContent = g.name;
     if (desc) desc.textContent = g.desc;
-    if (stat) stat.textContent = getLiveStatFor(g.id);
 
     playBtn.style.background = g.accent;
     if (g.adminOnly && !adm) {
       playBtn.disabled = true;
       if (playTxt) playTxt.textContent = '🔒 Réservé Admin';
-      playBtn.title = "Réservé aux Administrateurs — joue à Roulé-Boulé !";
+      playBtn.title = "Réservé aux Administrateurs";
     } else if (g.isP2P && isClient) {
       playBtn.disabled = true;
-      if (playTxt) playTxt.textContent = "⏳ Attente de l'Hôte";
+      if (playTxt) playTxt.textContent = "⏳ Attente Hôte";
       playBtn.title = "Seul l'Hôte du salon peut lancer un jeu";
     } else if (g.isP2P && isHost) {
       playBtn.disabled = false;
@@ -7442,33 +7415,23 @@ const HUB_AP = (() => {
       playBtn.title = 'Lancer pour tout le salon';
     } else {
       playBtn.disabled = false;
-      if (playTxt) playTxt.textContent = g.isDirect ? 'Jouer directement' : 'Jouer';
+      if (playTxt) playTxt.textContent = 'Jouer';
       playBtn.title = '';
     }
 
     if (hostBtn) {
       hostBtn.style.display = (g.isP2P && !(g.adminOnly && !adm)) ? 'inline-flex' : 'none';
       if (p.role === 'SOLO') {
-        hostBtn.textContent = '+ Créer un salon';
+        hostBtn.textContent = '+ Salon';
       } else if (isHost) {
-        hostBtn.textContent = '🌐 Salon #' + p.roomCode + ' (' + cnt + 'J)';
+        hostBtn.textContent = 'Salon #' + p.roomCode + ' (' + cnt + 'J)';
       } else {
-        hostBtn.textContent = '🔗 Salon #' + p.roomCode;
+        hostBtn.textContent = 'Salon #' + p.roomCode;
       }
     }
 
-    if (modesEl) {
-      modesEl.innerHTML = g.modes.map((m, i) =>
-        '<button type="button" class="ap-mode-btn' + (i === selectedMode ? ' active' : '') + '" data-mi="' + i + '">' + esc(m) + '</button>'
-      ).join('');
-      modesEl.querySelectorAll('.ap-mode-btn').forEach(b => {
-        b.onclick = () => { selectedMode = Number(b.dataset.mi); renderSpotlight(); };
-      });
-    }
-
     if (artEl) {
-      const liveTxt = g.adminOnly ? '👑 Admin Only' : (g.isP2P ? ('P2P · ' + g.players) : ('Direct · ' + g.players));
-      artEl.innerHTML = g.artSvg + '<span class="ap-spot-live"><span class="ap-live-dot"></span>' + esc(liveTxt) + '</span>';
+      artEl.innerHTML = g.artSvg;
     }
   }
 
@@ -7479,7 +7442,6 @@ const HUB_AP = (() => {
     const list = filteredGames();
     if (!list.some(g => g.id === selectedId) && list.length) {
       selectedId = list[0].id;
-      selectedMode = 0;
     }
 
     grid.innerHTML = list.map(g => {
@@ -7498,8 +7460,7 @@ const HUB_AP = (() => {
     grid.querySelectorAll('.ap-g-card').forEach(card => {
       card.onclick = () => {
         selectedId = card.dataset.gid;
-        selectedMode = 0;
-        try { localStorage.setItem(SEL_KEY, selectedId); } catch (_) {}
+          try { localStorage.setItem(SEL_KEY, selectedId); } catch (_) {}
         renderGrid();
         renderSpotlight();
       };
@@ -7563,12 +7524,10 @@ const HUB_AP = (() => {
     if (e.key === 'ArrowRight') {
       e.preventDefault();
       selectedId = list[(idx + 1) % list.length].id;
-      selectedMode = 0;
       renderAll();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
       selectedId = list[(idx - 1 + list.length) % list.length].id;
-      selectedMode = 0;
       renderAll();
     } else if (e.key === 'Enter') {
       e.preventDefault();
@@ -7966,10 +7925,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.5) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.6) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.5';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.6';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';

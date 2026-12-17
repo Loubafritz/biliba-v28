@@ -1,11 +1,11 @@
 {
-  "version": "v28.5",
+  "version": "v28.6",
   "date": "2026-12-17",
-  "title": "Architecture Modulaire (Jeux & Hub séparés) + Fix Contraste Clair & Sombre",
+  "title": "Menu Biliba épuré : moins de texte, barre du haut simplifiée & Spotlight allégé",
   "notes": [
-    "Séparation modulaire complète hors de index.html (3,72 Mo → 124 Ko, -96,7 %) : hub/style.css, hub/hub-controller.js, cs-source/cs-engine.js, turbo-tacot/index.html, bouee-prout/index.html et roule-boule/hub.html",
-    "Chargement à la demande via fetch() avec mise en cache mémoire pour Turbo Tacot 3D, Bouée Prout 3D et Roulé-Boulé 3D en conservant 100 % du Multi P2P, des records et des skins Kofi 3D",
-    "Correctif du contraste des boutons actifs dans les thèmes Clair et Sombre (:where(#gameHub) à priorité nulle) et lisibilité de la bannière compte obligatoire en thème Clair"
+    "Titre corrigé partout en « Biliba » (finition propre dans la barre du haut et l'onglet navigateur)",
+    "Barre du haut allégée : pilule compte simplifiée (couronne + pseudo + badge ADMIN uniquement, sans #ID / ELO / Kills), suppression de la case Pseudo redondante, du bouton MÀJ (le bandeau reste automatique) et du bouton cadenas",
+    "Carte Spotlight et menu épurés : suppression des tags de modes, de la ligne de stats encombrante et des sous-textes superflus, descriptions raccourcies à 1 phrase"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"

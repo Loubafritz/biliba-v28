@@ -1178,7 +1178,7 @@
   .ap-theme-opt.active { background: var(--ap-yellow); color: var(--ap-yellow-ink); }
 
   .hub-acct-pill {
-    height: 36px; padding: 0 12px 0 6px; border-radius: 11px;
+    height: 36px; padding: 0 12px; border-radius: 11px;
     border: 2px solid #16181D; background: var(--ap-yellow); color: var(--ap-yellow-ink);
     box-shadow: var(--ap-shadow-sm); cursor: pointer;
     display: inline-flex; align-items: center; gap: 7px;
@@ -1286,7 +1286,7 @@
     background: var(--ap-card); border: 2.5px solid var(--ap-line);
     border-radius: 20px; box-shadow: var(--ap-shadow);
     overflow: hidden; display: grid; grid-template-columns: 1.08fr 1fr;
-    min-height: 256px; transition: background-color 0.2s, border-color 0.2s;
+    min-height: 196px; transition: background-color 0.2s, border-color 0.2s;
   }
   .ap-spot-copy {
     padding: 18px 22px; display: flex; flex-direction: column;
