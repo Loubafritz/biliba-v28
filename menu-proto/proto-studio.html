@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BilIbA — Proto 2 : Studio Bento</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F3F5F9;
+      --surface: #FFFFFF;
+      --surface-soft: #F8FAFC;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --line: #E2E8F0;
+      --accent: #2563EB;
+      --accent-soft: #EFF6FF;
+      --green: #10B981;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* LEFT SIDEBAR */
+    .rail {
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 6px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .user-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #2563EB, #0EA5E9);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .user-meta { flex: 1; min-width: 0; }
+    .user-meta input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      outline: none;
+    }
+    .user-sub { font-size: 11px; color: var(--muted); }
+
+    .nav-group { display: flex; flex-direction: column; gap: 3px; }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 0 10px 6px;
+    }
+
+    .nav-item {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #334155;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .nav-item:hover { background: var(--surface-soft); color: var(--ink); }
+    .nav-item.active { background: var(--accent-soft); color: var(--accent); }
+
+    .nav-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+
+    .nav-item.active .nav-count {
+      background: #DBEAFE;
+      color: var(--accent);
+    }
+
+    .rail-friends {
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 6px;
+      border-radius: 9px;
+    }
+
+    .rf-row:hover { background: var(--surface-soft); }
+
+    .rf-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .dot-wrap { position: relative; }
+    .rf-av {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .rf-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      border: 2px solid #FFFFFF;
+    }
+
+    .rf-name { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+    .rf-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .rf-btn {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      flex-shrink: 0;
+    }
+
+    .rf-btn:hover { background: #DBEAFE; }
+
+    /* MAIN CONTENT */
+    .content {
+      padding: 20px 28px 30px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .top-search-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .search-box {
+      flex: 1;
+      max-width: 380px;
+      height: 40px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn-subtle {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-subtle:hover { border-color: #CBD5E1; color: var(--ink); }
+
+    .btn-accent {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-accent:hover { background: #1E293B; }
+
+    /* HERO FEATURE BANNER */
+    .hero-banner {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      overflow: hidden;
+      min-height: 208px;
+    }
+
+    .hb-copy {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hb-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      width: fit-content;
+    }
+
+    .hb-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-top: 6px;
+    }
+
+    .hb-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin-top: 6px;
+      max-width: 48ch;
+    }
+
+    .hb-foot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-launch {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 11px;
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.24);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-launch:hover { transform: translateY(-1px); filter: brightness(1.05); }
+
+    .hb-art {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hb-art svg { width: 100%; height: 100%; display: block; }
+
+    /* GAME CARDS 3x2 */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sec-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; }
+    .sec-sub { font-size: 12.5px; color: var(--muted); }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .s-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      overflow: hidden;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .s-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow);
+      border-color: #CBD5E1;
+    }
+
+    .s-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .s-thumb {
+      height: 92px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .s-thumb svg { width: 100%; height: 100%; display: block; }
+
+    .s-pill {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .s-body {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .s-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.015em; }
+    .s-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .s-go {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      flex-shrink: 0;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .s-card:hover .s-go {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    /* ROOMS & RANKS PANEL */
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .room-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      margin-top: 10px;
+      background: var(--surface-soft);
+    }
+
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13.5px;
+    }
+
+    .rank-table th {
+      text-align: left;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rank-table td {
+      padding: 12px;
+      border-bottom: 1px solid #F1F5F9;
+      font-weight: 600;
+    }
+
+    .rank-table tr.me td { background: var(--accent-soft); color: var(--accent); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--line); }
+      .hero-banner { grid-template-columns: 1fr; }
+      .hb-art { height: 170px; }
+      .cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="rail">
+      <div class="brand">
+        <div class="brand-left"><span class="brand-icon">B</span> BilIbA</div>
+        <span style="font-size:11px;font-weight:700;color:var(--muted);">v28.3</span>
+      </div>
+
+      <div class="user-card">
+        <div class="user-avatar" id="userInit">V</div>
+        <div class="user-meta">
+          <input id="nickInput" maxlength="16" value="Vous" aria-label="Pseudo">
+          <div class="user-sub">Badge Kofi Team</div>
+        </div>
+      </div>
+
+      <nav class="nav-group">
+        <div class="nav-label">Bibliothèque</div>
+        <button class="nav-item active" data-tab="discover"><span>Découvrir</span><span class="nav-count">6</span></button>
+        <button class="nav-item" data-tab="p2p"><span>Multi P2P</span><span class="nav-count">4</span></button>
+        <button class="nav-item" data-tab="rooms"><span>Salons ouverts</span><span class="nav-count" id="roomsCount">3</span></button>
+        <button class="nav-item" data-tab="ranks"><span>Classement</span><span class="nav-count">Top 5</span></button>
+      </nav>
+
+      <div class="rail-friends">
+        <div class="nav-label" style="padding-bottom:2px;">Amis en ligne (4)</div>
+        <div id="railFriends"></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="top-search-bar">
+        <div class="search-box">
+          <span style="color:var(--muted);">⌕</span>
+          <input id="searchInput" placeholder="Rechercher un jeu (CS, Roulé-Boulé, Breachline…)">
+        </div>
+        <div class="top-actions">
+          <button class="btn-accent" id="btnNewRoom">+ Nouveau salon</button>
+          <a class="btn-subtle" href="../">Hub officiel ↗</a>
+        </div>
+      </div>
+
+      <div id="mainMount"></div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="games-data.js"></script>
+  <script>
+    (() => {
+      const D = window.BILIBA_DATA;
+      const user = D.loadUser();
+      const state = {
+        tab: 'discover',
+        selectedId: user.selectedId,
+        query: '',
+        nick: user.nick,
+        myRoom: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+      let tTimer;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(tTimer);
+        tTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function launchGame(g) {
+        showToast(`Ouverture de ${g.short}…`);
+        setTimeout(() => { window.top.location.href = g.launchUrl; }, 220);
+      }
+
+      function createMyRoom() {
+        const code = String(1000 + Math.floor(Math.random() * 9000));
+        state.myRoom = { code, host: state.nick, gameId: state.selectedId, count: 1, max: 8 };
+        state.tab = 'rooms';
+        syncNav();
+        renderMain();
+        showToast(`Salon #${code} créé !`);
+      }
+
+      function renderFriends() {
+        $('railFriends').innerHTML = D.ONLINE_FRIENDS.map(f => `
+          <div class="rf-row">
+            <div class="rf-left">
+              <div class="dot-wrap">
+                <div class="rf-av" style="background:${f.color};">${f.name[0]}</div>
+                <span class="rf-dot"></span>
+              </div>
+              <div style="min-width:0;">
+                <div class="rf-name">${f.name}</div>
+                <div class="rf-sub">${f.status}</div>
+              </div>
+            </div>
+            <button class="rf-btn" data-name="${f.name}" data-room="${f.room || ''}">${f.room ? 'Join' : '+'}</button>
+          </div>
+        `).join('');
+
+        $('railFriends').querySelectorAll('.rf-btn').forEach(b => {
+          b.onclick = () => {
+            if (b.dataset.room) showToast(`Connexion au salon #${b.dataset.room} (${b.dataset.name})…`);
+            else showToast(`Invitation envoyée à ${b.dataset.name}`);
+          };
+        });
+      }
+
+      function renderMain() {
+        const mount = $('mainMount');
+        if (state.tab === 'discover' || state.tab === 'p2p') {
+          let list = state.tab === 'p2p' ? D.GAMES.filter(g => g.categories.includes('p2p')) : D.GAMES;
+          if (state.query) {
+            const q = state.query.toLowerCase();
+            list = list.filter(g => g.name.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q));
+          }
+          const featured = list.find(g => g.id === state.selectedId) || list[0] || D.GAMES[0];
+          state.selectedId = featured.id;
+
+          mount.innerHTML = `
+            <section class="hero-banner">
+              <div class="hb-copy">
+                <div>
+                  <span class="hb-badge" style="background:${featured.accentSoft};color:${featured.accent};">${featured.genre} · ${featured.players} joueurs</span>
+                  <h1 class="hb-title">${featured.name}</h1>
+                  <p class="hb-desc">${featured.desc}</p>
+                </div>
+                <div class="hb-foot">
+                  <button class="btn-launch" id="hbPlay" style="background:${featured.accent};">▶ ${featured.launchLabel}</button>
+                  ${featured.categories.includes('p2p') ? `<button class="btn-subtle" id="hbHost">Créer un salon</button>` : ''}
+                </div>
+              </div>
+              <div class="hb-art">${featured.artSvg}</div>
+            </section>
+
+            <section style="margin-top:20px;">
+              <div class="sec-head" style="margin-bottom:12px;">
+                <span class="sec-title">${state.tab === 'p2p' ? 'Jeux Multijoueur P2P' : 'Tous les jeux BilIbA'}</span>
+                <span class="sec-sub">${list.length} jeu${list.length > 1 ? 'x' : ''} disponible${list.length > 1 ? 's' : ''}</span>
+              </div>
+              <div class="cards-grid">
+                ${list.map(g => `
+                  <div class="s-card${g.id === featured.id ? ' selected' : ''}" data-id="${g.id}" role="button" tabindex="0">
+                    <div class="s-thumb">
+                      ${g.artSvg}
+                      <span class="s-pill">${g.online} en ligne</span>
+                    </div>
+                    <div class="s-body">
+                      <div>
+                        <div class="s-name">${g.short}</div>
+                        <div class="s-desc">${g.genre}</div>
+                      </div>
+                      <button class="s-go" data-launch="${g.id}">Jouer</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          `;
+
+          $('hbPlay').onclick = () => launchGame(featured);
+          const hbHost = $('hbHost');
+          if (hbHost) hbHost.onclick = createMyRoom;
+
+          mount.querySelectorAll('.s-card').forEach(c => {
+            c.onclick = (e) => {
+              if (e.target.dataset.launch) {
+                e.stopPropagation();
+                launchGame(D.getGame(e.target.dataset.launch));
+                return;
+              }
+              state.selectedId = c.dataset.id;
+              D.saveUser({ selectedId: state.selectedId });
+              renderMain();
+            };
+          });
+        } else if (state.tab === 'rooms') {
+          const allRooms = state.myRoom ? [state.myRoom, ...D.PUBLIC_ROOMS] : D.PUBLIC_ROOMS;
+          $('roomsCount').textContent = allRooms.length;
+          mount.innerHTML = `
+            <div class="panel-card">
+              <div class="sec-head">
+                <div>
+                  <div class="sec-title">Salons actifs</div>
+                  <div class="sec-sub">Rejoins une partie en 1 clic ou crée ton salon privé à 4 chiffres</div>
+                </div>
+                <button class="btn-accent" id="roomCreateBtn">+ Créer un salon</button>
+              </div>
+              ${allRooms.map(r => {
+                const g = D.getGame(r.gameId);
+                return `
+                  <div class="room-row">
+                    <div>
+                      <div style="font-weight:700;font-size:14.5px;">#${r.code} · ${g.name}</div>
+                      <div style="font-size:12.5px;color:var(--muted);">Hôte : ${r.host} · ${r.count}/${r.max} joueurs</div>
+                    </div>
+                    <button class="btn-subtle" data-join="${r.code}">${r.host === state.nick ? 'Copier code' : 'Rejoindre'}</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          $('roomCreateBtn').onclick = createMyRoom;
+          mount.querySelectorAll('[data-join]').forEach(b => {
+            b.onclick = () => showToast(`Salon #${b.dataset.join} prêt !`);
+          });
+        } else if (state.tab === 'ranks') {
+          mount.innerHTML = `
+            <div class="panel-card">
+              <div class="sec-title">Classement Global BilIbA</div>
+              <div class="sec-sub" style="margin-top:4px;">Cumul des points multi-jeux de la saison</div>
+              <table class="rank-table">
+                <thead><tr><th>#</th><th>Joueur</th><th>Badge</th><th>Jeu favori</th><th>Victoires</th><th>Score</th></tr></thead>
+                <tbody>
+                  ${D.LEADERBOARD.map(r => `
+                    <tr class="${r.isMe ? 'me' : ''}">
+                      <td style="font-family:'JetBrains Mono',monospace;">0${r.rank}</td>
+                      <td>${r.isMe ? state.nick : r.name}</td>
+                      <td>${r.badge}</td>
+                      <td style="color:var(--muted);">${r.fav}</td>
+                      <td>${r.wins}</td>
+                      <td style="font-family:'JetBrains Mono',monospace;">${r.score}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        }
+      }
+
+      function syncNav() {
+        document.querySelectorAll('.nav-item').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === state.tab);
+        });
+      }
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.onclick = () => {
+          state.tab = btn.dataset.tab;
+          syncNav();
+          renderMain();
+        };
+      });
+
+      $('nickInput').value = state.nick;
+      $('userInit').textContent = (state.nick[0] || 'V').toUpperCase();
+      $('nickInput').oninput = (e) => {
+        state.nick = e.target.value.trim() || 'Vous';
+        $('userInit').textContent = state.nick[0].toUpperCase();
+        D.saveUser({ nick: state.nick });
+      };
+
+      $('searchInput').oninput = (e) => {
+        state.query = e.target.value.trim();
+        if (state.tab !== 'discover' && state.tab !== 'p2p') { state.tab = 'discover'; syncNav(); }
+        renderMain();
+      };
+
+      $('btnNewRoom').onclick = createMyRoom;
+
+      renderFriends();
+      renderMain();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BilIbA — Proto 3 : Console 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080A0F;
+      --ink: #F5F7FA;
+      --muted: #98A2B3;
+      --line: rgba(255, 255, 255, 0.11);
+      --glass: rgba(15, 19, 28, 0.72);
+      --accent: #38BDF8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* FULLSCREEN 3D STAGE */
+    .stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 22px 34px 28px;
+      overflow: hidden;
+    }
+
+    #scene3d {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+
+    .stage-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 72% 46%, transparent 0%, rgba(8, 10, 15, 0.45) 56%, rgba(8, 10, 15, 0.92) 100%),
+        linear-gradient(90deg, rgba(8, 10, 15, 0.9) 0%, rgba(8, 10, 15, 0.42) 45%, transparent 78%);
+    }
+
+    /* TOP CONSOLE BAR (PS5-LIKE ICON STRIP) */
+    .console-top {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .game-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .strip-tile {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .strip-tile svg { width: 26px; height: 26px; }
+
+    .strip-tile:hover {
+      background: rgba(255, 255, 255, 0.11);
+      color: #FFFFFF;
+      transform: translateY(-2px);
+    }
+
+    .strip-tile.active {
+      width: 172px;
+      padding: 0 14px;
+      justify-content: flex-start;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 0 0 1px var(--accent), 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .strip-label {
+      display: none;
+      flex-direction: column;
+      text-align: left;
+      min-width: 0;
+    }
+
+    .strip-tile.active .strip-label { display: flex; }
+    .strip-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .strip-sub { font-size: 10.5px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+
+    .top-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-pill {
+      height: 38px;
+      padding: 0 13px;
+      border-radius: 99px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .status-pill:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .status-pill input {
+      background: transparent;
+      border: none;
+      width: 82px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .clock {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* BOTTOM STAGE: HERO COPY LEFT + SQUAD DOCK RIGHT */
+    .console-bottom {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 28px;
+    }
+
+    .hero-block {
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(40px, 5vw, 62px);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-desc {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: #CBD5E1;
+      max-width: 48ch;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .mode-chip {
+      height: 32px;
+      padding: 0 13px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #CBD5E1;
+      transition: all 0.15s ease;
+    }
+
+    .mode-chip.active {
+      background: #FFFFFF;
+      color: #080A0F;
+      border-color: #FFFFFF;
+      font-weight: 800;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cta-play {
+      height: 52px;
+      padding: 0 30px;
+      border-radius: 99px;
+      background: #FFFFFF;
+      color: #080A0F;
+      font-size: 15.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+
+    .cta-play:hover {
+      transform: translateY(-2px);
+      background: var(--accent);
+      color: #05070B;
+    }
+
+    .cta-room {
+      height: 52px;
+      padding: 0 22px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 14.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.16s ease;
+    }
+
+    .cta-room:hover { background: rgba(255, 255, 255, 0.16); }
+
+    .kbd-row {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+    }
+
+    .kbd-row kbd {
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #F8FAFC;
+      margin-right: 4px;
+    }
+
+    /* RIGHT SQUAD & ROOM DOCK */
+    .dock {
+      width: 310px;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .room-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 99px;
+    }
+
+    .squad-list { display: flex; flex-direction: column; gap: 7px; }
+    .sq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .sq-left { display: flex; align-items: center; gap: 9px; }
+    .sq-dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; }
+    .sq-name { font-size: 13px; font-weight: 700; }
+    .sq-stat { font-size: 11px; color: var(--muted); }
+
+    .sq-btn {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+    }
+    .sq-btn:hover { background: var(--accent); color: #05070B; }
+
+    .toast {
+      position: fixed;
+      top: 86px;
+      right: 34px;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .dock { display: none; }
+      .stage { padding: 16px 20px 22px; }
+      .strip-tile.active { width: 56px; padding: 0; justify-content: center; }
+      .strip-tile.active .strip-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="scene3d"></canvas>
+    <div class="stage-vignette"></div>
+
+    <header class="console-top">
+      <div class="game-strip" id="gameStrip" role="tablist" aria-label="Sélection du jeu"></div>
+      <div class="top-status">
+        <label class="status-pill">
+          <span style="color:var(--muted);font-size:12px;">Pseudo</span>
+          <input id="nickInput" maxlength="16" value="Vous" aria-label="Pseudo">
+        </label>
+        <a class="status-pill" href="../">Hub ↗</a>
+        <span class="clock" id="clock">10:00</span>
+      </div>
+    </header>
+
+    <section class="console-bottom">
+      <div class="hero-block">
+        <div class="hero-eyebrow" id="heroEyebrow"></div>
+        <h1 class="hero-title" id="heroTitle"></h1>
+        <p class="hero-desc" id="heroDesc"></p>
+        <div class="mode-bar" id="modeBar"></div>
+        <div class="cta-row">
+          <button class="cta-play" id="btnPlay">▶ <span id="btnPlayLabel">Jouer</span></button>
+          <button class="cta-room" id="btnRoom">+ Salon P2P</button>
+        </div>
+        <div class="kbd-row">
+          <span><kbd>←</kbd><kbd>→</kbd> Changer de jeu</span>
+          <span><kbd>Entrée</kbd> Lancer</span>
+        </div>
+      </div>
+
+      <aside class="dock">
+        <div class="dock-head">
+          <span>Escouade en ligne</span>
+          <span class="room-pill" id="roomPill">Solo</span>
+        </div>
+        <div class="squad-list" id="squadList"></div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="games-data.js"></script>
+  <script>
+    (() => {
+      const D = window.BILIBA_DATA;
+      const user = D.loadUser();
+      const state = {
+        selectedId: user.selectedId,
+        modeIdx: 0,
+        nick: user.nick,
+        roomCode: null
+      };
+
+      const PALETTES = {
+        cs: { accent: '#F59E0B', glow: 'rgba(245, 158, 11, 0.22)', sec: '#FDE68A' },
+        rb: { accent: '#38BDF8', glow: 'rgba(56, 189, 248, 0.24)', sec: '#FBBF24' },
+        tt: { accent: '#FB7185', glow: 'rgba(251, 113, 133, 0.24)', sec: '#FDBA74' },
+        bp: { accent: '#2DD4BF', glow: 'rgba(45, 212, 191, 0.24)', sec: '#38BDF8' },
+        bl: { accent: '#818CF8', glow: 'rgba(129, 140, 248, 0.24)', sec: '#C4B5FD' },
+        gm: { accent: '#FBBF24', glow: 'rgba(251, 191, 36, 0.24)', sec: '#FB7185' }
+      };
+
+      const $ = (id) => document.getElementById(id);
+      let toastTimer;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      /* ==================== REAL-TIME 3D WIREFRAME PROJECTION ENGINE ==================== */
+      const canvas = $('scene3d');
+      const ctx = canvas.getContext('2d');
+      let W = 1280, H = 720, t = 0;
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function proj(x, y, z, rx, ry, cx, cy, scale) {
+        // Rotate Y then X
+        const cy1 = Math.cos(ry), sy1 = Math.sin(ry);
+        let x1 = x * cy1 - z * sy1;
+        let z1 = x * sy1 + z * cy1;
+        const cx1 = Math.cos(rx), sx1 = Math.sin(rx);
+        let y2 = y * cx1 - z1 * sx1;
+        let z2 = y * sx1 + z1 * cx1;
+        const fov = 5.4;
+        const k = fov / (fov + z2 + 3.2);
+        return [cx + x1 * scale * k, cy + y2 * scale * k, z2];
+      }
+
+      function drawBox3D(ox, oy, oz, sx, sy, sz, rx, ry, cx, cy, scale, stroke, fill) {
+        const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+        const verts = [
+          [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
+          [-hx, -hy, hz],  [hx, -hy, hz],  [hx, hy, hz],  [-hx, hy, hz]
+        ].map(([x, y, z]) => proj(ox + x, oy + y, oz + z, rx, ry, cx, cy, scale));
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        if (fill) {
+          ctx.fillStyle = fill;
+          [[4,5,6,7],[0,1,5,4],[1,2,6,5]].forEach(f => {
+            ctx.beginPath();
+            ctx.moveTo(verts[f[0]][0], verts[f[0]][1]);
+            for (let i = 1; i < 4; i++) ctx.lineTo(verts[f[i]][0], verts[f[i]][1]);
+            ctx.closePath();
+            ctx.fill();
+          });
+        }
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        edges.forEach(([a, b]) => {
+          ctx.moveTo(verts[a][0], verts[a][1]);
+          ctx.lineTo(verts[b][0], verts[b][1]);
+        });
+        ctx.stroke();
+      }
+
+      function drawLoop() {
+        t += 0.011;
+        const pal = PALETTES[state.selectedId] || PALETTES.rb;
+        ctx.fillStyle = '#080A0F';
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient colored stage spotlight on right-center
+        const cx = W * 0.67;
+        const cy = H * 0.38;
+        const scale = Math.min(W, H) * 0.25;
+        const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(W, H) * 0.52);
+        g.addColorStop(0, pal.glow);
+        g.addColorStop(1, 'rgba(8, 10, 15, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        const rx = 0.48 + Math.sin(t * 0.6) * 0.08;
+        const ry = t * 0.55;
+
+        if (state.selectedId === 'cs') {
+          // Tactical bombsite crates + perimeter ground grid + scanning radar ring
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.16)';
+          ctx.lineWidth = 1;
+          for (let i = -3; i <= 3; i++) {
+            const p1 = proj(i * 0.55, 0.7, -1.65, rx, ry, cx, cy, scale);
+            const p2 = proj(i * 0.55, 0.7, 1.65, rx, ry, cx, cy, scale);
+            const p3 = proj(-1.65, 0.7, i * 0.55, rx, ry, cx, cy, scale);
+            const p4 = proj(1.65, 0.7, i * 0.55, rx, ry, cx, cy, scale);
+            ctx.beginPath();
+            ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]);
+            ctx.moveTo(p3[0], p3[1]); ctx.lineTo(p4[0], p4[1]);
+            ctx.stroke();
+          }
+          drawBox3D(-0.45, 0.25, 0.2, 0.9, 0.9, 0.9, rx, ry, cx, cy, scale, pal.accent, 'rgba(245,158,11,0.08)');
+          drawBox3D(0.55, 0.35, -0.35, 0.72, 0.7, 0.72, rx, ry, cx, cy, scale, pal.sec, 'rgba(245,158,11,0.05)');
+          drawBox3D(-0.35, -0.5, 0.15, 0.58, 0.58, 0.58, rx, ry, cx, cy, scale, '#FFFFFF', 'rgba(255,255,255,0.05)');
+        } else if (state.selectedId === 'rb') {
+          // Obstacle course platforms + spinning sweeper beam + floating crown cube
+          drawBox3D(0, 0.75, 0, 2.6, 0.18, 2.6, rx, ry, cx, cy, scale, 'rgba(56,189,248,0.45)', 'rgba(56,189,248,0.06)');
+          drawBox3D(0, 0.18, 0, 2.7, 0.16, 0.22, rx, ry + t * 1.4, cx, cy, scale, pal.sec, 'rgba(251,191,36,0.12)');
+          drawBox3D(0, -0.45 + Math.sin(t * 2.5) * 0.18, 0, 0.65, 0.65, 0.65, rx + t * 0.4, ry * 1.3, cx, cy, scale, '#FFFFFF', 'rgba(56,189,248,0.12)');
+          drawBox3D(-0.9, 0.35, 0.85, 0.35, 0.6, 0.35, rx, ry, cx, cy, scale, pal.accent, 'rgba(56,189,248,0.08)');
+          drawBox3D(0.9, 0.35, -0.85, 0.35, 0.6, 0.35, rx, ry, cx, cy, scale, pal.accent, 'rgba(56,189,248,0.08)');
+        } else if (state.selectedId === 'tt') {
+          // 3D speed tunnel rings rushing toward camera + geometric kart silhouette
+          for (let i = 0; i < 9; i++) {
+            const z = ((i * 0.65 - (t * 1.8) % 0.65) - 2.2);
+            const alpha = Math.max(0.08, 1 - Math.abs(z) / 3.2);
+            drawBox3D(0, 0.1, z, 2.5, 1.35, 0.05, 0.18, Math.sin(t * 0.8) * 0.14, cx, cy, scale, `rgba(251,113,133,${alpha * 0.75})`, null);
+          }
+          drawBox3D(0, 0.38, -0.2, 0.95, 0.32, 1.45, 0.22, Math.sin(t * 1.2) * 0.24, cx, cy, scale, pal.sec, 'rgba(251,113,133,0.12)');
+        } else if (state.selectedId === 'bp') {
+          // Real-time undulating 3D river wave mesh + floating buoy
+          const N = 8;
+          const pts = [];
+          for (let i = 0; i <= N; i++) {
+            pts[i] = [];
+            for (let j = 0; j <= N; j++) {
+              const x = (i - N / 2) * 0.44;
+              const z = (j - N / 2) * 0.44;
+              const y = 0.45 + Math.sin(x * 1.8 + t * 2.4) * 0.2 + Math.cos(z * 1.6 - t * 1.9) * 0.16;
+              pts[i][j] = proj(x, y, z, 0.56, ry * 0.55, cx, cy, scale);
+            }
+          }
+          ctx.strokeStyle = 'rgba(45, 212, 191, 0.52)';
+          ctx.lineWidth = 1.25;
+          ctx.beginPath();
+          for (let i = 0; i <= N; i++) {
+            for (let j = 0; j < N; j++) {
+              ctx.moveTo(pts[i][j][0], pts[i][j][1]);
+              ctx.lineTo(pts[i][j + 1][0], pts[i][j + 1][1]);
+              ctx.moveTo(pts[j][i][0], pts[j][i][1]);
+              ctx.lineTo(pts[j + 1][i][0], pts[j + 1][i][1]);
+            }
+          }
+          ctx.stroke();
+          drawBox3D(0, -0.1 + Math.sin(t * 2.4) * 0.16, 0, 0.72, 0.28, 0.72, 0.56, ry, cx, cy, scale, '#FFFFFF', 'rgba(45,212,191,0.16)');
+        } else if (state.selectedId === 'bl') {
+          // Concentric rotating 3D tactical cubes + wireframe orbital frame
+          drawBox3D(0, 0, 0, 1.8, 1.8, 1.8, rx + t * 0.2, ry, cx, cy, scale, 'rgba(129,140,248,0.45)', 'rgba(129,140,248,0.05)');
+          drawBox3D(0, 0, 0, 1.1, 1.1, 1.1, -rx - t * 0.35, -ry * 1.2, cx, cy, scale, pal.accent, 'rgba(129,140,248,0.1)');
+          drawBox3D(0, 0, 0, 0.45, 0.45, 0.45, t * 0.8, t * 0.9, cx, cy, scale, '#FFFFFF', 'rgba(255,255,255,0.14)');
+        } else {
+          // Guimauves arena slab + 2 bouncing fighter blocks
+          drawBox3D(0, 0.7, 0, 2.4, 0.22, 2.4, rx, ry, cx, cy, scale, 'rgba(251,191,36,0.55)', 'rgba(251,191,36,0.07)');
+          const b1 = Math.abs(Math.sin(t * 2.8)) * 0.45;
+          const b2 = Math.abs(Math.cos(t * 2.8)) * 0.45;
+          drawBox3D(-0.55, 0.15 - b1, 0.15, 0.55, 0.72, 0.55, rx, ry, cx, cy, scale, '#FB7185', 'rgba(251,113,133,0.14)');
+          drawBox3D(0.55, 0.15 - b2, -0.15, 0.55, 0.72, 0.55, rx, ry, cx, cy, scale, '#FFFFFF', 'rgba(255,255,255,0.12)');
+        }
+
+        requestAnimationFrame(drawLoop);
+      }
+      requestAnimationFrame(drawLoop);
+
+      /* ==================== UI CONTROLLER ==================== */
+      function renderAll() {
+        const g = D.getGame(state.selectedId);
+        const pal = PALETTES[g.id] || PALETTES.rb;
+        document.documentElement.style.setProperty('--accent', pal.accent);
+
+        $('gameStrip').innerHTML = D.GAMES.map(item => `
+          <button class="strip-tile${item.id === g.id ? ' active' : ''}" data-id="${item.id}" role="tab" aria-selected="${item.id === g.id}">
+            ${item.iconSvg}
+            <span class="strip-label">
+              <span class="strip-name">${item.short}</span>
+              <span class="strip-sub">${item.online} EN JEU</span>
+            </span>
+          </button>
+        `).join('');
+
+        $('gameStrip').querySelectorAll('.strip-tile').forEach(btn => {
+          btn.onclick = () => {
+            state.selectedId = btn.dataset.id;
+            state.modeIdx = 0;
+            D.saveUser({ selectedId: state.selectedId });
+            renderAll();
+          };
+        });
+
+        $('heroEyebrow').textContent = g.eyebrow;
+        $('heroTitle').textContent = g.name;
+        $('heroDesc').textContent = g.desc;
+        $('btnPlayLabel').textContent = g.launchLabel;
+        $('btnRoom').style.display = g.categories.includes('p2p') ? 'inline-flex' : 'none';
+        $('btnRoom').textContent = state.roomCode ? `Salon #${state.roomCode}` : '+ Créer un salon P2P';
+
+        $('modeBar').innerHTML = g.modes.map((m, i) =>
+          `<button class="mode-chip${i === state.modeIdx ? ' active' : ''}" data-m="${i}">${m}</button>`
+        ).join('');
+        $('modeBar').querySelectorAll('.mode-chip').forEach(b => {
+          b.onclick = () => { state.modeIdx = Number(b.dataset.m); renderAll(); };
+        });
+
+        $('roomPill').textContent = state.roomCode ? `Salon #${state.roomCode}` : 'Solo';
+        $('squadList').innerHTML = D.ONLINE_FRIENDS.map(f => `
+          <div class="sq-row">
+            <div class="sq-left">
+              <span class="sq-dot"></span>
+              <div>
+                <div class="sq-name">${f.name}</div>
+                <div class="sq-stat">${f.status}</div>
+              </div>
+            </div>
+            <button class="sq-btn" data-name="${f.name}" data-room="${f.room || ''}">${f.room ? 'Rejoindre' : 'Inviter'}</button>
+          </div>
+        `).join('');
+
+        $('squadList').querySelectorAll('.sq-btn').forEach(btn => {
+          btn.onclick = () => {
+            if (btn.dataset.room) {
+              state.roomCode = btn.dataset.room;
+              renderAll();
+              showToast(`Salon #${btn.dataset.room} (${btn.dataset.name}) rejoint !`);
+            } else {
+              if (!state.roomCode) state.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+              renderAll();
+              showToast(`Invitation envoyée à ${btn.dataset.name} (#${state.roomCode})`);
+            }
+          };
+        });
+      }
+
+      function launchCurrent() {
+        const g = D.getGame(state.selectedId);
+        showToast(`Lancement de ${g.short}…`);
+        setTimeout(() => { window.top.location.href = g.launchUrl; }, 220);
+      }
+
+      $('btnPlay').onclick = launchCurrent;
+      $('btnRoom').onclick = () => {
+        if (!state.roomCode) {
+          state.roomCode = String(1000 + Math.floor(Math.random() * 9000));
+          showToast(`Salon #${state.roomCode} créé et prêt à partager !`);
+        } else {
+          navigator.clipboard?.writeText(state.roomCode).catch(() => {});
+          showToast(`Code #${state.roomCode} copié !`);
+        }
+        renderAll();
+      };
+
+      $('nickInput').value = state.nick;
+      $('nickInput').oninput = (e) => {
+        state.nick = e.target.value.trim() || 'Vous';
+        D.saveUser({ nick: state.nick });
+      };
+
+      function updateClock() {
+        const d = new Date();
+        $('clock').textContent = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      }
+      updateClock();
+      setInterval(updateClock, 15000);
+
+      document.addEventListener('keydown', (e) => {
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        const idx = D.GAMES.findIndex(g => g.id === state.selectedId);
+        if (e.key === 'ArrowRight') {
+          state.selectedId = D.GAMES[(idx + 1) % D.GAMES.length].id;
+          state.modeIdx = 0;
+          renderAll();
+        } else if (e.key === 'ArrowLeft') {
+          state.selectedId = D.GAMES[(idx - 1 + D.GAMES.length) % D.GAMES.length].id;
+          state.modeIdx = 0;
+          renderAll();
+        } else if (e.key === 'Enter') {
+          launchCurrent();
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
