@@ -7,7 +7,7 @@ window.ACTIVE_GAME = 'hub';
 const HUB_LOCK = (() => {
   const BOOT_SNAPSHOT_HTML = '';
   const LOCK_TITLE = 'Portail Sécurisé — Authentification';
-  const UNLOCKED_TITLE = 'BilIbA — Arcade Pop (Clair & Sombre) • CS:S, Roulé-Boulé, Turbo Tacot & Bouée Prout (v28.4)';
+  const UNLOCKED_TITLE = 'BilIbA — Arcade Pop (Clair & Sombre) • CS:S, Roulé-Boulé, Turbo Tacot & Bouée Prout (v28.5)';
   const LS_CFG_KEY  = 'arcade_hub_lock_v1';
   const LS_SESS_KEY = 'arcade_hub_sess_v1';
   const LS_BF_KEY   = 'arcade_hub_bf_v1';
@@ -7966,10 +7966,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.4) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.5) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.4';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.5';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';
