@@ -336,7 +336,7 @@ function link(a,b,len,max){
 function releaseAll(c,thr){
  const vs=new Set();
  for(const h of [c.hL,c.hR]){if(h.grip){if(h.grip.c)vs.add(h.grip.c);h.grip=null}}
- if(thr&&vs.size){for(const v of vs){for(const q of v.pts){q.px=q.x-c.fx*11;q.pz=q.z-c.fz*11;q.py=q.y-8.5}v.hurt=45;v.dmg+=6}sfx('throw')}
+ if(thr&&vs.size){const f=c.type?1:Math.min(1,aiOf(c).dmg+.3);for(const v of vs){for(const q of v.pts){q.px=q.x-c.fx*11*f;q.pz=q.z-c.fz*11*f;q.py=q.y-8.5*f}v.hurt=45;v.dmg+=6}sfx('throw')}
  c.holdT=0;c.fat=0;
 }
 function act(c){
@@ -370,7 +370,7 @@ function act(c){
  if(c.wasG&&!I.g)releaseAll(c,I.j&&c.holdT>8);
  c.wasG=I.g;c.grabbing=grab;
  if(!grab&&(hL.grip||hR.grip))releaseAll(c,false);
- if(holdC){c.holdT++;c.fat++;if(c.fat>260){releaseAll(c,false);c.noGrip=30}}
+ if(holdC){c.holdT++;c.fat++;if(c.fat>(c.type?260:aiOf(c).fat)){releaseAll(c,false);c.noGrip=30}}
  // jump / climb
  if(jE){
   if(grab&&(anchored(hL)||anchored(hR))){hL.grip=hR.grip=null;for(const p of c.pts){p.py=p.y-12;p.px=p.x-fx*2;p.pz=p.z-fz*2}c.noGrip=20;sfx('boing')}
@@ -433,6 +433,7 @@ function pushChars(live){
  }
 }
 function knock(c,o,q,h,pow,kick){
+ if(!c.type)pow*=aiOf(c).dmg;
  q.px-=c.fx*7.5*pow;q.pz-=c.fz*7.5*pow;q.py-=3*pow;
  for(const p of o.pts){p.px-=c.fx*2.4*pow;p.pz-=c.fz*2.4*pow;p.py-=1.3}
  o.dmg+=13*pow*(o.ko?.3:1);o.hurt=kick?30:18;c.hit=true;shake=Math.max(shake,kick?9:5);
@@ -445,23 +446,38 @@ function groundAt(x,z,y){let best=null;for(const pl of plats)if(x>=pl.x0&&x<=pl.
 function reachAt(x,z,y){for(const pl of plats)if(x>=pl.x0+8&&x<=pl.x1-8&&z>=pl.z0+8&&z<=pl.z1-8&&pl.y<=y+80&&pl.y>y-300)return true;return false}
 function wallAt(x,z,y){for(const pl of plats)if(x>=pl.x0&&x<=pl.x1&&z>=pl.z0&&z<=pl.z1&&pl.y>y-10&&pl.y0<y+30)return true;return false}
 function platUnder(x,z,y){let best=null;for(const pl of plats)if(x>=pl.x0-10&&x<=pl.x1+10&&z>=pl.z0-10&&z<=pl.z1+10&&pl.y<=y+40&&(!best||pl.y>best.y))best=pl;return best}
+// IA : think = images entre deux décisions, punch = images entre deux coups, speed = vitesse de marche,
+// grab/kick = probabilités, bias = l'IA préfère viser les autres IA plutôt que toi, dmg = force de ses coups,
+// hold = durée max où elle te porte, fat = elle te lâche plus vite quand tu te débats, miss = hésitations
+const AI=[
+ {think:26,punch:105,speed:.5,grab:.05,kick:0,bias:320,dmg:.32,hold:45,fat:90,miss:.4,edge:.15},
+ {think:14,punch:52,speed:.7,grab:.15,kick:.05,bias:140,dmg:.6,hold:85,fat:160,miss:.18,edge:.5},
+ {think:5,punch:24,speed:.92,grab:.3,kick:.14,bias:20,dmg:.95,hold:140,fat:250,miss:.03,edge:1}];
+const aiOf=c=>AI[c.bot.lvl??settings.diff]||AI[1];
 function bot(c,live){
- const I=c.in,b=c.bot,me=c.pelvis,df=[.55,1,1.5][settings.diff];I.mx=I.mz=0;I.j=I.p=false;
+ const b=c.bot,I=c.in,D=aiOf(c);
+ if(b.th>0&&!c.ko){b.th--;I.p=false;return}
+ b.th=Math.round(D.think*(.5+Math.random()));
+ if(!c.ko&&Math.random()<D.miss){I.j=I.p=false;I.g=I.g&&!!((c.hL.grip&&c.hL.grip.c)||(c.hR.grip&&c.hR.grip.c));if(Math.random()<.5){I.mx=I.mz=0}return}
+ botThink(c,live,D);
+}
+function botThink(c,live,D){
+ const I=c.in,b=c.bot,me=c.pelvis;I.mx=I.mz=0;I.j=I.p=false;
  if(c.ko){I.g=false;return}
- const move=(dx,dz,s=1)=>{const m=Math.hypot(dx,dz)||1;I.mx=dx/m*s;I.mz=dz/m*s};
- if(anchored(c.hL)||anchored(c.hR)){I.g=true;b.hang++;if(b.hang>25&&b.hang%18===0)I.j=true;return}
+ const move=(dx,dz,s=1)=>{const m=Math.hypot(dx,dz)||1;I.mx=dx/m*s*D.speed;I.mz=dz/m*s*D.speed};
+ if(anchored(c.hL)||anchored(c.hR)){I.g=true;b.hang++;if(b.hang>3&&b.hang%2===0)I.j=true;return}
  b.hang=0;
  if(c.coy<=0&&groundAt(me.x,me.z,me.y)===null){I.g=true;return}
  if(--b.t<=0||!b.tg||b.tg.out){
-  let best=null,bd=1e9;for(const o of live)if(o!==c){const d=Math.hypot(o.pelvis.x-me.x,o.pelvis.z-me.z)+Math.abs(o.pelvis.y-me.y)*1.5+(o.ko?-80:0)+Math.random()*140;if(d<bd){bd=d;best=o}}
-  b.tg=best;b.t=50+Math.random()*70;const r=Math.random();b.style=r<.3*df?'grab':r<.3*df+.14*df?'kick':'punch';
+  let best=null,bd=1e9;for(const o of live)if(o!==c){const d=Math.hypot(o.pelvis.x-me.x,o.pelvis.z-me.z)+Math.abs(o.pelvis.y-me.y)*1.5+(o.ko?-80:0)+(o.type?D.bias:0)+Math.random()*140;if(d<bd){bd=d;best=o}}
+  b.tg=best;b.t=50+Math.random()*70;const r=Math.random();b.style=r<D.grab?'grab':r<D.grab+D.kick?'kick':'punch';
  }
  const tg=b.tg;if(!tg){I.g=false;return}
  if((c.hL.grip&&c.hL.grip.c)||(c.hR.grip&&c.hR.grip.c)){
-  I.g=true;I.j=true;b.hold++;
-  if(b.hold===1){const pl=platUnder(me.x,me.z,me.y);if(pl){const e=[[me.x-pl.x0,-1,0],[pl.x1-me.x,1,0],[me.z-pl.z0,0,-1],[pl.z1-me.z,0,1]].sort((a,q)=>a[0]-q[0])[0];b.ex=e[1];b.ez=e[2]}else{b.ex=c.fx;b.ez=c.fz}}
+  I.g=true;I.j=true;
+  if(!b.hold){const pl=platUnder(me.x,me.z,me.y);if(pl){const e=[[me.x-pl.x0,-1,0],[pl.x1-me.x,1,0],[me.z-pl.z0,0,-1],[pl.z1-me.z,0,1]].sort((a,q)=>a[0]-q[0])[0];b.ex=e[1];b.ez=e[2]}else{b.ex=c.fx;b.ez=c.fz}}
   move(b.ex,b.ez);c.fx=b.ex;c.fz=b.ez;
-  if(groundAt(me.x+b.ex*75,me.z+b.ez*75,me.y)===null||b.hold>140)I.g=false;
+  b.hold+=D.think;if(groundAt(me.x+b.ex*75,me.z+b.ez*75,me.y)===null){I.g=false;if(Math.random()>D.edge)I.j=false}else if(b.hold>D.hold){I.g=false;I.j=false}
   return;
  }
  if(b.hold>0){b.hold=0;I.g=false;return}
@@ -475,8 +491,8 @@ function bot(c,live){
  }
  if(dh<62&&Math.abs(dy)<75){
   c.fx=ux;c.fz=uz;if(dh>36)move(ux,uz);
-  if(b.style==='grab'){I.g=true;if(++b.gt>45){b.style='punch';b.gt=0}}
-  else{I.g=false;if(--b.pc<=0){I.p=true;b.pc=(9+Math.random()*16)/df}}
+  if(b.style==='grab'){I.g=true;if((b.gt+=D.think)>60){b.style='punch';b.gt=0}}
+  else{I.g=false;if(T>=(b.np||0)){I.p=true;b.np=T+D.punch*(.7+Math.random()*.6)}}
   if(dy>50&&c.coy>0&&Math.random()<.05)I.j=true;
  }else{
   I.g=false;b.gt=0;b.kj=0;
@@ -488,8 +504,8 @@ function bot(c,live){
    move(ux,uz);
    if(c.coy<=0&&wallAt(me.x+ux*35,me.z+uz*35,me.y))I.g=true;
    if(wallAt(me.x+ux*35,me.z+uz*35,me.y)&&c.coy>0)I.j=true;
-   const v=Math.hypot(me.x-me.px,me.z-me.pz);b.stuck=v<.4?b.stuck+1:0;
-   if(b.stuck>25&&c.coy>0){I.j=true;b.stuck=0}else if(b.stuck>45){b.flee=35;b.stuck=0}
+   const v=Math.hypot(me.x-me.px,me.z-me.pz);b.stuck=v<.4?b.stuck+D.think:0;
+   if(b.stuck>25&&c.coy>0){I.j=true;b.stuck=0}else if(b.stuck>45){b.flee=Math.ceil(35/D.think);b.stuck=0}
   }
   if(dy>70&&dh<120&&c.coy>0&&Math.random()<.04)I.j=true;
  }
