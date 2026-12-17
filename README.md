@@ -142,6 +142,17 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ---
 
+## 🍡 Guimauves en bagarre (jeu autonome, `guimauves/index.html`)
+
+- **Jeu de bagarre physique 3D en solo** (Three.js 0.149, chargé depuis jsDelivr) : des personnages mous se frappent, s'agrippent, se soulèvent et se jettent hors de l'arène. Le dernier debout gagne la manche, 3 manches pour la partie, coup de vent après 45 s.
+- **Solo contre 3 IA** (Mollassons / Costauds / Teigneux), pas de multijoueur local.
+- **Skin Kofi** (par défaut) : tenue toute verte, sac à dos rouge, peau noire, locks noires. Skin Corail au choix.
+- **4 arènes** : Le toit, Le chantier (poutres mobiles), Le ferry (tangue), La banquise (glace glissante), plus le mode Tournante.
+- **Commandes** : `ZQSD`/`WASD` ou Flèches (bouger), `Espace` (sauter), `F` ou Clic G (coup, coup de pied sauté en l'air), `G` ou Clic D maintenu (agripper ; + `Espace` pour soulever, relâcher pour lancer), `Échap` (menu). Manette et joystick tactile pris en charge.
+- Fichier autonome : il ne modifie pas le Hub BilIbA (`index.html` racine) ni `version.json`. Accès direct : `https://loubafritz.github.io/biliba/guimauves/`.
+
+---
+
 ## 📜 Journal des versions (Changelog)
 
 - **`v28.2` (Actuelle — Correctif Relais Salons Multi P2P Ultra-Fiable)** :
