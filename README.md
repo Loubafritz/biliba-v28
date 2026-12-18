@@ -185,7 +185,7 @@ Avant toute modification du cœur du projet, **respecte strictement ces 7 règle
   - **Jeux plugins `games/<id>/`** : un nouveau jeu = un dossier avec `game.json` + `index.html`. Le hub les découvre tout seul sur `main` (`hub/game-plugins.js`) : carte dans le menu, lancement Solo ou en Salon (les amis suivent l'Hôte), multi P2P / Relais Cloud via le SDK `games/_sdk/biliba-game.js`, record affiché sur la carte. Aucune modification de `index.html`, `hub/` ou `cs-source/` ni changement de version nécessaire. Modèle jouable : `games/_template/` (Attrape-Étoiles), guide : `games/README.md`, test local avec `?bgdev=<id>`.
   - **Garde-fou automatique `Biliba Guard`** (GitHub Actions + `tools/biliba-check.js`) : bloque une PR si la branche n'est pas à jour avec `main`, si un fichier ou un jeu existant disparaît, si un fichier du cœur rétrécit fortement (réécriture depuis une ancienne copie), si une entrée du changelog est perdue, si la version n'a pas été augmentée, si un script JS est cassé ou si un secret apparaît en clair. Les règles sont toujours lues depuis `main`.
   - **`tools/bump-version.js`** : change la version dans tous les fichiers en une commande.
-  - **`AGENTS.md` / `CLAUDE.md`** : règles lues automatiquement par les IA (Claude, Codex…) qui travaillent sur le dépôt.
+  - **`AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.cursorrules` / `.github/copilot-instructions.md`** : règles et mode d'emploi « créer un jeu » lus automatiquement par les IA (Claude, Codex, Gemini, Cursor, Copilot…) ; `CONTRIBUTING.md` et un modèle de PR avec la liste de vérifications.
 
 ### v28.18 (18/12/2026)
 - **Panique en Cuisine XL** :

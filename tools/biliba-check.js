@@ -168,7 +168,7 @@ if (BASE) {
       for (const mk of marks) if (old.includes(mk) && !now.includes(mk)) err(`${f} : « ${mk} » existait sur main et a disparu`);
     }
 
-    const coreTouched = changed.filter(f => !f.startsWith('games/') && !f.startsWith('.github/') && !f.startsWith('tools/') && f !== 'CLAUDE.md' && f !== 'AGENTS.md');
+    const coreTouched = changed.filter(f => !f.startsWith('games/') && !f.startsWith('.github/') && !f.startsWith('tools/') && !['CLAUDE.md', 'AGENTS.md', 'GEMINI.md', 'CONTRIBUTING.md', '.cursorrules'].includes(f));
     const baseV = readVersions(f => gitShow(BASE, f))['version.json'];
     if (coreTouched.length && baseV && curV && cmpVer(curV, baseV) <= 0) err(`Des fichiers du cœur ont changé (${coreTouched.slice(0, 4).join(', ')}${coreTouched.length > 4 ? '…' : ''}) mais la version reste ${curV} (main : ${baseV}). Lance : node tools/bump-version.js <version suivante> "<titre>"`);
     if (!coreTouched.length && changed.some(f => f.startsWith('games/'))) console.log('ℹ️  PR « jeu plugin » uniquement : pas besoin de changer la version du hub.');
