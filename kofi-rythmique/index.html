@@ -153,8 +153,40 @@ const SKINS = {
   classique: { name: 'Vert classique', shirt: '#2E9E4F', shirt2: '#1F7A3B', pants: '#2B2F4A', shoe: '#F4F4F4' },
   soleil:    { name: 'Soleil',        shirt: '#F28C28', shirt2: '#C9681A', pants: '#33264F', shoe: '#FFE27A' },
   nuit:      { name: 'Nuit violette', shirt: '#7A5CF0', shirt2: '#5A3FC8', pants: '#1E2235', shoe: '#C8F4FF' },
-  lagon:     { name: 'Lagon',         shirt: '#1E9BD7', shirt2: '#167AAB', pants: '#2A2340', shoe: '#FF9DBB' }
+  lagon:     { name: 'Lagon',         shirt: '#1E9BD7', shirt2: '#167AAB', pants: '#2A2340', shoe: '#FF9DBB' },
+  piment:    { name: 'Rouge piment',  shirt: '#E63946', shirt2: '#B02533', pants: '#22263A', shoe: '#FFFFFF' },
+  bonbon:    { name: 'Rose bonbon',   shirt: '#FF6FAE', shirt2: '#D94E8C', pants: '#2E2448', shoe: '#FFF0F7' },
+  mangue:    { name: 'Jaune mangue',  shirt: '#FFC72C', shirt2: '#E0A800', pants: '#2B2F4A', shoe: '#E63946' },
+  menthe:    { name: 'Menthe',        shirt: '#3DDBB0', shirt2: '#22B08A', pants: '#203040', shoe: '#FFFFFF' },
+  cacao:     { name: 'Cacao',         shirt: '#8B5A3C', shirt2: '#6B4129', pants: '#F2E3C6', shoe: '#2A1A10' },
+  neige:     { name: 'Blanc neige',   shirt: '#F4F4F8', shirt2: '#D6D6E0', pants: '#3A3F5C', shoe: '#7BE07B' },
+  minuit:    { name: 'Noir & or',     shirt: '#1C1C24', shirt2: '#C9A227', pants: '#0E0E14', shoe: '#FFD34E' },
+  ocean:     { name: 'Bleu océan',    shirt: '#1D3FBF', shirt2: '#142D8C', pants: '#F4F4F4', shoe: '#FFC72C' },
+  wax:       { name: 'Wax soleil',    shirt: '#F28C28', shirt2: '#1E5BC6', pants: '#1E2235', shoe: '#FFE27A', pat: 'wax', patCol: '#1E5BC6', patCol2: '#FFE27A' },
+  waxvert:   { name: 'Wax forêt',     shirt: '#2E9E4F', shirt2: '#E63946', pants: '#2A2340', shoe: '#FFFFFF', pat: 'wax', patCol: '#FFC72C', patCol2: '#E63946' },
+  rayures:   { name: 'Marinière',     shirt: '#FFFFFF', shirt2: '#1D3FBF', pants: '#1D3FBF', shoe: '#E63946', pat: 'rayures', patCol: '#1D3FBF' },
+  arcenciel: { name: 'Arc-en-ciel',   shirt: '#FF5D8F', shirt2: '#7A5CF0', pants: '#22263A', shoe: '#FFFFFF', pat: 'arcenciel' }
 };
+function skinSwatch(k) {
+  const S = SKINS[k];
+  if (S.pat === 'rayures') return `repeating-linear-gradient(180deg,${S.shirt} 0 5px,${S.patCol} 5px 9px)`;
+  if (S.pat === 'arcenciel') return 'linear-gradient(180deg,#FF5D8F,#FFC93C,#7BE07B,#4FC3F7,#7A5CF0)';
+  if (S.pat === 'wax') return `radial-gradient(circle at 50% 50%,${S.patCol2} 0 3px,transparent 4px) 0 0/11px 11px,radial-gradient(circle at 50% 50%,${S.patCol} 0 5px,transparent 6px) 5px 5px/11px 11px,${S.shirt}`;
+  return S.shirt;
+}
+function drawShirtPattern(c, S, x, y, w, h) {
+  if (!S.pat) return;
+  c.save(); rr(c, x, y, w, h, 14); c.clip();
+  if (S.pat === 'rayures') { c.fillStyle = S.patCol; for (let yy = y + 4; yy < y + h; yy += 11) c.fillRect(x, yy, w, 5); }
+  else if (S.pat === 'arcenciel') { const cols = ['#FF5D8F', '#FFC93C', '#7BE07B', '#4FC3F7', '#7A5CF0']; const bh = h / cols.length; cols.forEach((col, i) => { c.fillStyle = col; c.fillRect(x, y + i * bh, w, bh + 1); }); }
+  else if (S.pat === 'wax') {
+    for (let yy = y + 6, row = 0; yy < y + h + 8; yy += 14, row++) for (let xx = x + (row % 2 ? 4 : 11); xx < x + w + 8; xx += 14) {
+      c.fillStyle = S.patCol; c.beginPath(); c.moveTo(xx, yy - 6); c.lineTo(xx + 6, yy); c.lineTo(xx, yy + 6); c.lineTo(xx - 6, yy); c.closePath(); c.fill();
+      c.fillStyle = S.patCol2; c.beginPath(); c.arc(xx, yy, 2.4, 0, Math.PI * 2); c.fill();
+    }
+  }
+  c.restore();
+}
 const KOFI = { skin: '#5B3A24', skinHi: '#6E4A30', locs: '#2A1A10', locsHi: '#4A3020', bag: '#D7332B', bag2: '#A3221C', bead: '#FFC93C' };
 const DIFFS = [
   { id: 'facile', name: 'Facile', grid: 4, gap: 4, holdMin: 2, dbl: 0 },
@@ -566,6 +598,7 @@ function drawKofi(c, x, y, s, P, skinId, t, label) {
   c.fillStyle = KOFI.bag; rr(c, -30, shY - 2, 60, 56, 13); c.fill();
   // chemise
   c.fillStyle = S.shirt; rr(c, -24, shY, 48, 70, 14); c.fill();
+  drawShirtPattern(c, S, -24, shY, 48, 70);
   c.fillStyle = S.shirt2; c.fillRect(-24, -10, 48, 8);
   // bretelles du sac
   c.strokeStyle = KOFI.bag; c.lineWidth = 6; c.lineCap = 'round';
@@ -1139,12 +1172,13 @@ function syncMenu() {
   document.querySelectorAll('[data-song]').forEach(b => b.onclick = () => { save.opt.song = b.dataset.song; persist(); syncMenu(); });
   $('diffs').innerHTML = DIFFS.map(d => `<button class="btn${d.id === save.opt.diff ? ' on' : ''}" data-diff="${d.id}" ${client ? 'disabled' : ''}>${d.name}</button>`).join('');
   document.querySelectorAll('[data-diff]').forEach(b => b.onclick = () => { save.opt.diff = b.dataset.diff; persist(); syncMenu(); });
-  const sw = (which) => Object.keys(SKINS).map(k => `<div class="sw${save.opt[which] === k ? ' on' : ''}" title="${SKINS[k].name}" data-${which}="${k}" style="background:${SKINS[k].shirt}"></div>`).join('');
+  const sw = (which) => Object.keys(SKINS).map(k => `<div class="sw${save.opt[which] === k ? ' on' : ''}" title="${SKINS[k].name}" data-${which}="${k}" style="background:${skinSwatch(k)}"></div>`).join('');
   $('skins1').innerHTML = sw('skin1'); $('skins2').innerHTML = sw('skin2');
   document.querySelectorAll('[data-skin1]').forEach(b => b.onclick = () => { save.opt.skin1 = b.dataset.skin1; persist(); syncMenu(); });
   document.querySelectorAll('[data-skin2]').forEach(b => b.onclick = () => { save.opt.skin2 = b.dataset.skin2; persist(); syncMenu(); });
   $('skin2Wrap').classList.toggle('hide', mode !== 'duel');
-  $('skinLbl1').textContent = mode === 'duel' ? 'Tenue du Joueur 1' : 'Tenue de Kofi';
+  $('skinLbl1').textContent = (mode === 'duel' ? 'Tenue du Joueur 1' : 'Tenue de Kofi') + ' — ' + (SKINS[save.opt.skin1] || SKINS.classique).name;
+  $('skin2Wrap').querySelector('.lbl').textContent = 'Tenue du Joueur 2 — ' + (SKINS[save.opt.skin2] || SKINS.soleil).name;
   const k = (set) => set.map(l => '<kbd>' + l.map(keyLabel).join('</kbd>/<kbd>') + '</kbd>').join(' ');
   $('keysHelp').innerHTML = mode === 'duel'
     ? `Joueur 1 : ${k(KEYSETS.p1)} &nbsp;·&nbsp; Joueur 2 : ${k(KEYSETS.p2)} &nbsp;·&nbsp; Manettes : croix ou X A Y B &nbsp;·&nbsp; <kbd>Échap</kbd> pause`
