@@ -6517,6 +6517,7 @@ const ARCADE_HUB = {
       window.CS_BRIDGE.broadcastHubEvent({ type: 'HUB_RETURN' });
     }
     if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
     FG.leave();
     TURBO_TACOT.leave();
     BOUEE_PROUT.leave();
@@ -6529,6 +6530,18 @@ const ARCADE_HUB = {
     if (window.CS_BRIDGE && window.CS_BRIDGE.refreshPublicRoom) window.CS_BRIDGE.refreshPublicRoom();
     if (window.CS_BRIDGE && window.CS_BRIDGE.publishPresence) window.CS_BRIDGE.publishPresence(true);
     this.refreshAll();
+  },
+  /* Ferme tous les jeux (historiques + plugins games/) avant d'en lancer un autre */
+  leaveAllGames() {
+    if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    FG.leave();
+    TURBO_TACOT.leave();
+    BOUEE_PROUT.leave();
+    ROULE_BOULE.leave();
+    GUIMAUVES.leave();
+    PANIQUE_CUISINE.leave();
+    KOFI_RYTHMIQUE.leave();
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
   },
   ensureAccountAllowed() {
     const pol = (window.CS_BRIDGE && window.CS_BRIDGE.getPolicy) ? window.CS_BRIDGE.getPolicy() : null;
@@ -6588,6 +6601,7 @@ const ARCADE_HUB = {
       window.CS_BRIDGE.broadcastHubEvent({ type: 'HUB_LAUNCH', game: 'rouleboule' });
     }
     if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
     FG.leave();
     TURBO_TACOT.leave();
     BOUEE_PROUT.leave();
@@ -6614,6 +6628,7 @@ const ARCADE_HUB = {
       window.CS_BRIDGE.broadcastHubEvent({ type: 'HUB_LAUNCH', game: 'guimauves' });
     }
     if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
     FG.leave();
     TURBO_TACOT.leave();
     BOUEE_PROUT.leave();
@@ -6640,6 +6655,7 @@ const ARCADE_HUB = {
       window.CS_BRIDGE.broadcastHubEvent({ type: 'HUB_LAUNCH', game: 'paniquecuisine' });
     }
     if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
     FG.leave();
     TURBO_TACOT.leave();
     BOUEE_PROUT.leave();
@@ -6666,6 +6682,7 @@ const ARCADE_HUB = {
       window.CS_BRIDGE.broadcastHubEvent({ type: 'HUB_LAUNCH', game: 'kofirythmique' });
     }
     if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
     FG.leave();
     TURBO_TACOT.leave();
     BOUEE_PROUT.leave();
@@ -6700,6 +6717,7 @@ const ARCADE_HUB = {
       window.CS_BRIDGE.broadcastHubEvent({ type: 'HUB_LAUNCH', game: 'fallguys' });
     }
     if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
     TURBO_TACOT.leave();
     BOUEE_PROUT.leave();
     ROULE_BOULE.leave();
@@ -6726,6 +6744,7 @@ const ARCADE_HUB = {
       window.CS_BRIDGE.broadcastHubEvent({ type: 'HUB_LAUNCH', game: 'turbotacot' });
     }
     if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
     FG.leave();
     BOUEE_PROUT.leave();
     ROULE_BOULE.leave();
@@ -6752,6 +6771,7 @@ const ARCADE_HUB = {
       window.CS_BRIDGE.broadcastHubEvent({ type: 'HUB_LAUNCH', game: 'boueeprout' });
     }
     if (window.CS_BRIDGE) window.CS_BRIDGE.leaveToHub(true);
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
     FG.leave();
     TURBO_TACOT.leave();
     ROULE_BOULE.leave();
@@ -6776,6 +6796,7 @@ const ARCADE_HUB = {
     else if (ev.game === 'fallguys') this.launchFallGuys(true);
     else if (ev.game === 'turbotacot') this.launchTurboTacot(true);
     else if (ev.game === 'boueeprout') this.launchBoueeProut(true);
+    else if (typeof ev.game === 'string' && ev.game.startsWith('plugin:') && window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.launch(ev.game, true);
   },
   onHostReturnedHub() {
     this.openHub(false);
@@ -7188,6 +7209,7 @@ const ARCADE_HUB = {
     if (window.ACTIVE_GAME === 'guimauves') GUIMAUVES.pushPartyState();
     if (window.ACTIVE_GAME === 'paniquecuisine') PANIQUE_CUISINE.pushPartyState();
     if (window.ACTIVE_GAME === 'kofirythmique') KOFI_RYTHMIQUE.pushPartyState();
+    if (String(window.ACTIVE_GAME).startsWith('plugin:') && window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.pushPartyState();
     if (window.ACTIVE_GAME === 'turbotacot') TURBO_TACOT.pushPartyState();
     if (window.ACTIVE_GAME === 'boueeprout') BOUEE_PROUT.pushPartyState();
   },
@@ -7812,6 +7834,7 @@ const HUB_AP = (() => {
     if (id === 'gm') return ARCADE_HUB.launchGuimauves(false);
     if (id === 'pc') return ARCADE_HUB.launchPaniqueCuisine(false);
     if (id === 'kr') return ARCADE_HUB.launchKofiRythmique(false);
+    if (String(id).startsWith('plugin:')) return window.BILIBA_PLUGINS && window.BILIBA_PLUGINS.launch(id, false);
     const g = getGame(id);
     if (g && g.launchUrl) {
       if (window.HUB_LOCK && !window.HUB_LOCK.isUnlocked()) return;
@@ -7840,7 +7863,8 @@ const HUB_AP = (() => {
     if (!title || !playBtn) return;
 
     title.textContent = g.name;
-    if (desc) desc.textContent = g.id === 'pc' ? (g.desc + ' ' + PANIQUE_CUISINE.getSummary() + '.') : g.desc;
+    const plSum = (g.plugin && window.BILIBA_PLUGINS) ? window.BILIBA_PLUGINS.getSummary(g.id) : '';
+    if (desc) desc.textContent = g.id === 'pc' ? (g.desc + ' ' + PANIQUE_CUISINE.getSummary() + '.') : (plSum ? g.desc + ' ' + plSum : g.desc);
 
     const isClientConnecting = isClient && !p.connected;
     playBtn.style.background = g.accent;
@@ -7982,8 +8006,17 @@ const HUB_AP = (() => {
     }
   });
 
+  /* Jeux plugins (games/<id>/) : ajoutés à la grille sans toucher à GAMES */
+  function registerGame(entry) {
+    if (!entry || !entry.id || GAMES.some(g => g.id === entry.id)) return;
+    const fgIdx = GAMES.findIndex(g => g.id === 'fg');
+    if (fgIdx >= 0) GAMES.splice(fgIdx, 0, entry); else GAMES.push(entry);
+    try { const saved = localStorage.getItem(SEL_KEY); if (saved === entry.id) selectedId = saved; } catch (_) {}
+    renderAll();
+  }
+
   renderAll();
-  return { setTheme, setView, renderGrid, renderSpotlight, renderAll, launchGameById };
+  return { setTheme, setView, renderGrid, renderSpotlight, renderAll, launchGameById, registerGame };
 })();
 window.HUB_AP = HUB_AP;
 document.getElementById('hubFsBtn').onclick = () => {
@@ -8380,10 +8413,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.18) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.19) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.18';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.19';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';

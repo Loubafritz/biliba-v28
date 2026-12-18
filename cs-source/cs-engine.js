@@ -2,7 +2,7 @@
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.18';
+const GAME_VERSION = 'v28.19';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -11506,6 +11506,7 @@ const NET = {
     if (window.KR_BRIDGE && window.KR_BRIDGE.onPeerLeft) {
       window.KR_BRIDGE.onPeerLeft(null, cleanName, reason, msg);
     }
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onPeerLeft(null, cleanName, reason, msg);
   },
 
   forgetPublicRoom(code) {
@@ -12212,6 +12213,7 @@ const NET = {
       if (window.GM_BRIDGE && window.GM_BRIDGE.onPeerLeft) window.GM_BRIDGE.onPeerLeft(cid, pName, reason, msg);
       if (window.PC_BRIDGE && window.PC_BRIDGE.onPeerLeft) window.PC_BRIDGE.onPeerLeft(cid, pName, reason, msg);
       if (window.KR_BRIDGE && window.KR_BRIDGE.onPeerLeft) window.KR_BRIDGE.onPeerLeft(cid, pName, reason, msg);
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onPeerLeft(cid, pName, reason, msg);
       showGlobalNetToast(msg, 'warn');
       try { appendLobbyChat('Système', msg); } catch (_) {}
       const hs = document.getElementById('hubPartyStatus');
@@ -12667,6 +12669,10 @@ const NET = {
       if (window.KR_BRIDGE && window.KR_BRIDGE.onHostInput) window.KR_BRIDGE.onHostInput(peer.cid, d);
       return;
     }
+    if (d && d._bg) { // jeux plugins games/<id>/
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onHostInput(peer.cid, d);
+      return;
+    }
     if (peer.playerId == null) return;
     const rp = game.players[peer.playerId];
     if (!rp || !rp.alive || game.phase === 'FREEZE') return;
@@ -12716,6 +12722,10 @@ const NET = {
     }
     if (ev.type === 'KR_EVENT') {
       if (window.KR_BRIDGE && window.KR_BRIDGE.onHostEvent) window.KR_BRIDGE.onHostEvent(peer.cid, ev);
+      return;
+    }
+    if (ev.type === 'BG_EVENT') {
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onHostEvent(peer.cid, ev);
       return;
     }
     if (ev.type === 'HELLO') {
@@ -12952,6 +12962,10 @@ const NET = {
       if (window.KR_BRIDGE && window.KR_BRIDGE.onClientEvent) window.KR_BRIDGE.onClientEvent(ev);
       return;
     }
+    if (ev.type === 'BG_EVENT') {
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onClientEvent(ev);
+      return;
+    }
     if (ev.type === 'PING') {
       this.lastHostSeenAt = Date.now();
       this.sendEvent({ type: 'PONG', t: ev.t });
@@ -13068,6 +13082,7 @@ const NET = {
         if (window.GM_BRIDGE && window.GM_BRIDGE.GUIMAUVES) window.GM_BRIDGE.GUIMAUVES.leave();
         if (window.PC_BRIDGE && window.PC_BRIDGE.PANIQUE_CUISINE) window.PC_BRIDGE.PANIQUE_CUISINE.leave();
         if (window.KR_BRIDGE && window.KR_BRIDGE.KOFI_RYTHMIQUE) window.KR_BRIDGE.KOFI_RYTHMIQUE.leave();
+        if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
         const gh = document.getElementById('gameHub'); if (gh) gh.classList.remove('open');
         window.ACTIVE_GAME = 'cs';
       }
@@ -13273,6 +13288,10 @@ const NET = {
     }
     if (s && s._kr) {
       if (window.KR_BRIDGE && window.KR_BRIDGE.onClientState) window.KR_BRIDGE.onClientState(s);
+      return;
+    }
+    if (s && s._bg) {
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onClientState(s);
       return;
     }
     game.phase = s.ph;
@@ -17496,6 +17515,13 @@ window.CS_BRIDGE = {
     if (NET.role === 'HOST') NET.broadcastState(obj);
   },
   sendKrInputToHost(obj) {
+    if (NET.role === 'CLIENT') NET.sendState(obj);
+  },
+  // Jeux plugins games/<id>/ (voir hub/game-plugins.js)
+  broadcastPluginState(obj) {
+    if (NET.role === 'HOST') NET.broadcastState(obj);
+  },
+  sendPluginInputToHost(obj) {
     if (NET.role === 'CLIENT') NET.sendState(obj);
   },
   getConnectedPeers() {
