@@ -1,12 +1,12 @@
 {
-  "version": "v28.14",
+  "version": "v28.15",
   "date": "2026-12-18",
-  "title": "Nouveau jeu coop : Panique en Cuisine (Solo & Multi P2P)",
+  "title": "Nouveau jeu Kofi Rythmique : rythme procédural, Duel écran partagé & Multi P2P",
   "notes": [
-    "Nouveau jeu Panique en Cuisine : cuisine coopérative 3D dans 4 cuisines folles (tapis roulant, banquise glissante, bateau qui tangue)",
-    "7 recettes absurdes, Commis IA (0/1/2), skin Kofi et menus au style Roulé-Boulé",
-    "Multi P2P 2–4 chefs depuis le Salon Biliba : l'Hôte lance, tout le salon suit automatiquement",
-    "Nouvelle carte animée dans le menu Arcade Pop"
+    "Nouveau jeu de rythme Kofi Rythmique : appuie en cadence sur les flèches pour faire danser Kofi",
+    "Musique 100 % procédurale (Web Audio) : 5 morceaux originaux + Morceau Surprise, 4 difficultés, notes longues et Fièvre x2",
+    "Mode Duel en écran partagé (clavier partagé ou 2 manettes)",
+    "Mode en ligne 2–8 joueurs via le Salon Multi Biliba avec classement en direct"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"
