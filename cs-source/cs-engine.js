@@ -2,7 +2,7 @@
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.13';
+const GAME_VERSION = 'v28.14';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -11474,6 +11474,9 @@ const NET = {
     if (window.GM_BRIDGE && window.GM_BRIDGE.onPeerLeft) {
       window.GM_BRIDGE.onPeerLeft(null, cleanName, reason, msg);
     }
+    if (window.PC_BRIDGE && window.PC_BRIDGE.onPeerLeft) {
+      window.PC_BRIDGE.onPeerLeft(null, cleanName, reason, msg);
+    }
   },
 
   getPublicRoomEndpoint(code) {
@@ -12156,6 +12159,7 @@ const NET = {
       if (window.BP_BRIDGE && window.BP_BRIDGE.onPeerLeft) window.BP_BRIDGE.onPeerLeft(cid, pName, reason, msg);
       if (window.RB_BRIDGE && window.RB_BRIDGE.onPeerLeft) window.RB_BRIDGE.onPeerLeft(cid, pName, reason, msg);
       if (window.GM_BRIDGE && window.GM_BRIDGE.onPeerLeft) window.GM_BRIDGE.onPeerLeft(cid, pName, reason, msg);
+      if (window.PC_BRIDGE && window.PC_BRIDGE.onPeerLeft) window.PC_BRIDGE.onPeerLeft(cid, pName, reason, msg);
       showGlobalNetToast(msg, 'warn');
       try { appendLobbyChat('Système', msg); } catch (_) {}
       const hs = document.getElementById('hubPartyStatus');
@@ -12595,6 +12599,10 @@ const NET = {
       if (window.GM_BRIDGE && window.GM_BRIDGE.onHostInput) window.GM_BRIDGE.onHostInput(peer.cid, d);
       return;
     }
+    if (d && d._pc) {
+      if (window.PC_BRIDGE && window.PC_BRIDGE.onHostInput) window.PC_BRIDGE.onHostInput(peer.cid, d);
+      return;
+    }
     if (peer.playerId == null) return;
     const rp = game.players[peer.playerId];
     if (!rp || !rp.alive || game.phase === 'FREEZE') return;
@@ -12636,6 +12644,10 @@ const NET = {
     }
     if (ev.type === 'GM_EVENT') {
       if (window.GM_BRIDGE && window.GM_BRIDGE.onHostEvent) window.GM_BRIDGE.onHostEvent(peer.cid, ev);
+      return;
+    }
+    if (ev.type === 'PC_EVENT') {
+      if (window.PC_BRIDGE && window.PC_BRIDGE.onHostEvent) window.PC_BRIDGE.onHostEvent(peer.cid, ev);
       return;
     }
     if (ev.type === 'HELLO') {
@@ -12864,6 +12876,10 @@ const NET = {
       if (window.GM_BRIDGE && window.GM_BRIDGE.onClientEvent) window.GM_BRIDGE.onClientEvent(ev);
       return;
     }
+    if (ev.type === 'PC_EVENT') {
+      if (window.PC_BRIDGE && window.PC_BRIDGE.onClientEvent) window.PC_BRIDGE.onClientEvent(ev);
+      return;
+    }
     if (ev.type === 'PING') {
       this.lastHostSeenAt = Date.now();
       this.sendEvent({ type: 'PONG', t: ev.t });
@@ -12978,6 +12994,7 @@ const NET = {
         if (window.BP_BRIDGE && window.BP_BRIDGE.BOUEE_PROUT) window.BP_BRIDGE.BOUEE_PROUT.leave();
         if (window.RB_BRIDGE && window.RB_BRIDGE.ROULE_BOULE) window.RB_BRIDGE.ROULE_BOULE.leave();
         if (window.GM_BRIDGE && window.GM_BRIDGE.GUIMAUVES) window.GM_BRIDGE.GUIMAUVES.leave();
+        if (window.PC_BRIDGE && window.PC_BRIDGE.PANIQUE_CUISINE) window.PC_BRIDGE.PANIQUE_CUISINE.leave();
         const gh = document.getElementById('gameHub'); if (gh) gh.classList.remove('open');
         window.ACTIVE_GAME = 'cs';
       }
@@ -13175,6 +13192,10 @@ const NET = {
     }
     if (s && s._gm) {
       if (window.GM_BRIDGE && window.GM_BRIDGE.onClientState) window.GM_BRIDGE.onClientState(s);
+      return;
+    }
+    if (s && s._pc) {
+      if (window.PC_BRIDGE && window.PC_BRIDGE.onClientState) window.PC_BRIDGE.onClientState(s);
       return;
     }
     game.phase = s.ph;
@@ -17320,6 +17341,12 @@ window.CS_BRIDGE = {
     if (NET.role === 'HOST') NET.broadcastState(obj);
   },
   sendGmInputToHost(obj) {
+    if (NET.role === 'CLIENT') NET.sendState(obj);
+  },
+  broadcastPcState(obj) {
+    if (NET.role === 'HOST') NET.broadcastState(obj);
+  },
+  sendPcInputToHost(obj) {
     if (NET.role === 'CLIENT') NET.sendState(obj);
   },
   getConnectedPeers() {
