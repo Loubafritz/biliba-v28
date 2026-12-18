@@ -2,7 +2,7 @@
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.17';
+const GAME_VERSION = 'v28.19';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -11506,6 +11506,7 @@ const NET = {
     if (window.KR_BRIDGE && window.KR_BRIDGE.onPeerLeft) {
       window.KR_BRIDGE.onPeerLeft(null, cleanName, reason, msg);
     }
+    if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onPeerLeft(null, cleanName, reason, msg);
   },
 
   forgetPublicRoom(code) {
@@ -12212,6 +12213,7 @@ const NET = {
       if (window.GM_BRIDGE && window.GM_BRIDGE.onPeerLeft) window.GM_BRIDGE.onPeerLeft(cid, pName, reason, msg);
       if (window.PC_BRIDGE && window.PC_BRIDGE.onPeerLeft) window.PC_BRIDGE.onPeerLeft(cid, pName, reason, msg);
       if (window.KR_BRIDGE && window.KR_BRIDGE.onPeerLeft) window.KR_BRIDGE.onPeerLeft(cid, pName, reason, msg);
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onPeerLeft(cid, pName, reason, msg);
       showGlobalNetToast(msg, 'warn');
       try { appendLobbyChat('Système', msg); } catch (_) {}
       const hs = document.getElementById('hubPartyStatus');
@@ -12667,6 +12669,10 @@ const NET = {
       if (window.KR_BRIDGE && window.KR_BRIDGE.onHostInput) window.KR_BRIDGE.onHostInput(peer.cid, d);
       return;
     }
+    if (d && d._bg) { // jeux plugins games/<id>/
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onHostInput(peer.cid, d);
+      return;
+    }
     if (peer.playerId == null) return;
     const rp = game.players[peer.playerId];
     if (!rp || !rp.alive || game.phase === 'FREEZE') return;
@@ -12716,6 +12722,10 @@ const NET = {
     }
     if (ev.type === 'KR_EVENT') {
       if (window.KR_BRIDGE && window.KR_BRIDGE.onHostEvent) window.KR_BRIDGE.onHostEvent(peer.cid, ev);
+      return;
+    }
+    if (ev.type === 'BG_EVENT') {
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onHostEvent(peer.cid, ev);
       return;
     }
     if (ev.type === 'HELLO') {
@@ -12952,6 +12962,10 @@ const NET = {
       if (window.KR_BRIDGE && window.KR_BRIDGE.onClientEvent) window.KR_BRIDGE.onClientEvent(ev);
       return;
     }
+    if (ev.type === 'BG_EVENT') {
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onClientEvent(ev);
+      return;
+    }
     if (ev.type === 'PING') {
       this.lastHostSeenAt = Date.now();
       this.sendEvent({ type: 'PONG', t: ev.t });
@@ -13068,6 +13082,7 @@ const NET = {
         if (window.GM_BRIDGE && window.GM_BRIDGE.GUIMAUVES) window.GM_BRIDGE.GUIMAUVES.leave();
         if (window.PC_BRIDGE && window.PC_BRIDGE.PANIQUE_CUISINE) window.PC_BRIDGE.PANIQUE_CUISINE.leave();
         if (window.KR_BRIDGE && window.KR_BRIDGE.KOFI_RYTHMIQUE) window.KR_BRIDGE.KOFI_RYTHMIQUE.leave();
+        if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.leave();
         const gh = document.getElementById('gameHub'); if (gh) gh.classList.remove('open');
         window.ACTIVE_GAME = 'cs';
       }
@@ -13273,6 +13288,10 @@ const NET = {
     }
     if (s && s._kr) {
       if (window.KR_BRIDGE && window.KR_BRIDGE.onClientState) window.KR_BRIDGE.onClientState(s);
+      return;
+    }
+    if (s && s._bg) {
+      if (window.BILIBA_PLUGINS) window.BILIBA_PLUGINS.onClientState(s);
       return;
     }
     game.phase = s.ph;
@@ -13894,6 +13913,7 @@ const ACCOUNTS = {
       if (typeof a.fgQuals !== 'number') a.fgQuals = 0;
       if (!a.ttRecords || typeof a.ttRecords !== 'object') a.ttRecords = {};
       if (!a.bpBest || typeof a.bpBest !== 'object') a.bpBest = null;
+      if (!a.pcRecords || typeof a.pcRecords !== 'object') a.pcRecords = {};
       if (!a.createdAt) a.createdAt = Date.now();
       if (!a.source) a.source = 'LOCAL';
       if (a.id === 1) {
@@ -15109,6 +15129,38 @@ const ACCOUNTS = {
     if (!this.globalRecords || typeof this.globalRecords !== 'object') this.globalRecords = { tt: {}, bp: {} };
     if (!this.globalRecords.tt || typeof this.globalRecords.tt !== 'object') this.globalRecords.tt = {};
     if (!this.globalRecords.bp || typeof this.globalRecords.bp !== 'object') this.globalRecords.bp = {};
+    if (!this.globalRecords.pc || typeof this.globalRecords.pc !== 'object') this.globalRecords.pc = {};
+
+    // 0. Panique en Cuisine : meilleur score + étoiles par cuisine
+    try {
+      const pcs = JSON.parse(localStorage.getItem('paniquecuisine_save') || '{}');
+      const best = (pcs && pcs.best && typeof pcs.best === 'object') ? pcs.best : {};
+      const stars = (pcs && pcs.stars && typeof pcs.stars === 'object') ? pcs.stars : {};
+      for (const kid of Object.keys(best)) {
+        if (!/^[a-z0-9_-]{2,24}$/.test(kid)) continue;
+        const sc = Math.max(0, Math.min(99999, Math.round(+best[kid] || 0)));
+        const st = Math.max(0, Math.min(3, Math.round(+stars[kid] || 0)));
+        if (sc <= 0) continue;
+        if (act) {
+          if (!act.pcRecords || typeof act.pcRecords !== 'object') act.pcRecords = {};
+          const cur = act.pcRecords[kid];
+          if (!cur || typeof cur.score !== 'number' || sc > cur.score || st > (cur.stars || 0)) {
+            act.pcRecords[kid] = { score: Math.max(sc, cur && cur.score || 0), stars: Math.max(st, cur && cur.stars || 0), at: Date.now() };
+            accountDirty = true;
+          }
+        }
+        if (pushGlobal && base) {
+          const curG = this.globalRecords.pc[kid];
+          if (!curG || typeof curG.score !== 'number' || sc > curG.score) {
+            const entry = { score: sc, stars: st, holder: holderName, holderKey, holderAdmin, at: Date.now() };
+            this.globalRecords.pc[kid] = entry;
+            fetch(base + '/arcade_hub_v26/records/pc/' + encodeURIComponent(kid) + '.json', {
+              method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry)
+            }).catch(() => {});
+          }
+        }
+      }
+    } catch (_) {}
 
     // 1. Turbo Tacot 3D per-circuit records
     try {
@@ -17248,9 +17300,15 @@ window.CS_BRIDGE = {
       const bpBest = (a.bpBest && typeof a.bpBest.time === 'number' && isFinite(a.bpBest.time) && a.bpBest.time > 1)
         ? { time: a.bpBest.time, players: a.bpBest.players || 1 }
         : null;
-      // Unified BilIbA Score across all 4 games
+      const pcRec = (a.pcRecords && typeof a.pcRecords === 'object') ? a.pcRecords : {};
+      let pcStars = 0, pcTotal = 0, pcCount = 0;
+      for (const rv of Object.values(pcRec)) {
+        if (!rv || typeof rv.score !== 'number') continue;
+        pcCount++; pcTotal += Math.max(0, rv.score); pcStars += Math.max(0, Math.min(3, rv.stars || 0));
+      }
+      // Unified BilIbA Score across all games
       const globalScore = Math.round(
-        elo + kills * 2 + wins * 15 + fgCrowns * 120 + fgQuals * 18 + ttCount * 75 + (bpBest ? 100 : 0)
+        elo + kills * 2 + wins * 15 + fgCrowns * 120 + fgQuals * 18 + ttCount * 75 + (bpBest ? 100 : 0) + pcStars * 25
       );
       return {
         id: a.id || 0,
@@ -17261,7 +17319,7 @@ window.CS_BRIDGE = {
         isMe: a.key === activeKey,
         elo, rank, kills, deaths, wins, hs,
         kd: (kills / Math.max(1, deaths)).toFixed(2),
-        fgCrowns, fgQuals, ttRec, ttBest, ttCount, bpBest, globalScore
+        fgCrowns, fgQuals, ttRec, ttBest, ttCount, bpBest, pcRec, pcStars, pcTotal, pcCount, globalScore
       };
     });
 
@@ -17284,7 +17342,17 @@ window.CS_BRIDGE = {
       }
     }
 
-    return { players, records: { tt: ttGlobal, bp: bpGlobal } };
+    const pcGlobal = { ...((gRec.pc && typeof gRec.pc === 'object') ? gRec.pc : {}) };
+    for (const p of players) {
+      for (const [kid, rv] of Object.entries(p.pcRec || {})) {
+        if (!rv || typeof rv.score !== 'number' || rv.score <= 0) continue;
+        if (!pcGlobal[kid] || typeof pcGlobal[kid].score !== 'number' || rv.score > pcGlobal[kid].score) {
+          pcGlobal[kid] = { score: rv.score, stars: rv.stars || 0, holder: p.name, holderAdmin: p.isAdmin };
+        }
+      }
+    }
+
+    return { players, records: { tt: ttGlobal, bp: bpGlobal, pc: pcGlobal } };
   },
 
   // --- UNIFIED HUB P2P PARTY ROOM & FALL GUYS MULTIPLAYER TRANSPORT ---
@@ -17447,6 +17515,13 @@ window.CS_BRIDGE = {
     if (NET.role === 'HOST') NET.broadcastState(obj);
   },
   sendKrInputToHost(obj) {
+    if (NET.role === 'CLIENT') NET.sendState(obj);
+  },
+  // Jeux plugins games/<id>/ (voir hub/game-plugins.js)
+  broadcastPluginState(obj) {
+    if (NET.role === 'HOST') NET.broadcastState(obj);
+  },
+  sendPluginInputToHost(obj) {
     if (NET.role === 'CLIENT') NET.sendState(obj);
   },
   getConnectedPeers() {

@@ -1592,7 +1592,7 @@
   .ap-ranks-grid {
     display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start;
   }
-  .hub-rec-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .hub-rec-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
   .hub-rec-card {
     border-radius: 12px; padding: 9px 10px; border: 2px solid var(--ap-line);
     background: var(--ap-card-alt); display: flex; flex-direction: column; gap: 2px;
@@ -1603,6 +1603,7 @@
   .hub-rec-card.fg { --rec-c: #2B8AE2; }
   .hub-rec-card.tt { --rec-c: #E64833; }
   .hub-rec-card.bp { --rec-c: #0FA38A; }
+  .hub-rec-card.pc { --rec-c: #FF5A36; }
   .hub-rec-lbl { font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--ap-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hub-rec-val { font: 800 15.5px/1.15 var(--ap-font-mono); color: var(--ap-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .hub-rec-holder { font-size: 11px; color: var(--ap-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

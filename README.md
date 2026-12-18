@@ -1,8 +1,8 @@
-# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D, Guimauves, Panique en Cuisine & Kofi Rythmique Multi P2P (`v28.15`)
+# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D, Guimauves, Panique en Cuisine & Kofi Rythmique Multi P2P (`v28.19`)
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon Multi P2P / Relais Cloud** temps réel cross-réseau, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.17` (*Correctif Salon en ligne : connexions bloquées par les onglets BilIbA en trop — « Aucune réponse », salon public invisible, invitations qui échouent*).
+- **Version actuelle** : `v28.19` (*Travail à plusieurs IA sans rien casser : jeux plugins games/ et garde-fou automatique*).
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi de Biliba)** :
@@ -14,20 +14,24 @@
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET` / `turbo-tacot/index.html`)** : Three.js + Cannon-es Physique 3D chargé à la demande en sandbox isolée + **4 Circuits** dont **❄️ Glace-Néon Nocturne** + **Fantôme du Record du Hub** & HUD Δ temps réel + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET` / `bouee-prout/index.html`)** : Three.js 3D chargé à la demande et optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + **skin 🟢 Kofi 3D jouable (locs + sac rouge, persistant & synchronisé en Multi P2P)** + **comparaison live au Record du Hub (`#bpWrPill`)** + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
   - **Guimauves en bagarre Online (`GUIMAUVES` / `GM_NET` / `#gmRoot` / `guimauves/hub.html`)** : brawler 3D physique sur 4 arènes avec skin Kofi, désormais jouable en **Solo ou Multi P2P 2–4 joueurs** depuis le Salon Biliba (pseudos 3D flottants, physique Hôte 30 Hz, toggle `🤖 Bots IA ON/OFF`, skins synchronisés). *(La copie solo autonome `guimauves/index.html` reste intacte.)*
-  - **Panique en Cuisine Online (`PANIQUE_CUISINE` / `PC_BRIDGE` / `#pcRoot` / `panique-cuisine/index.html`)** : jeu de cuisine coopératif 3D (Three.js r128) sur **4 cuisines folles** (*Bistrot Tranquille*, *Plateau Tournant* à tapis roulants, *Banquise Givrée* glissante, *Rafiot Tangueur* coupé en deux), 7 recettes absurdes, **Commis IA** 0/1/2, skin **🟢 Kofi 3D**, menus au style Roulé-Boulé et **Multi P2P 2–4 chefs** (Hôte autoritaire 60 Hz, déplacement local côté Client).
+  - **Panique en Cuisine Online (`PANIQUE_CUISINE` / `PC_BRIDGE` / `#pcRoot` / `panique-cuisine/index.html`)** : jeu de cuisine coopératif 3D (Three.js r128) avec **Mode Campagne sur 8 cuisines** débloquées par les étoiles (*Bistrot Tranquille*, *Plateau Tournant*, *Banquise Givrée*, *Rafiot Tangueur*, *Camion à Frites* qui freine, *Cuisine Lunaire* en gravité réduite, *Resto Hanté* aux comptoirs fantômes, *Fête Foraine* aux passerelles mobiles) + **🥊 Arène Versus 2v2** (Rouges contre Bleus). 11 recettes (pâtes en casserole, soupe en marmite, pizza au four…), **lancer d'ingrédients**, **feu qui se propage & extincteur**, **assiettes sales à laver**, **combos**, **Commis IA** 0/1/2 (plonge, pompier, préparation anticipée), **garde-robe** (chapeaux & tabliers achetés avec les pièces), émotes `1/2/3`, **manette**, skin **🟢 Kofi 3D**, menus au style Roulé-Boulé et **Multi P2P 2–4 chefs** (Hôte autoritaire 60 Hz, déplacement local côté Client). Records, étoiles et défis synchronisés dans le Classement Biliba.
   - **🎶 Kofi Rythmique Online (`KOFI_RYTHMIQUE` / `KR_NET` / `#krRoot` / `kofi-rythmique/index.html`)** : jeu de rythme 2D (canvas) où l'on appuie en cadence sur 4 pistes (`←` `↓` `↑` `→` ou `D` `F` `J` `K`, tactile, manette) pour faire danser **Kofi** (visage marron foncé, tenue verte, locs à perles, sac à dos rouge, 4 tenues). **Musique 100 % procédurale Web Audio** (aucun fichier audio, aucun droit d'auteur) : 5 styles originaux (Coupé-décalé, Highlife, Afrobeat, Zouk, Électro turbo) + **Morceau Surprise 🎲**, partition générée depuis la mélodie (4 difficultés, notes longues, doubles), combos, **🔥 Fièvre x2**, records par morceau et difficulté, calibrage du décalage audio. **Modes : Solo, ⚔️ Duel écran partagé et 🌐 Multi P2P 2–8 joueurs** via le Salon Biliba (l'Hôte choisit le morceau, notation locale, classement en direct et mini-Kofi des amis sur scène).
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.17` (**Correctif Salon en ligne : connexions bloquées par les onglets en trop**).
+- **Dernière mise à jour** : `v28.19` (**Travail à plusieurs IA sans rien casser : jeux plugins games/ et garde-fou automatique**).
 
 ---
 
 ## ⚠️ Règles impératives pour la prochaine IA (Contrat de continuité)
 
-Avant toute modification du projet, **respecte strictement ces 7 règles** :
+> 🤝 **Plusieurs IA travaillent sur ce dépôt en parallèle.** Lis d'abord [`AGENTS.md`](AGENTS.md) (chargé automatiquement par Claude via `CLAUDE.md`) : toujours repartir de `main` à jour, jamais de réécriture complète d'un fichier depuis une vieille copie, et `node tools/biliba-check.js --base origin/main` doit être ✅ avant toute PR (la CI **Biliba Guard** bloque sinon).
+>
+> 🎮 **Nouveau jeu ?** Crée simplement un dossier `games/<id>/` (voir [`games/README.md`](games/README.md)) : le hub le découvre tout seul, sans toucher à `index.html`, `hub/` ou `cs-source/`, et sans changer la version.
+
+Avant toute modification du cœur du projet, **respecte strictement ces 7 règles** :
 
 1. **Incrémenter `GAME_VERSION` à chaque modification** :
-   - Mettre à jour `const GAME_VERSION = 'vXX.Y';` (`cs-source/cs-engine.js`), `UNLOCKED_TITLE` & `LOCAL_VER` (`hub/hub-controller.js`), `#pauseMapLabel`, `.ap-ver-tag`, `.fg-logo` (`index.html`), `version.json` et `README.md`, puis publier la **GitHub Release** correspondante.
+   - Utiliser `node tools/bump-version.js vXX.Y "Titre"` qui met tout à jour d'un coup : `const GAME_VERSION = 'vXX.Y';` (`cs-source/cs-engine.js`), `UNLOCKED_TITLE` & `LOCAL_VER` (`hub/hub-controller.js`), `#pauseMapLabel`, `.ap-ver-tag`, `.fg-logo` (`index.html`), `version.json` et `README.md`, puis publier la **GitHub Release** correspondante.
 2. **Mettre à jour ce `README.md` et `version.json` à chaque version** :
    - Ajouter une entrée dans le **Journal des versions (Changelog)** sans divulguer aucune information privée (mots de passe, règles internes d'administration, URL de base de données).
 3. **Ne JAMAIS écrire de mot de passe ou secret en clair dans `index.html`, `hub/`, `cs-source/`, `version.json`, `README.md` ou les Releases GitHub** :
@@ -43,7 +47,7 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 5. **Conserver l'architecture modulaire déployée sur GitHub Pages (`Loubafritz/biliba`)** :
    - `index.html` (structure HTML légère), `hub/style.css`, `hub/hub-controller.js`, `cs-source/cs-engine.js`, `turbo-tacot/index.html`, `bouee-prout/index.html`, `roule-boule/hub.html` (+ `roule-boule/index.html`), `breachline/`, `guimauves/`, `panique-cuisine/` et `kofi-rythmique/`.
 6. **Maintenir la parité Solo / Hôte / Client P2P** sur tous les jeux (CS:Source, Roulé-Boulé 3D Online, Turbo Tacot 3D Online, Bouée Prout 3D Online & Fall Guys Classic Admin) et le lancement Hub (`HUB_LAUNCH` / `HUB_RETURN`).
-7. **Vérifier tous les scripts en Node.js (`node --check`)** avant de pousser sur `Loubafritz/biliba` + publier la **GitHub Release** + vérifier GitHub Pages `HTTP 200`.
+7. **Vérifier tous les scripts (`node tools/biliba-check.js --base origin/main`, qui inclut le `node --check`)** avant de pousser sur `Loubafritz/biliba` + publier la **GitHub Release** + vérifier GitHub Pages `HTTP 200`.
 
 ---
 
@@ -175,6 +179,23 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 ---
 
 ## 📜 Journal des versions (Changelog)
+
+### v28.19 (18/12/2026)
+- **Travail à plusieurs IA sans rien casser** :
+  - **Jeux plugins `games/<id>/`** : un nouveau jeu = un dossier avec `game.json` + `index.html`. Le hub les découvre tout seul sur `main` (`hub/game-plugins.js`) : carte dans le menu, lancement Solo ou en Salon (les amis suivent l'Hôte), multi P2P / Relais Cloud via le SDK `games/_sdk/biliba-game.js`, record affiché sur la carte. Aucune modification de `index.html`, `hub/` ou `cs-source/` ni changement de version nécessaire. Modèle jouable : `games/_template/` (Attrape-Étoiles), guide : `games/README.md`, test local avec `?bgdev=<id>`.
+  - **Garde-fou automatique `Biliba Guard`** (GitHub Actions + `tools/biliba-check.js`) : bloque une PR si la branche n'est pas à jour avec `main`, si un fichier ou un jeu existant disparaît, si un fichier du cœur rétrécit fortement (réécriture depuis une ancienne copie), si une entrée du changelog est perdue, si la version n'a pas été augmentée, si un script JS est cassé ou si un secret apparaît en clair. Les règles sont toujours lues depuis `main`.
+  - **`tools/bump-version.js`** : change la version dans tous les fichiers en une commande.
+  - **`AGENTS.md` / `CLAUDE.md` / `GEMINI.md` / `.cursorrules` / `.github/copilot-instructions.md`** : règles et mode d'emploi « créer un jeu » lus automatiquement par les IA (Claude, Codex, Gemini, Cursor, Copilot…) ; `CONTRIBUTING.md` et un modèle de PR avec la liste de vérifications.
+
+### v28.18 (18/12/2026)
+- **Panique en Cuisine XL** :
+  - **Mode Campagne** : 8 cuisines débloquées par les étoiles, dont 4 nouvelles — *Camion à Frites* (coups de frein qui font glisser chefs et plats), *Cuisine Lunaire* (gravité réduite, glisse et lancers longs), *Resto Hanté* (comptoirs fantômes qui apparaissent et disparaissent), *Fête Foraine* (passerelles qui montent et descendent).
+  - **🥊 Versus 2v2** : arène miroir, Rouges contre Bleus (commis compris), mêmes commandes, score par équipe.
+  - **Gameplay** : lancer d'ingrédients (`R`), feu qui se propage depuis les plats cramés et extincteur, assiettes sales à laver à l'évier, combos quand les commandes sont servies dans l'ordre, nouvelles recettes (pâtes en casserole, soupe de tomates en marmite, pizza au four).
+  - **Commis IA plus malins** : réutilisent les préparations posées, font la plonge, éteignent le feu, préparent à l'avance.
+  - **Garde-robe** : 7 chapeaux et 6 tabliers achetés avec les pièces gagnées en jouant ; émotes `1/2/3` ; support **manette** (jeu et menus) ; animations plus fluides (objets qui sautillent, flammes, particules, projectiles).
+  - Tout est synchronisé en **Multi P2P** (lancers, feu, évier, émotes, tenues, score Versus).
+- **Hub** : record Panique en Cuisine dans la bande des records, onglet de classement dédié (records synchronisés), défis *Chef Panique*, *Toque d'Or* et *Cuistot Rival*, résumé des étoiles sur la carte du jeu.
 
 ### v28.17 (18/12/2026)
 - **Correctif Salon en ligne — « Aucune réponse » / salon public invisible / invitation qui échoue** : la base Cloud ne parle que HTTP/1.1 et un navigateur n'ouvre que **6 connexions** vers elle, **partagées par tous les onglets**. Un ancien onglet BilIbA resté ouvert (surtout en salon ou en relais) pouvait les occuper toutes : le nouvel onglet ne publiait plus son salon et ne lisait plus les demandes de connexion.
