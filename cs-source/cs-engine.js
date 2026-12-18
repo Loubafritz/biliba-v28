@@ -2,7 +2,7 @@
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.16';
+const GAME_VERSION = 'v28.17';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -10951,6 +10951,55 @@ const MAX_HUMAN_PLAYERS = 8;
 const SIGNAL_BASE = 'https://ntfy.sh';
 const PUB_ROOM_SEEN = {};
 
+/* ---- v28.17 : coordination entre onglets & détection des connexions bloquées ----
+   La base n'accepte que HTTP/1.1 : un navigateur n'ouvre que 6 connexions vers elle, partagées par
+   tous les onglets. Plusieurs onglets BilIbA ouverts (surtout un ancien resté en salon) peuvent tout
+   bloquer : salon invisible, « aucune réponse »… On prévient clairement le joueur. */
+const NET_TAB_ID = 't' + Math.random().toString(36).slice(2, 9);
+const NET_TABS = {};
+let _netTabsBC = null;
+try { if (typeof BroadcastChannel !== 'undefined') _netTabsBC = new BroadcastChannel('biliba_net_tabs_v1'); } catch (_) { _netTabsBC = null; }
+function netTabsAnnounce() {
+  if (!_netTabsBC) return;
+  try { _netTabsBC.postMessage({ id: NET_TAB_ID, role: (typeof NET !== 'undefined' ? NET.role : 'SOLO'), code: (typeof NET !== 'undefined' ? NET.roomCode : ''), at: Date.now() }); } catch (_) {}
+}
+if (_netTabsBC) {
+  _netTabsBC.onmessage = (e) => {
+    const d = e && e.data; if (!d || !d.id || d.id === NET_TAB_ID) return;
+    if (d.bye) { delete NET_TABS[d.id]; return; }
+    const isNew = !NET_TABS[d.id];
+    NET_TABS[d.id] = { role: d.role || 'SOLO', code: d.code || '', seen: Date.now() };
+    if (isNew) netTabsAnnounce();
+  };
+  setInterval(netTabsAnnounce, 3000);
+  setTimeout(netTabsAnnounce, 200);
+  window.addEventListener('pagehide', () => { try { _netTabsBC.postMessage({ id: NET_TAB_ID, bye: 1 }); } catch (_) {} });
+}
+function netOtherTabs() {
+  const now = Date.now(), out = [];
+  for (const [id, t] of Object.entries(NET_TABS)) { if (now - t.seen < 9000) out.push(t); else delete NET_TABS[id]; }
+  return out;
+}
+function netWarnOtherTabs() {
+  const others = netOtherTabs();
+  const inRoom = others.filter(t => t.role && t.role !== 'SOLO');
+  if (inRoom.length) {
+    showGlobalNetToast(`⚠️ Un autre onglet BilIbA est déjà dans un salon${inRoom[0].code ? ' (#' + inRoom[0].code + ')' : ''}. Ferme-le, sinon la connexion risque de bloquer.`, 'err');
+  } else if (others.length >= 2) {
+    showGlobalNetToast(`⚠️ ${others.length + 1} onglets BilIbA sont ouverts : ferme ceux en trop pour que le salon fonctionne bien.`, 'warn');
+  }
+}
+let _netStallShownAt = 0;
+function netStallWarn() {
+  const now = Date.now();
+  if (now - _netStallShownAt < 15000) return;
+  _netStallShownAt = now;
+  const txt = '⚠️ Connexion bloquée : trop d\'onglets BilIbA ouverts (le navigateur limite les connexions). Ferme TOUS les autres onglets BilIbA, même anciens, puis réessaie.';
+  showGlobalNetToast(txt, 'err');
+  const hs = document.getElementById('hubPartyStatus');
+  if (hs) { hs.textContent = txt; hs.className = 'hub-status-msg err'; }
+}
+
 async function encodeSDP(desc) {
   const json = JSON.stringify({ t: desc.type, s: desc.sdp });
   const bytes = new TextEncoder().encode(json);
@@ -11089,36 +11138,11 @@ function sigSubscribe(topic, onMsg, onOpen, onErr) {
       for (const [k, v] of entries) deliverEntry(k, v);
     };
 
-    // Channel 1: Firebase Realtime SSE (instant push)
-    if (typeof EventSource !== 'undefined') {
-      try {
-        es = new EventSource(cloudUrl);
-        es.onopen = () => { sseAlive = true; failCount = 0; markOpen(); };
-        es.addEventListener('put', (e) => {
-          if (closed) return;
-          sseAlive = true; failCount = 0; markOpen();
-          try {
-            const d = JSON.parse(e.data);
-            if (!d || d.data == null) return;
-            if (d.path === '/') deliverMap(d.data);
-            else if (typeof d.path === 'string' && d.path.startsWith('/')) {
-              const k = d.path.slice(1).split('/')[0];
-              deliverEntry(k, d.data);
-            }
-          } catch (_) {}
-        });
-        es.addEventListener('patch', (e) => {
-          if (closed) return;
-          sseAlive = true; failCount = 0; markOpen();
-          try {
-            const d = JSON.parse(e.data);
-            if (d && d.path === '/' && d.data) deliverMap(d.data);
-          } catch (_) {}
-        });
-        es.onerror = () => { sseAlive = false; };
-      } catch (_) { es = null; }
-    }
-
+    // v28.17 : plus de flux SSE permanent pour la signalisation. La base Firebase ne parle que
+    // HTTP/1.1 et le navigateur limite à 6 connexions par serveur, TOUS ONGLETS CONFONDUS : chaque
+    // flux permanent en moins laisse de la place aux autres onglets / au relais. Des requêtes courtes
+    // toutes les 600 ms suffisent largement pour l'échange JOIN / OFFER / ANSWER.
+    const stallTimer = setTimeout(() => { if (!opened && !closed) netStallWarn(); }, 7000);
     // Channel 2: Lightweight polling backup (700 ms) — guarantees delivery even if firewall kills SSE
     const pollOnce = async () => {
       if (closed || pollBusy) return;
@@ -11142,12 +11166,13 @@ function sigSubscribe(topic, onMsg, onOpen, onErr) {
       }
     };
     pollOnce();
-    const pollTimer = setInterval(pollOnce, 700);
+    const pollTimer = setInterval(pollOnce, 600);
 
     return {
       close() {
         closed = true;
         clearInterval(pollTimer);
+        clearTimeout(stallTimer);
         if (es) { try { es.close(); } catch (_) {} es = null; }
       }
     };
@@ -11928,8 +11953,12 @@ const NET = {
     const rb = getRelayCloudBase(code);
     const clearRelayP = rb ? fetch(rb + '.json', { method: 'DELETE', keepalive: true }).catch(() => {}) : Promise.resolve();
 
-    Promise.all([sigClear(topic), clearRelayP]).finally(() => {
+    netWarnOtherTabs();
+    let clearDone = false;
+    const clearTimeoutP = new Promise(res => setTimeout(() => { if (!clearDone) netStallWarn(); res(); }, 5000));
+    Promise.race([Promise.all([sigClear(topic), clearRelayP]).then(() => { clearDone = true; }), clearTimeoutP]).finally(() => {
       if (this.role !== 'HOST' || this.roomCode !== code) return;
+      if (this.roomES) return;
       this.roomES = sigSubscribe(
         topic,
         (msg) => this.onHostSignal(msg),
@@ -12429,6 +12458,7 @@ const NET = {
     };
     setJoinMsg(`Recherche du salon #${code}...`);
     if (window.ARCADE_HUB) window.ARCADE_HUB.refreshPartyUI();
+    netWarnOtherTabs();
 
     let answered = false;
     const timeout = setTimeout(() => {
@@ -17460,7 +17490,20 @@ window.addEventListener('pagehide', () => {
   try { NET.leaveGracefully(); } catch (_) {}
   try { if (typeof ACCOUNTS !== 'undefined' && ACCOUNTS.removePresence) ACCOUNTS.removePresence(true); } catch (_) {}
 });
+let _hiddenStreamTimer = null;
 document.addEventListener('visibilitychange', () => {
+  // Onglet en arrière-plan depuis 15 s : il rend sa connexion permanente à la base (synchro compte),
+  // pour laisser la place à l'onglet où l'on joue. Elle est rouverte dès qu'on revient sur l'onglet.
+  if (typeof ACCOUNTS !== 'undefined') {
+    if (document.hidden) {
+      if (_hiddenStreamTimer) clearTimeout(_hiddenStreamTimer);
+      _hiddenStreamTimer = setTimeout(() => { if (document.hidden && ACCOUNTS.stopCloudStream) ACCOUNTS.stopCloudStream(); }, 15000);
+    } else {
+      if (_hiddenStreamTimer) { clearTimeout(_hiddenStreamTimer); _hiddenStreamTimer = null; }
+      if (ACCOUNTS.getCloudUrl && ACCOUNTS.getCloudUrl() && !ACCOUNTS._cloudES && ACCOUNTS.startCloudStream) { ACCOUNTS.startCloudStream(); if (ACCOUNTS.syncCloud) ACCOUNTS.syncCloud(false); }
+    }
+  }
+  netTabsAnnounce();
   if (!document.hidden && typeof ACCOUNTS !== 'undefined' && ACCOUNTS.publishPresence) ACCOUNTS.publishPresence(false);
   // Onglet hôte revenu au premier plan : battement de cœur immédiat (minuteurs ralentis en arrière-plan).
   if (!document.hidden && NET.role === 'HOST' && NET.isPublic && NET.roomCode) { try { NET.publishPublicRoom(); } catch (_) {} }
