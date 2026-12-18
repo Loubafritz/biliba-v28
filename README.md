@@ -1,8 +1,8 @@
-# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.13`)
+# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D, Guimauves & Kofi Rythmique Multi P2P (`v28.14`)
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon Multi P2P / Relais Cloud** temps réel cross-réseau, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.13` (*Multi cross-réseau fiable via Trickle ICE + Relais Cloud HTTPS/443, lancement direct sans flash, « Personnes connectées », « Invité » sans `#ID` et retrait F9 !*)
+- **Version actuelle** : `v28.14` (*Nouveau jeu **🎶 Kofi Rythmique** : jeu de rythme à musique 100 % procédurale, Solo, Duel écran partagé et Multi P2P 2–8 joueurs !*)
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi de Biliba)** :
@@ -14,9 +14,10 @@
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET` / `turbo-tacot/index.html`)** : Three.js + Cannon-es Physique 3D chargé à la demande en sandbox isolée + **4 Circuits** dont **❄️ Glace-Néon Nocturne** + **Fantôme du Record du Hub** & HUD Δ temps réel + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET` / `bouee-prout/index.html`)** : Three.js 3D chargé à la demande et optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + **skin 🟢 Kofi 3D jouable (locs + sac rouge, persistant & synchronisé en Multi P2P)** + **comparaison live au Record du Hub (`#bpWrPill`)** + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
   - **Guimauves en bagarre Online (`GUIMAUVES` / `GM_NET` / `#gmRoot` / `guimauves/hub.html`)** : brawler 3D physique sur 4 arènes avec skin Kofi, désormais jouable en **Solo ou Multi P2P 2–4 joueurs** depuis le Salon Biliba (pseudos 3D flottants, physique Hôte 30 Hz, toggle `🤖 Bots IA ON/OFF`, skins synchronisés). *(La copie solo autonome `guimauves/index.html` reste intacte.)*
+  - **🎶 Kofi Rythmique Online (`KOFI_RYTHMIQUE` / `KR_NET` / `#krRoot` / `kofi-rythmique/index.html`)** : jeu de rythme 2D (canvas) où l'on appuie en cadence sur 4 pistes (`←` `↓` `↑` `→` ou `D` `F` `J` `K`, tactile, manette) pour faire danser **Kofi** (visage marron foncé, tenue verte, locs à perles, sac à dos rouge, 4 tenues). **Musique 100 % procédurale Web Audio** (aucun fichier audio, aucun droit d'auteur) : 5 styles originaux (Coupé-décalé, Highlife, Afrobeat, Zouk, Électro turbo) + **Morceau Surprise 🎲** à graine aléatoire, partition générée depuis la mélodie (4 difficultés, notes longues, doubles), jugements Parfait/Super/Bien, combos, multiplicateur, **🔥 Fièvre x2**, records par morceau et difficulté, calibrage du décalage audio. **Modes : Solo, ⚔️ Duel écran partagé (2 joueurs sur le même clavier ou 2 manettes) et 🌐 Multi P2P 2–8 joueurs** via le Salon Biliba : l'Hôte choisit le morceau, tout le salon danse en même temps (score calculé localement, zéro lag d'entrée), classement en direct et mini-Kofi des amis sur scène.
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.13` (**Multi cross-réseau fiable Trickle ICE + Relais Cloud, lancement direct sans flash, UI épurée & retrait F9**).
+- **Dernière mise à jour** : `v28.14` (**Nouveau jeu Kofi Rythmique : rythme procédural, Duel écran partagé & Multi P2P**).
 
 ---
 
@@ -39,7 +40,7 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
    - **Turbo Tacot 3D Online (`turbo-tacot/index.html`)** : `#ttRoot` (`z-index: 7500`), chargé à la demande via `fetch('turbo-tacot/index.html')` avec `window.__TT_LS__`, 4e circuit `neonice`, arches néon, Fantôme WR Hub & moteur `window.TT_NET`, `TURBO_TACOT` + `window.TT_BRIDGE`, routage `NET` (`_tt`, `TT_EVENT`) et `CS_BRIDGE`.
    - **Bouée Prout 3D Online (`bouee-prout/index.html`)** : `#bpRoot` (`z-index: 7500`), chargé à la demande via `fetch('bouee-prout/index.html')` avec `window.__BP_LS__` incluant `boueeprout_skin`, correctif `buildRocks`, **personnage Kofi 3D `KOFI_DEF` + toggle `#bpKofiBtn` + synchro Multi P2P `SKIN`/`MENU_ROSTER`**, badge live WR Hub `#bpWrPill` + moteur `window.BP_NET` 120 Hz + `clientPaused`, `BOUEE_PROUT` + `window.BP_BRIDGE`, routage `NET` (`_bp`, `BP_EVENT`) et `CS_BRIDGE`.
 5. **Conserver l'architecture modulaire déployée sur GitHub Pages (`Loubafritz/biliba`)** :
-   - `index.html` (structure HTML légère), `hub/style.css`, `hub/hub-controller.js`, `cs-source/cs-engine.js`, `turbo-tacot/index.html`, `bouee-prout/index.html`, `roule-boule/hub.html` (+ `roule-boule/index.html`), `breachline/` et `guimauves/`.
+   - `index.html` (structure HTML légère), `hub/style.css`, `hub/hub-controller.js`, `cs-source/cs-engine.js`, `turbo-tacot/index.html`, `bouee-prout/index.html`, `roule-boule/hub.html` (+ `roule-boule/index.html`), `breachline/`, `guimauves/` et `kofi-rythmique/`.
 6. **Maintenir la parité Solo / Hôte / Client P2P** sur tous les jeux (CS:Source, Roulé-Boulé 3D Online, Turbo Tacot 3D Online, Bouée Prout 3D Online & Fall Guys Classic Admin) et le lancement Hub (`HUB_LAUNCH` / `HUB_RETURN`).
 7. **Vérifier tous les scripts en Node.js (`node --check`)** avant de pousser sur `Loubafritz/biliba` + publier la **GitHub Release** + vérifier GitHub Pages `HTTP 200`.
 
@@ -62,13 +63,14 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ### Bridges inter-jeux exposés sur `window`
 - **`window.HUB_LOCK`** *(gelé)* : `isUnlocked()`, `lockNow()`, `openPwdModal()`, `onPolicyUpdated()`
-- **`window.ACTIVE_GAME`** : `'hub' | 'cs' | 'rouleboule' | 'fallguys' | 'turbotacot' | 'boueeprout'`
+- **`window.ACTIVE_GAME`** : `'hub' | 'cs' | 'rouleboule' | 'fallguys' | 'turbotacot' | 'boueeprout' | 'guimauves' | 'kofirythmique'`
 - **`window.ARCADE_HUB`** : `openHub(notifyParty)`, `launchCS()`, `launchRouleBoule()`, `launchFallGuys()` *(Admin-only)*, `launchTurboTacot()`, `launchBoueeProut()`, `onHostLaunchedGame(ev)`, `onHostReturnedHub()`, `refreshAll()`, `refreshStats()`, `refreshAccountUI()`, `refreshPartyUI()`, `bumpChallenge(id, n)`, `refreshChallengesUI()`, `onIncomingInvite(inv)`
 - **`window.CS_BRIDGE`** : Navigation, Comptes unifiés, Invitations 1-clic (`sendInvite`, `clearMyInvite`, `setAccountBadge`, `showToast`), Salon P2P & Transport Multi (`broadcastHubEvent`, `sendToHostEvent`, `sendToPeerEvent`, `broadcastRbState`, `sendRbInputToHost`, `broadcastFgState`, `sendFgInputToHost`, `broadcastTtState`, `sendTtInputToHost`, `broadcastBpState`, `sendBpInputToHost`, `getConnectedPeers`).
 - **`window.RB_BRIDGE`** : `{ ROULE_BOULE, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 - **`window.FG_BRIDGE`** : `{ FG, fgStats, FGSFX, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 - **`window.TT_BRIDGE`** : `{ TURBO_TACOT, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 - **`window.BP_BRIDGE`** : `{ BOUEE_PROUT, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
+- **`window.KR_BRIDGE`** : `{ KOFI_RYTHMIQUE, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 
 ---
 
@@ -158,6 +160,13 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 ---
 
 ## 📜 Journal des versions (Changelog)
+
+### v28.14 (18/12/2026)
+- **🎶 Nouveau jeu : Kofi Rythmique (`kofi-rythmique/index.html`)** — jeu de rythme original : appuie sur les flèches en cadence pour faire danser Kofi (dessiné et animé en canvas : 4 pas de danse selon la piste, saut, accroupi, trébuchement sur un raté, vrille en Fièvre).
+- **Musique 100 % procédurale (Web Audio, comme dans Roulé-Boulé)** : batterie, basse, nappes et mélodie synthétisées en direct à partir d'une graine ; 5 morceaux originaux + **Morceau Surprise 🎲** ; la partition est générée à partir de la mélodie réellement jouée (4 difficultés, notes longues, doubles en Difficile/Expert).
+- **⚔️ Duel écran partagé** : deux Kofi face à face, Joueur 1 sur `Q S D F` (AZERTY) / `A S D F` (QWERTY), Joueur 2 sur les flèches ou `J K L M`, ou deux manettes ; barre VS et écran de victoire.
+- **🌐 Multi P2P 2–8 joueurs via le Salon Biliba** (`KR_NET`, routage `_kr` / `KR_EVENT`, `window.KR_BRIDGE`, `CS_BRIDGE.broadcastKrState` / `sendKrInputToHost`) : l'Hôte lance le morceau pour tout le salon, chaque joueur est jugé localement, classement en direct + classement final partagé, mini-Kofi des amis sur scène.
+- **Hub** : nouvelle carte animée « Kofi Rythmique » dans le menu Arcade Pop, libellés Salon public / Personnes connectées, `ARCADE_HUB.launchKofiRythmique()` et suivi `HUB_LAUNCH` / `HUB_RETURN`.
 
 ### v28.13 (17/12/2026)
 - **Lancement direct sans flash d'écran** : la fenêtre d'accès sécurisé ne s'affiche plus brièvement au chargement par défaut, ouvrant directement le menu Biliba.

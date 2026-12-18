@@ -1427,6 +1427,17 @@
   #gmRoot { position: fixed; inset: 0; z-index: 7500; display: none; background: #141022; overflow: hidden; }
   #gmRoot.open { display: block; }
   #gmMount, #gmMount iframe { width: 100%; height: 100%; border: 0; display: block; }
+  /* Kofi Rythmique — Sandbox Root (v28.14) */
+  #krRoot { position: fixed; inset: 0; z-index: 7500; display: none; background: #140f24; overflow: hidden; }
+  #krRoot.open { display: block; }
+  #krMount, #krMount iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .svg-kr-kofi, .svg-kr-notes, .svg-kr-arrows { transform-box: fill-box; transform-origin: center bottom; }
+  .ap-spot-art .svg-kr-kofi, .ap-g-card:hover .svg-kr-kofi, .ap-g-card.selected .svg-kr-kofi { animation: apKrDance 0.5s ease-in-out infinite alternate; }
+  .ap-spot-art .svg-kr-notes, .ap-g-card:hover .svg-kr-notes, .ap-g-card.selected .svg-kr-notes { animation: apKrFloat 1s ease-in-out infinite; }
+  .ap-spot-art .svg-kr-arrows, .ap-g-card:hover .svg-kr-arrows, .ap-g-card.selected .svg-kr-arrows { animation: apKrPulse 0.5s ease-in-out infinite; }
+  @keyframes apKrDance { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-6px) rotate(6deg); } }
+  @keyframes apKrFloat { 0%,100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(-8px); opacity: .7; } }
+  @keyframes apKrPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12); } }
 
   .ap-g-tag {
     position: absolute; top: 7px; left: 7px; background: #FFFFFF; color: #16181D;
