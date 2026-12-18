@@ -1,12 +1,13 @@
 {
-  "version": "v28.17",
+  "version": "v28.18",
   "date": "2026-12-18",
-  "title": "Correctif Salon en ligne : connexions bloquées par les onglets en trop",
+  "title": "Panique en Cuisine XL : campagne, Versus 2v2 et plein de nouveautés",
   "notes": [
-    "Corrige « Aucune réponse » et le salon public invisible quand plusieurs onglets BilIbA sont ouverts",
-    "La signalisation n'utilise plus de connexion permanente (le navigateur n'en autorise que 6 vers la base, tous onglets confondus)",
-    "Les onglets en arrière-plan libèrent leur connexion à la base",
-    "Message clair si la connexion est bloquée ou si un autre onglet BilIbA est déjà en salon"
+    "Panique en Cuisine : 8 cuisines en mode Campagne débloquées par les étoiles, dont 4 nouvelles (Camion à Frites, Cuisine Lunaire, Resto Hanté, Fête Foraine)",
+    "Nouveau mode Versus 2v2 (Rouges contre Bleus)",
+    "Lancer d'ingrédients, feu & extincteur, assiettes sales, combos, pâtes, soupe et pizza",
+    "Garde-robe, émotes, support manette et Commis IA plus malins",
+    "Records, défis et classement Panique en Cuisine dans le Hub"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"

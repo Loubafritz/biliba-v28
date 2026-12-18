@@ -1,8 +1,8 @@
-# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D, Guimauves, Panique en Cuisine & Kofi Rythmique Multi P2P (`v28.15`)
+# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D, Guimauves, Panique en Cuisine & Kofi Rythmique Multi P2P (`v28.18`)
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon Multi P2P / Relais Cloud** temps réel cross-réseau, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.17` (*Correctif Salon en ligne : connexions bloquées par les onglets BilIbA en trop — « Aucune réponse », salon public invisible, invitations qui échouent*).
+- **Version actuelle** : `v28.18` (*Panique en Cuisine XL : 8 cuisines en campagne, Versus 2v2, lancer d'ingrédients, feu & extincteur, plonge, combos, nouvelles recettes, garde-robe, émotes, manette et records dans le Hub*).
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi de Biliba)** :
@@ -14,11 +14,11 @@
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET` / `turbo-tacot/index.html`)** : Three.js + Cannon-es Physique 3D chargé à la demande en sandbox isolée + **4 Circuits** dont **❄️ Glace-Néon Nocturne** + **Fantôme du Record du Hub** & HUD Δ temps réel + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET` / `bouee-prout/index.html`)** : Three.js 3D chargé à la demande et optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + **skin 🟢 Kofi 3D jouable (locs + sac rouge, persistant & synchronisé en Multi P2P)** + **comparaison live au Record du Hub (`#bpWrPill`)** + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
   - **Guimauves en bagarre Online (`GUIMAUVES` / `GM_NET` / `#gmRoot` / `guimauves/hub.html`)** : brawler 3D physique sur 4 arènes avec skin Kofi, désormais jouable en **Solo ou Multi P2P 2–4 joueurs** depuis le Salon Biliba (pseudos 3D flottants, physique Hôte 30 Hz, toggle `🤖 Bots IA ON/OFF`, skins synchronisés). *(La copie solo autonome `guimauves/index.html` reste intacte.)*
-  - **Panique en Cuisine Online (`PANIQUE_CUISINE` / `PC_BRIDGE` / `#pcRoot` / `panique-cuisine/index.html`)** : jeu de cuisine coopératif 3D (Three.js r128) sur **4 cuisines folles** (*Bistrot Tranquille*, *Plateau Tournant* à tapis roulants, *Banquise Givrée* glissante, *Rafiot Tangueur* coupé en deux), 7 recettes absurdes, **Commis IA** 0/1/2, skin **🟢 Kofi 3D**, menus au style Roulé-Boulé et **Multi P2P 2–4 chefs** (Hôte autoritaire 60 Hz, déplacement local côté Client).
+  - **Panique en Cuisine Online (`PANIQUE_CUISINE` / `PC_BRIDGE` / `#pcRoot` / `panique-cuisine/index.html`)** : jeu de cuisine coopératif 3D (Three.js r128) avec **Mode Campagne sur 8 cuisines** débloquées par les étoiles (*Bistrot Tranquille*, *Plateau Tournant*, *Banquise Givrée*, *Rafiot Tangueur*, *Camion à Frites* qui freine, *Cuisine Lunaire* en gravité réduite, *Resto Hanté* aux comptoirs fantômes, *Fête Foraine* aux passerelles mobiles) + **🥊 Arène Versus 2v2** (Rouges contre Bleus). 11 recettes (pâtes en casserole, soupe en marmite, pizza au four…), **lancer d'ingrédients**, **feu qui se propage & extincteur**, **assiettes sales à laver**, **combos**, **Commis IA** 0/1/2 (plonge, pompier, préparation anticipée), **garde-robe** (chapeaux & tabliers achetés avec les pièces), émotes `1/2/3`, **manette**, skin **🟢 Kofi 3D**, menus au style Roulé-Boulé et **Multi P2P 2–4 chefs** (Hôte autoritaire 60 Hz, déplacement local côté Client). Records, étoiles et défis synchronisés dans le Classement Biliba.
   - **🎶 Kofi Rythmique Online (`KOFI_RYTHMIQUE` / `KR_NET` / `#krRoot` / `kofi-rythmique/index.html`)** : jeu de rythme 2D (canvas) où l'on appuie en cadence sur 4 pistes (`←` `↓` `↑` `→` ou `D` `F` `J` `K`, tactile, manette) pour faire danser **Kofi** (visage marron foncé, tenue verte, locs à perles, sac à dos rouge, 4 tenues). **Musique 100 % procédurale Web Audio** (aucun fichier audio, aucun droit d'auteur) : 5 styles originaux (Coupé-décalé, Highlife, Afrobeat, Zouk, Électro turbo) + **Morceau Surprise 🎲**, partition générée depuis la mélodie (4 difficultés, notes longues, doubles), combos, **🔥 Fièvre x2**, records par morceau et difficulté, calibrage du décalage audio. **Modes : Solo, ⚔️ Duel écran partagé et 🌐 Multi P2P 2–8 joueurs** via le Salon Biliba (l'Hôte choisit le morceau, notation locale, classement en direct et mini-Kofi des amis sur scène).
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.17` (**Correctif Salon en ligne : connexions bloquées par les onglets en trop**).
+- **Dernière mise à jour** : `v28.18` (**Panique en Cuisine XL**).
 
 ---
 
@@ -175,6 +175,16 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 ---
 
 ## 📜 Journal des versions (Changelog)
+
+### v28.18 (18/12/2026)
+- **Panique en Cuisine XL** :
+  - **Mode Campagne** : 8 cuisines débloquées par les étoiles, dont 4 nouvelles — *Camion à Frites* (coups de frein qui font glisser chefs et plats), *Cuisine Lunaire* (gravité réduite, glisse et lancers longs), *Resto Hanté* (comptoirs fantômes qui apparaissent et disparaissent), *Fête Foraine* (passerelles qui montent et descendent).
+  - **🥊 Versus 2v2** : arène miroir, Rouges contre Bleus (commis compris), mêmes commandes, score par équipe.
+  - **Gameplay** : lancer d'ingrédients (`R`), feu qui se propage depuis les plats cramés et extincteur, assiettes sales à laver à l'évier, combos quand les commandes sont servies dans l'ordre, nouvelles recettes (pâtes en casserole, soupe de tomates en marmite, pizza au four).
+  - **Commis IA plus malins** : réutilisent les préparations posées, font la plonge, éteignent le feu, préparent à l'avance.
+  - **Garde-robe** : 7 chapeaux et 6 tabliers achetés avec les pièces gagnées en jouant ; émotes `1/2/3` ; support **manette** (jeu et menus) ; animations plus fluides (objets qui sautillent, flammes, particules, projectiles).
+  - Tout est synchronisé en **Multi P2P** (lancers, feu, évier, émotes, tenues, score Versus).
+- **Hub** : record Panique en Cuisine dans la bande des records, onglet de classement dédié (records synchronisés), défis *Chef Panique*, *Toque d'Or* et *Cuistot Rival*, résumé des étoiles sur la carte du jeu.
 
 ### v28.17 (18/12/2026)
 - **Correctif Salon en ligne — « Aucune réponse » / salon public invisible / invitation qui échoue** : la base Cloud ne parle que HTTP/1.1 et un navigateur n'ouvre que **6 connexions** vers elle, **partagées par tous les onglets**. Un ancien onglet BilIbA resté ouvert (surtout en salon ou en relais) pouvait les occuper toutes : le nouvel onglet ne publiait plus son salon et ne lisait plus les demandes de connexion.

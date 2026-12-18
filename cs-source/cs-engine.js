@@ -2,7 +2,7 @@
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.17';
+const GAME_VERSION = 'v28.18';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -13894,6 +13894,7 @@ const ACCOUNTS = {
       if (typeof a.fgQuals !== 'number') a.fgQuals = 0;
       if (!a.ttRecords || typeof a.ttRecords !== 'object') a.ttRecords = {};
       if (!a.bpBest || typeof a.bpBest !== 'object') a.bpBest = null;
+      if (!a.pcRecords || typeof a.pcRecords !== 'object') a.pcRecords = {};
       if (!a.createdAt) a.createdAt = Date.now();
       if (!a.source) a.source = 'LOCAL';
       if (a.id === 1) {
@@ -15109,6 +15110,38 @@ const ACCOUNTS = {
     if (!this.globalRecords || typeof this.globalRecords !== 'object') this.globalRecords = { tt: {}, bp: {} };
     if (!this.globalRecords.tt || typeof this.globalRecords.tt !== 'object') this.globalRecords.tt = {};
     if (!this.globalRecords.bp || typeof this.globalRecords.bp !== 'object') this.globalRecords.bp = {};
+    if (!this.globalRecords.pc || typeof this.globalRecords.pc !== 'object') this.globalRecords.pc = {};
+
+    // 0. Panique en Cuisine : meilleur score + étoiles par cuisine
+    try {
+      const pcs = JSON.parse(localStorage.getItem('paniquecuisine_save') || '{}');
+      const best = (pcs && pcs.best && typeof pcs.best === 'object') ? pcs.best : {};
+      const stars = (pcs && pcs.stars && typeof pcs.stars === 'object') ? pcs.stars : {};
+      for (const kid of Object.keys(best)) {
+        if (!/^[a-z0-9_-]{2,24}$/.test(kid)) continue;
+        const sc = Math.max(0, Math.min(99999, Math.round(+best[kid] || 0)));
+        const st = Math.max(0, Math.min(3, Math.round(+stars[kid] || 0)));
+        if (sc <= 0) continue;
+        if (act) {
+          if (!act.pcRecords || typeof act.pcRecords !== 'object') act.pcRecords = {};
+          const cur = act.pcRecords[kid];
+          if (!cur || typeof cur.score !== 'number' || sc > cur.score || st > (cur.stars || 0)) {
+            act.pcRecords[kid] = { score: Math.max(sc, cur && cur.score || 0), stars: Math.max(st, cur && cur.stars || 0), at: Date.now() };
+            accountDirty = true;
+          }
+        }
+        if (pushGlobal && base) {
+          const curG = this.globalRecords.pc[kid];
+          if (!curG || typeof curG.score !== 'number' || sc > curG.score) {
+            const entry = { score: sc, stars: st, holder: holderName, holderKey, holderAdmin, at: Date.now() };
+            this.globalRecords.pc[kid] = entry;
+            fetch(base + '/arcade_hub_v26/records/pc/' + encodeURIComponent(kid) + '.json', {
+              method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry)
+            }).catch(() => {});
+          }
+        }
+      }
+    } catch (_) {}
 
     // 1. Turbo Tacot 3D per-circuit records
     try {
@@ -17248,9 +17281,15 @@ window.CS_BRIDGE = {
       const bpBest = (a.bpBest && typeof a.bpBest.time === 'number' && isFinite(a.bpBest.time) && a.bpBest.time > 1)
         ? { time: a.bpBest.time, players: a.bpBest.players || 1 }
         : null;
-      // Unified BilIbA Score across all 4 games
+      const pcRec = (a.pcRecords && typeof a.pcRecords === 'object') ? a.pcRecords : {};
+      let pcStars = 0, pcTotal = 0, pcCount = 0;
+      for (const rv of Object.values(pcRec)) {
+        if (!rv || typeof rv.score !== 'number') continue;
+        pcCount++; pcTotal += Math.max(0, rv.score); pcStars += Math.max(0, Math.min(3, rv.stars || 0));
+      }
+      // Unified BilIbA Score across all games
       const globalScore = Math.round(
-        elo + kills * 2 + wins * 15 + fgCrowns * 120 + fgQuals * 18 + ttCount * 75 + (bpBest ? 100 : 0)
+        elo + kills * 2 + wins * 15 + fgCrowns * 120 + fgQuals * 18 + ttCount * 75 + (bpBest ? 100 : 0) + pcStars * 25
       );
       return {
         id: a.id || 0,
@@ -17261,7 +17300,7 @@ window.CS_BRIDGE = {
         isMe: a.key === activeKey,
         elo, rank, kills, deaths, wins, hs,
         kd: (kills / Math.max(1, deaths)).toFixed(2),
-        fgCrowns, fgQuals, ttRec, ttBest, ttCount, bpBest, globalScore
+        fgCrowns, fgQuals, ttRec, ttBest, ttCount, bpBest, pcRec, pcStars, pcTotal, pcCount, globalScore
       };
     });
 
@@ -17284,7 +17323,17 @@ window.CS_BRIDGE = {
       }
     }
 
-    return { players, records: { tt: ttGlobal, bp: bpGlobal } };
+    const pcGlobal = { ...((gRec.pc && typeof gRec.pc === 'object') ? gRec.pc : {}) };
+    for (const p of players) {
+      for (const [kid, rv] of Object.entries(p.pcRec || {})) {
+        if (!rv || typeof rv.score !== 'number' || rv.score <= 0) continue;
+        if (!pcGlobal[kid] || typeof pcGlobal[kid].score !== 'number' || rv.score > pcGlobal[kid].score) {
+          pcGlobal[kid] = { score: rv.score, stars: rv.stars || 0, holder: p.name, holderAdmin: p.isAdmin };
+        }
+      }
+    }
+
+    return { players, records: { tt: ttGlobal, bp: bpGlobal, pc: pcGlobal } };
   },
 
   // --- UNIFIED HUB P2P PARTY ROOM & FALL GUYS MULTIPLAYER TRANSPORT ---
