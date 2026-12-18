@@ -1,12 +1,12 @@
 {
-  "version": "v28.16",
+  "version": "v28.17",
   "date": "2026-12-18",
-  "title": "Correctif Salon en ligne : fini les salons fantômes et les erreurs de version",
+  "title": "Correctif Salon en ligne : connexions bloquées par les onglets en trop",
   "notes": [
-    "Les salons publics d'onglets fermés ou restés sur une ancienne version disparaissent automatiquement de la liste",
-    "Détection fiable même si l'horloge de l'ordinateur de l'hôte est décalée",
-    "Un onglet BilIbA resté ouvert vérifie les mises à jour toutes les 5 minutes et arrête d'annoncer son salon s'il est périmé",
-    "Salon sur une version plus récente : le bouton « Mettre à jour » recharge BilIbA directement"
+    "Corrige « Aucune réponse » et le salon public invisible quand plusieurs onglets BilIbA sont ouverts",
+    "La signalisation n'utilise plus de connexion permanente (le navigateur n'en autorise que 6 vers la base, tous onglets confondus)",
+    "Les onglets en arrière-plan libèrent leur connexion à la base",
+    "Message clair si la connexion est bloquée ou si un autre onglet BilIbA est déjà en salon"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"
