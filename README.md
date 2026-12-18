@@ -2,7 +2,7 @@
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon Multi P2P / Relais Cloud** temps réel cross-réseau, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.15` (*Nouveau jeu **🎶 Kofi Rythmique** : jeu de rythme à musique 100 % procédurale, Solo, Duel écran partagé et Multi P2P 2–8 joueurs !*)
+- **Version actuelle** : `v28.16` (*Correctif Salon en ligne : salons publics fantômes retirés automatiquement, onglets périmés détectés, mise à jour en un clic depuis la liste des salons*).
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi de Biliba)** :
@@ -18,7 +18,7 @@
   - **🎶 Kofi Rythmique Online (`KOFI_RYTHMIQUE` / `KR_NET` / `#krRoot` / `kofi-rythmique/index.html`)** : jeu de rythme 2D (canvas) où l'on appuie en cadence sur 4 pistes (`←` `↓` `↑` `→` ou `D` `F` `J` `K`, tactile, manette) pour faire danser **Kofi** (visage marron foncé, tenue verte, locs à perles, sac à dos rouge, 4 tenues). **Musique 100 % procédurale Web Audio** (aucun fichier audio, aucun droit d'auteur) : 5 styles originaux (Coupé-décalé, Highlife, Afrobeat, Zouk, Électro turbo) + **Morceau Surprise 🎲**, partition générée depuis la mélodie (4 difficultés, notes longues, doubles), combos, **🔥 Fièvre x2**, records par morceau et difficulté, calibrage du décalage audio. **Modes : Solo, ⚔️ Duel écran partagé et 🌐 Multi P2P 2–8 joueurs** via le Salon Biliba (l'Hôte choisit le morceau, notation locale, classement en direct et mini-Kofi des amis sur scène).
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.15` (**Nouveau jeu Kofi Rythmique : rythme procédural, Duel écran partagé & Multi P2P**).
+- **Dernière mise à jour** : `v28.16` (**Correctif Salon en ligne : fini les salons fantômes et les erreurs de version**).
 
 ---
 
@@ -175,6 +175,12 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 ---
 
 ## 📜 Journal des versions (Changelog)
+
+### v28.16 (18/12/2026)
+- **Correctif Salon en ligne — salons fantômes** : la liste des salons publics ne se fie plus à l'horloge de l'hôte. Chaque appareil note lui-même quand le battement de cœur d'un salon (republié toutes les 10 s) a changé : sans signe de vie depuis 75 s, le salon est masqué, et après 3 min il est retiré de la base pour tout le monde. Un salon qui ne répond pas quand on essaie de le rejoindre est aussi retiré immédiatement, avec un message clair.
+- **Onglets restés ouverts sur une ancienne version** : le Hub revérifie les mises à jour toutes les 5 min et au retour sur l'onglet ; un onglet périmé arrête d'annoncer son salon public (personne d'à jour ne pouvait le rejoindre → « erreur de version »). Les salons d'une version plus ancienne ne sont plus affichés dans la liste.
+- **Mise à jour en un clic** : un salon sur une version plus récente affiche le bouton **🚀 Mettre à jour**, qui recharge BilIbA dans la bonne version au lieu d'afficher une erreur.
+- L'hôte republie son salon dès que son onglet revient au premier plan (les minuteurs sont ralentis en arrière-plan).
 
 ### v28.15 (18/12/2026)
 - **🎶 Nouveau jeu : Kofi Rythmique (`kofi-rythmique/index.html`)** — jeu de rythme original : appuie sur les flèches en cadence pour faire danser Kofi (dessiné et animé en canvas : 4 pas de danse selon la piste, saut, accroupi, trébuchement sur un raté, vrille en Fièvre).

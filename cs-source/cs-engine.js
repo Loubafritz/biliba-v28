@@ -2,7 +2,7 @@
 'use strict';
 
 // Incrémenté à chaque modification du jeu !
-const GAME_VERSION = 'v28.15';
+const GAME_VERSION = 'v28.16';
 
 /* ============================================================================
    1. MATH UTILITIES (Vec3 & Mat4)
@@ -10949,6 +10949,7 @@ function updateFreeCam(dt) {
 ============================================================================ */
 const MAX_HUMAN_PLAYERS = 8;
 const SIGNAL_BASE = 'https://ntfy.sh';
+const PUB_ROOM_SEEN = {};
 
 async function encodeSDP(desc) {
   const json = JSON.stringify({ t: desc.type, s: desc.sdp });
@@ -11482,6 +11483,21 @@ const NET = {
     }
   },
 
+  forgetPublicRoom(code) {
+    const c = String(code || '');
+    if (!c) return;
+    const ep = this.getPublicRoomEndpoint(c);
+    if (ep) { try { fetch(ep, { method: 'DELETE' }).catch(() => {}); } catch (_) {} }
+    if (typeof ACCOUNTS !== 'undefined' && ACCOUNTS.publicRooms && ACCOUNTS.publicRooms[c]) delete ACCOUNTS.publicRooms[c];
+    if (window.ARCADE_HUB && window.ARCADE_HUB.refreshPublicRoomsUI) window.ARCADE_HUB.refreshPublicRoomsUI();
+  },
+
+  markOutdated(remoteVer) {
+    if (this._outdated) return;
+    this._outdated = String(remoteVer || 'nouvelle version');
+    if (this.role === 'HOST' && this._publishedCode) this.unpublishPublicRoom(this._publishedCode, false);
+  },
+
   getPublicRoomEndpoint(code) {
     const base = (typeof ACCOUNTS !== 'undefined' && ACCOUNTS.getCloudUrl) ? ACCOUNTS.getCloudUrl() : '';
     if (!base || !code) return '';
@@ -11490,6 +11506,9 @@ const NET = {
 
   publishPublicRoom() {
     if (this.role !== 'HOST' || !this.isPublic || !this.roomCode) return;
+    // Onglet resté ouvert sur une ancienne version : personne d'à jour ne peut le rejoindre,
+    // on arrête donc d'afficher ce salon dans la liste publique.
+    if (this._outdated) { if (this._publishedCode) this.unpublishPublicRoom(this._publishedCode, false); return; }
     const ep = this.getPublicRoomEndpoint(this.roomCode);
     if (!ep) return;
     const acc = (typeof ACCOUNTS !== 'undefined' && ACCOUNTS.getActive) ? ACCOUNTS.getActive() : null;
@@ -12415,7 +12434,14 @@ const NET = {
     const timeout = setTimeout(() => {
       if (!this.connected && !answered && this.role === 'CLIENT') {
         this.reset();
-        setJoinMsg(`Aucune réponse du salon #${code}. Vérifiez le code ou que votre ami a bien ouvert le salon.`, 'err');
+        const wasListed = typeof ACCOUNTS !== 'undefined' && ACCOUNTS.publicRooms && ACCOUNTS.publicRooms[code];
+        if (wasListed) {
+          // Salon public fantôme : l'hôte ne répond plus → on le retire de la liste pour tout le monde.
+          this.forgetPublicRoom(code);
+          setJoinMsg(`Le salon #${code} ne répond plus (l'hôte est parti) : il a été retiré de la liste. Crée ton propre salon !`, 'err');
+        } else {
+          setJoinMsg(`Aucune réponse du salon #${code}. Vérifiez le code ou que votre ami a bien ouvert le salon.`, 'err');
+        }
       }
     }, 10000);
 
@@ -17285,12 +17311,26 @@ window.CS_BRIDGE = {
     const raw = (typeof ACCOUNTS !== 'undefined' && ACCOUNTS.publicRooms && typeof ACCOUNTS.publicRooms === 'object') ? ACCOUNTS.publicRooms : {};
     const now = Date.now();
     const list = [];
+    // Péremption indépendante des horloges : on note QUAND (horloge locale) le battement de cœur
+    // (updatedAt, republié toutes les 10 s par l'hôte) a changé. S'il ne bouge plus depuis 75 s,
+    // le salon est mort (onglet fermé, crash, horloge décalée) ; après 3 min on le retire de la base.
+    const myCode = (NET.role === 'HOST' && NET.roomCode) ? String(NET.roomCode) : '';
     for (const [k, r] of Object.entries(raw)) {
       if (!r || typeof r !== 'object') continue;
       const code = String(r.code || k).trim();
       if (!/^[0-9]{3,6}$/.test(code)) continue;
       const upd = Number(r.updatedAt || r.createdAt || 0);
-      if (upd > 0 && (now - upd) > 35000) continue; // stale room auto-hidden
+      let sn = PUB_ROOM_SEEN[code];
+      if (!sn || sn.upd !== upd) { sn = PUB_ROOM_SEEN[code] = { upd, at: now, pruned: false }; }
+      const localAge = now - sn.at;
+      const veryOld = upd > 0 && (now - upd) > 10 * 60 * 1000;
+      if (code !== myCode && (localAge > 75000 || veryOld)) {
+        if (!sn.pruned && (localAge > 180000 || veryOld)) { sn.pruned = true; NET.forgetPublicRoom(code); }
+        continue;
+      }
+      // Salon d'une version plus ANCIENNE que la nôtre : onglet resté ouvert avant une mise à jour,
+      // impossible à rejoindre → on ne l'affiche pas.
+      if (r.ver && window.HUB_UPDATER && window.HUB_UPDATER.compareVersions && window.HUB_UPDATER.compareVersions(String(r.ver), GAME_VERSION) < 0) continue;
       list.push({
         code,
         hostName: String(r.hostName || 'Hôte').slice(0, 18),
@@ -17307,6 +17347,9 @@ window.CS_BRIDGE = {
   },
   showVersionMismatchError(otherVer, roleLabel) {
     NET.showVersionMismatchError(otherVer, roleLabel);
+  },
+  markOutdated(remoteVer) {
+    NET.markOutdated(remoteVer);
   },
   joinPartyRoom(code) {
     NET.joinShortRoom(code, '');
@@ -17419,6 +17462,8 @@ window.addEventListener('pagehide', () => {
 });
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && typeof ACCOUNTS !== 'undefined' && ACCOUNTS.publishPresence) ACCOUNTS.publishPresence(false);
+  // Onglet hôte revenu au premier plan : battement de cœur immédiat (minuteurs ralentis en arrière-plan).
+  if (!document.hidden && NET.role === 'HOST' && NET.isPublic && NET.roomCode) { try { NET.publishPublicRoom(); } catch (_) {} }
 });
 
 // Bootstrap

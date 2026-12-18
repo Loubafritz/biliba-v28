@@ -7206,7 +7206,8 @@ const ARCADE_HUB = {
       const isMine = (p.role !== 'SOLO' && p.roomCode === r.code);
       const verMismatch = (r.ver !== myVer);
       const verTag = verMismatch ? `<span>•</span><span style="color:#ff9ba8;font-weight:800;">⚠️ ${esc(r.ver || 'ancienne v.')}</span>` : '';
-      const btnTxt = isMine ? 'Actif' : (isFull ? 'Plein' : (verMismatch ? '⚠️ Version' : 'Rejoindre'));
+      const roomNewer = verMismatch && r.ver && myVer && window.HUB_UPDATER && window.HUB_UPDATER.compareVersions(r.ver, myVer) > 0;
+      const btnTxt = isMine ? 'Actif' : (isFull ? 'Plein' : (roomNewer ? '🚀 Mettre à jour' : (verMismatch ? '⚠️ Version' : 'Rejoindre')));
       const btnStyle = (verMismatch && !isFull && !isMine) ? ' style="background:linear-gradient(135deg,#ff7387,#ff9a3d);"' : '';
       return `<div class="hub-pub-row">
         <div class="hub-pub-info">
@@ -7223,6 +7224,12 @@ const ARCADE_HUB = {
         if (!code) return;
         const roomVer = btn.dataset.pubver || '';
         const myV = window.CS_BRIDGE.version || '';
+        if (roomVer && myV && window.HUB_UPDATER && window.HUB_UPDATER.compareVersions(roomVer, myV) > 0) {
+          // Le salon est sur une version plus récente : on recharge BilIbA pour se mettre à jour.
+          btn.disabled = true; btn.textContent = '⏳ MÀJ…';
+          window.location.href = window.location.pathname + '?v=' + encodeURIComponent(roomVer) + '&t=' + Date.now();
+          return;
+        }
         if (roomVer !== myV) {
           if (window.CS_BRIDGE.showVersionMismatchError) {
             window.CS_BRIDGE.showVersionMismatchError(roomVer || 'une ancienne version', 'ce salon');
@@ -8316,10 +8323,10 @@ document.getElementById('hubCloudClearBtn').onclick = () => {
   ARCADE_HUB.refreshAdminUI();
 };
 
-/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.15) -------------------- */
+/* -------------------- GITHUB AUTO-UPDATE CHECKER (v28.16) -------------------- */
 const HUB_UPDATER = (() => {
   const REPO = 'Loubafritz/biliba';
-  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.15';
+  const LOCAL_VER = (window.CS_BRIDGE && window.CS_BRIDGE.version) ? window.CS_BRIDGE.version : 'v28.16';
   const RAW_MANIFEST_URL = 'https://raw.githubusercontent.com/' + REPO + '/main/version.json';
   const RELEASES_API_URL = 'https://api.github.com/repos/' + REPO + '/releases/latest';
   const RELEASES_WEB_URL = 'https://github.com/' + REPO + '/releases';
@@ -8435,6 +8442,8 @@ const HUB_UPDATER = (() => {
       latestInfo = remote;
       const cmp = compareVersions(remote.version, LOCAL_VER);
       if (cmp > 0) {
+        // Cet onglet est périmé : on arrête d'annoncer son salon public (personne d'à jour ne pourrait le rejoindre).
+        if (window.CS_BRIDGE && window.CS_BRIDGE.markOutdated) window.CS_BRIDGE.markOutdated(remote.version);
         setBtnLabel('🚀 MÀJ ' + remote.version, true);
         renderBanner(remote);
       } else {
@@ -8457,6 +8466,9 @@ const HUB_UPDATER = (() => {
     if (autoChecked) return;
     autoChecked = true;
     setTimeout(() => check(false), 600);
+    // Les onglets laissés ouverts longtemps revérifient régulièrement (toutes les 5 min + au retour sur l'onglet).
+    setInterval(() => { if (!document.hidden) check(false); }, 5 * 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(false); });
   }
 
   const checkBtn = document.getElementById('hubCheckUpdBtn');
