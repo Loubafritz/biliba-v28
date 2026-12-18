@@ -1,8 +1,8 @@
-# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D & Guimauves Multi P2P (`v28.13`)
+# Biliba — Menu Arcade Pop (Clair & Sombre) • CS:Source, Roulé-Boulé 3D, Turbo Tacot 3D, Bouée Prout 3D, Guimauves & Panique en Cuisine Multi P2P (`v28.14`)
 
 > **Plateforme Multi-Jeux WebGL 3D en ligne** — Accès officiel exclusivement sur **`https://loubafritz.github.io/biliba/`** (Menu **Arcade Pop** épuré avec thèmes **Clair & Sombre** et vignettes SVG animées, architecture modulaire, vue **Classement & Défis**, **Salon Multi P2P / Relais Cloud** temps réel cross-réseau, invitations d'amis 1-clic, comptes joueurs sans email synchronisés en temps réel et accès direct à tous les jeux Biliba !).
 
-- **Version actuelle** : `v28.13` (*Multi cross-réseau fiable via Trickle ICE + Relais Cloud HTTPS/443, lancement direct sans flash, « Personnes connectées », « Invité » sans `#ID` et retrait F9 !*)
+- **Version actuelle** : `v28.14` (*Nouveau jeu coop **Panique en Cuisine** jouable en Solo ou Multi P2P 2–4 chefs depuis le Salon Biliba !*)
 - **Site officiel** : `https://loubafritz.github.io/biliba/`
 - **Dépôt GitHub** : `Loubafritz/biliba`
 - **Modules inclus (tous 100 % compatibles avec le Salon Multi de Biliba)** :
@@ -14,9 +14,10 @@
   - **Turbo Tacot 3D Online (`TURBO_TACOT` / `TT_NET` / `turbo-tacot/index.html`)** : Three.js + Cannon-es Physique 3D chargé à la demande en sandbox isolée + **4 Circuits** dont **❄️ Glace-Néon Nocturne** + **Fantôme du Record du Hub** & HUD Δ temps réel + transport WebRTC P2P temps réel (physique locale 120 Hz, zéro rollback, Grand Prix 2–8 joueurs).
   - **Bouée Prout 3D Online (`BOUEE_PROUT` / `BP_NET` / `bouee-prout/index.html`)** : Three.js 3D chargé à la demande et optimisé 60–144 FPS + rochers de *Les Rochers* 100 % passables + **skin 🟢 Kofi 3D jouable (locs + sac rouge, persistant & synchronisé en Multi P2P)** + **comparaison live au Record du Hub (`#bpWrPill`)** + mode Coop Multi P2P 2–8 joueurs sur la même bouée (prédiction locale 120 Hz + pause Client indépendante).
   - **Guimauves en bagarre Online (`GUIMAUVES` / `GM_NET` / `#gmRoot` / `guimauves/hub.html`)** : brawler 3D physique sur 4 arènes avec skin Kofi, désormais jouable en **Solo ou Multi P2P 2–4 joueurs** depuis le Salon Biliba (pseudos 3D flottants, physique Hôte 30 Hz, toggle `🤖 Bots IA ON/OFF`, skins synchronisés). *(La copie solo autonome `guimauves/index.html` reste intacte.)*
+  - **Panique en Cuisine Online (`PANIQUE_CUISINE` / `PC_BRIDGE` / `#pcRoot` / `panique-cuisine/index.html`)** : jeu de cuisine coopératif 3D (Three.js r128) sur **4 cuisines folles** (*Bistrot Tranquille*, *Plateau Tournant* à tapis roulants, *Banquise Givrée* glissante, *Rafiot Tangueur* coupé en deux), 7 recettes absurdes, **Commis IA** 0/1/2, skin **🟢 Kofi 3D**, menus au style Roulé-Boulé et **Multi P2P 2–4 chefs** (Hôte autoritaire 60 Hz, déplacement local côté Client).
   - **Breachline** : accessible directement depuis la grille du menu Arcade Pop (`./breachline/`).
   - **Fall Guys 3D Classic — Ancien (`FGWebGL`, `👑 ADMIN ONLY`)** : conservé visible dans le menu Biliba avec toutes ses fonctionnalités (`v28.0` — 13 Épreuves XL, Équipes 2v2, Podium 3D, Boutique Couronnes), **accessible uniquement aux Administrateurs** (verrouillé dans l'UI et contrôlé en JS dans `ARCADE_HUB.launchFallGuys()`).
-- **Dernière mise à jour** : `v28.13` (**Multi cross-réseau fiable Trickle ICE + Relais Cloud, lancement direct sans flash, UI épurée & retrait F9**).
+- **Dernière mise à jour** : `v28.14` (**Nouveau jeu coop Panique en Cuisine, Solo & Multi P2P 2–4 chefs**).
 
 ---
 
@@ -39,7 +40,7 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
    - **Turbo Tacot 3D Online (`turbo-tacot/index.html`)** : `#ttRoot` (`z-index: 7500`), chargé à la demande via `fetch('turbo-tacot/index.html')` avec `window.__TT_LS__`, 4e circuit `neonice`, arches néon, Fantôme WR Hub & moteur `window.TT_NET`, `TURBO_TACOT` + `window.TT_BRIDGE`, routage `NET` (`_tt`, `TT_EVENT`) et `CS_BRIDGE`.
    - **Bouée Prout 3D Online (`bouee-prout/index.html`)** : `#bpRoot` (`z-index: 7500`), chargé à la demande via `fetch('bouee-prout/index.html')` avec `window.__BP_LS__` incluant `boueeprout_skin`, correctif `buildRocks`, **personnage Kofi 3D `KOFI_DEF` + toggle `#bpKofiBtn` + synchro Multi P2P `SKIN`/`MENU_ROSTER`**, badge live WR Hub `#bpWrPill` + moteur `window.BP_NET` 120 Hz + `clientPaused`, `BOUEE_PROUT` + `window.BP_BRIDGE`, routage `NET` (`_bp`, `BP_EVENT`) et `CS_BRIDGE`.
 5. **Conserver l'architecture modulaire déployée sur GitHub Pages (`Loubafritz/biliba`)** :
-   - `index.html` (structure HTML légère), `hub/style.css`, `hub/hub-controller.js`, `cs-source/cs-engine.js`, `turbo-tacot/index.html`, `bouee-prout/index.html`, `roule-boule/hub.html` (+ `roule-boule/index.html`), `breachline/` et `guimauves/`.
+   - `index.html` (structure HTML légère), `hub/style.css`, `hub/hub-controller.js`, `cs-source/cs-engine.js`, `turbo-tacot/index.html`, `bouee-prout/index.html`, `roule-boule/hub.html` (+ `roule-boule/index.html`), `breachline/`, `guimauves/` et `panique-cuisine/`.
 6. **Maintenir la parité Solo / Hôte / Client P2P** sur tous les jeux (CS:Source, Roulé-Boulé 3D Online, Turbo Tacot 3D Online, Bouée Prout 3D Online & Fall Guys Classic Admin) et le lancement Hub (`HUB_LAUNCH` / `HUB_RETURN`).
 7. **Vérifier tous les scripts en Node.js (`node --check`)** avant de pousser sur `Loubafritz/biliba` + publier la **GitHub Release** + vérifier GitHub Pages `HTTP 200`.
 
@@ -69,6 +70,7 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 - **`window.FG_BRIDGE`** : `{ FG, fgStats, FGSFX, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 - **`window.TT_BRIDGE`** : `{ TURBO_TACOT, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
 - **`window.BP_BRIDGE`** : `{ BOUEE_PROUT, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }`.
+- **`window.PC_BRIDGE`** : `{ PANIQUE_CUISINE, onHostInput, onHostEvent, onClientEvent, onClientState, onPeerLeft }` (entrées Client marquées `_pc`, événements `PC_EVENT`, `CS_BRIDGE.broadcastPcState` / `sendPcInputToHost`).
 
 ---
 
@@ -141,6 +143,7 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 | **Bouée Prout 3D Online** : `ZQSD` ou Flèches / `Espace` ou `F` / `Retour arrière` / `Échap` ou `P` / `M` | Se placer autour de la bouée / Prouter (propulsion + Méga Prout coop) / Réapparaître / Pause / Son |
 | **Turbo Tacot 3D Online** : `ZQSD` ou Flèches / `Espace` / `E` ou `Maj` / `C` / `R` / `P` ou `Échap` / `M` / `N` | Conduire / Déraper (Mini-Turbo) / Utiliser Objet (`S` = derrière) / Rétroviseur / Respawn piste / Pause / Son / Musique |
 | **Fall Guys 3D XL (Ancien)** : `ZQSD` / `Espace` / `Shift` ou `Clic D` ou `Ctrl` / **Maintenir `E` ou `Clic G`** / `1 2 3` / `M` / `Échap` | Courir / Sauter (Jump Buffer) / Plonger (Jump-Dive + Glissade ventre) / Attraper (Hold-Grab + POP) & Rebord / Emotes / Musique / Pause |
+| **Panique en Cuisine** : `ZQSD`/`WASD` ou Flèches / `Espace` / `E` ou `Ctrl` maintenu / `Maj` / `Échap` ou `P` / `M` | Bouger / Prendre, poser, dresser & servir / Couper sur la planche / Sprint / Pause / Son |
 | **CS:Source** : `ZQSD` / `Ctrl` / `Espace` / `B` / `F` / `E` / `F1` / `F2` / `H` / `F5` / `²` | Déplacement / Accroupir (`Ctrl+D` bloqué) / Saut / Achat / Inspecter (ou changer d'objet en Cache-Cache) / Utiliser (ou verrouiller en Cache-Cache) / Autobuy / Rebuy / Ping 3D / 3e personne / Console |
 
 ---
@@ -157,7 +160,25 @@ Avant toute modification du projet, **respecte strictement ces 7 règles** :
 
 ---
 
+## 🍳 Panique en Cuisine — Coop Multi P2P (`#pcRoot`, `v28.14`)
+
+- **Principe** : les commandes arrivent en haut à gauche ; on prend les ingrédients dans les caisses, on **coupe** (planche), on **fait cuire** (poêle, attention à ne pas cramer !), on **dresse** dans une assiette et on **sert** à la passe 🛎️ avant la fin de la jauge. Pourboire selon la rapidité, −8 par commande ratée, service de 3 minutes et **1 à 3 étoiles** par cuisine (objectifs ajustés au nombre de chefs).
+- **4 cuisines** : *Le Bistrot Tranquille* (base), *Le Plateau Tournant* (îlot central en tapis roulant), *La Banquise Givrée* (sol glissant + trous d'eau), *Le Rafiot Tangueur* (bateau qui tangue et cuisine coupée en deux par une cloison).
+- **7 recettes** : Salade Panique, Hot-Dog Chelou, Hot-Dog Jardinier, Burger Bancal, Steak-Frometon, Crêpe-Raclette, Crêpe Tomate-Fromage.
+- **Commis IA (0 / 1 / 2)** qui prennent une commande, coupent, cuisent, dressent et servent tout seuls ; un joueur qui quitte la partie en ligne est remplacé par un commis.
+- **Multi P2P 2–4 chefs** : l'Hôte simule la cuisine à 60 Hz et diffuse l'état ~16 fois/s ; chaque Client gère son propre déplacement localement (zéro latence ressentie) et envoie ses actions à l'Hôte. Pause locale en ligne, retour Hub synchronisé (`HUB_LAUNCH` / `HUB_RETURN`, jeu `paniquecuisine`).
+- **Style Roulé-Boulé** : menus en cartes (police *Lilita One*), couleurs au choix, bouton **🟢 Jouer Kofi (Locs + Sac Rouge)**, livre de recettes, aide et réglages (musique, effets, tremblement). Sauvegarde locale `paniquecuisine_save` (étoiles, records, plats servis).
+- **Tactile** : joystick + boutons *Prendre*, *Couper* et *Sprint*.
+
+---
+
 ## 📜 Journal des versions (Changelog)
+
+### v28.14 (18/12/2026)
+- **Nouveau jeu : Panique en Cuisine (`panique-cuisine/index.html`)** : cuisine coopérative 3D dans 4 cuisines folles (dont tapis roulant, banquise et bateau qui tangue), 7 recettes, Commis IA, skin Kofi et menus au style Roulé-Boulé.
+- **100 % compatible Salon Multi Biliba** : Solo ou Multi P2P 2–4 chefs (Hôte autoritaire + déplacement local côté Client), nouveau pont `window.PC_BRIDGE`, routage `NET` (`_pc`, `PC_EVENT`) et lancement de groupe `HUB_LAUNCH` (`paniquecuisine`).
+- **Menu Arcade Pop** : nouvelle carte *Panique en Cuisine* avec vignette SVG animée (poêle qui saute, œuf qui se retourne, vapeur) et libellés dans les salons publics, les personnes connectées et les invitations.
+- **Correctif** : lancer Roulé-Boulé ferme désormais proprement Guimauves s'il était ouvert.
 
 ### v28.13 (17/12/2026)
 - **Lancement direct sans flash d'écran** : la fenêtre d'accès sécurisé ne s'affiche plus brièvement au chargement par défaut, ouvrant directement le menu Biliba.

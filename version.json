@@ -1,12 +1,12 @@
 {
-  "version": "v28.13",
-  "date": "2026-12-17",
-  "title": "Multi cross-réseau fiable (Trickle ICE + Relais Cloud), lancement direct & interface épurée",
+  "version": "v28.14",
+  "date": "2026-12-18",
+  "title": "Nouveau jeu coop : Panique en Cuisine (Solo & Multi P2P)",
   "notes": [
-    "Lancement direct sur le Hub sans flash de la page Accès Sécurisé au démarrage",
-    "Multijoueur cross-réseau fiabilisé : Trickle ICE (CAND), horodatage serveur pour la signalisation et bascule automatique vers un Relais Cloud HTTPS/443 sur tous les jeux quand le P2P direct est bloqué",
-    "Affichage exact de l'état de connexion (« Connexion en cours… » tant que le pair n'est pas relié)",
-    "Sidebar renommée « Personnes connectées », invités affichés en « Invité », retrait des identifiants #ID des comptes et suppression du mode discret F9"
+    "Nouveau jeu Panique en Cuisine : cuisine coopérative 3D dans 4 cuisines folles (tapis roulant, banquise glissante, bateau qui tangue)",
+    "7 recettes absurdes, Commis IA (0/1/2), skin Kofi et menus au style Roulé-Boulé",
+    "Multi P2P 2–4 chefs depuis le Salon Biliba : l'Hôte lance, tout le salon suit automatiquement",
+    "Nouvelle carte animée dans le menu Arcade Pop"
   ],
   "downloadUrl": "https://loubafritz.github.io/biliba/",
   "playUrl": "https://loubafritz.github.io/biliba/"
